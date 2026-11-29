@@ -4,4 +4,4 @@
  * The live app compares it with drizzle.__drizzle_migrations to catch code deployed ahead of
  * its migration.
  */
-export const MIGRATION_HEAD = { tag: "0050_ai_suite_growth", when: 1788100000000 } as const;
+export const MIGRATION_HEAD = { tag: "0051_payment_checks", when: 1788200000000 } as const;

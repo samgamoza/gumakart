@@ -21,6 +21,8 @@ export const CRON_JOBS: CronJob[] = [
   { path: "/api/cron/outbox", due: () => true, maxGapMinutes: 10 },
   // Phase 15: webhooks — fan out new events and send due deliveries. Every minute.
   { path: "/api/cron/webhooks", due: () => true, maxGapMinutes: 10 },
+  // Phase 35a: read buyers' payment screenshots for the seller's order card (never confirms). Every minute.
+  { path: "/api/cron/payment-checks", due: () => true, maxGapMinutes: 10 },
   // Timed SMS: unfinished checkout (30 min / 24 h) + unpaid reminder (6 h). Every 5 minutes.
   { path: "/api/cron/automations", due: every(5), maxGapMinutes: 20 },
   // Phase 13: Shopee/Lazada stock push + order import. Every 5 minutes.

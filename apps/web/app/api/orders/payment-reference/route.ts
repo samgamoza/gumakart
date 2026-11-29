@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   getOrderForTracking,
   getTenantIdBySlug,
+  queuePaymentProofCheck,
   submitManualPaymentReference,
 } from "@gumakart/db";
 import { clientIpFrom, rateLimit } from "@gumakart/services";
@@ -90,6 +91,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: result.error }, { status: 400 });
     }
 
+    // Phase 35a: the seller's automatic payment check runs in the background (admin cron payment-checks).
+    if (body.proofUrl) {
+      await queuePaymentProofCheck({ tenantId, orderId: order.orderId, proofUrl: body.proofUrl }).catch((error) =>
+        console.error("[payment-reference] could not queue payment check", error)
+      );
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     if (error instanceof z.ZodError) {

@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { timingSafeEqual } from "node:crypto";
 import { getDb } from "../client";
+import { latestPaymentChecksForOrders, type SellerPaymentCheck } from "./payment-proof-checks";
 import { recordStockMovement } from "./stock-ledger";
 import { activePreorder } from "../types/demand";
 import { insertOutboxEvent } from "./outbox";
@@ -915,6 +916,8 @@ export interface TenantOrderListItem {
   createdAt: Date;
   paymentReference: string | null;
   paymentProofUrl: string | null;
+  /** Phase 35a: the automatic check of the latest payment screenshot (null = none queued). */
+  paymentCheck: SellerPaymentCheck | null;
   /** Gateway of the settled payment (paymongo / manual / cod), when there is one. */
   paymentGateway: string | null;
   orderState: OrderState;
@@ -1017,6 +1020,11 @@ export async function listOrdersForTenant(tenantId: string): Promise<TenantOrder
     });
   }
 
+  const paymentChecks = await latestPaymentChecksForOrders(
+    tenantId,
+    rows.map((row) => row.id)
+  );
+
   const deliveryRows = await db
     .select({ orderId: deliveries.orderId, provider: deliveries.provider, bookedAt: deliveries.bookedAt })
     .from(deliveries)
@@ -1067,6 +1075,7 @@ export async function listOrdersForTenant(tenantId: string): Promise<TenantOrder
       createdAt: row.createdAt,
       paymentReference: payMeta?.reference ?? null,
       paymentProofUrl: payMeta?.proofUrl ?? null,
+      paymentCheck: paymentChecks.get(row.id) ?? null,
       paymentGateway: settledGatewayByOrder.get(row.id) ?? null,
       orderState: facts.orderState,
       paymentState: facts.paymentState,

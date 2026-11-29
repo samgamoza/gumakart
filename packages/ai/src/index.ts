@@ -134,3 +134,14 @@ export { writeCartNudge, templateNudge, sanitizeNudge, offerCodSwitch, buildNudg
 // AI suite Phase 4: broadcast polish, review loop texts.
 export { polishBroadcast, sanitizeBroadcast, buildBroadcastPrompt, defaultBroadcastDraft, BROADCAST_PLACEHOLDERS, type BroadcastKind, type BroadcastDraftInput } from "./agents/broadcast-writer";
 export { parseReviewRating, reviewBodyFrom, reviewPromptText, reviewPhotoAckText, reviewThanksText } from "./review-loop";
+
+// Phase 35a: read a payment screenshot (copy only; the comparison with the order is done in code).
+export {
+  buildPaymentProofPrompt,
+  parsePaymentProof,
+  mockPaymentProof,
+  runPaymentProofRead,
+  type PaymentProofRead,
+  type PaymentProofReadInput,
+  type ProofWalletRead,
+} from "./payment-proof-read";

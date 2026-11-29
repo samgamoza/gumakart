@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  getBuyerPaymentShortNotice,
   getOrderLoyalty,
   getReviewableItems,
   shipDateLabel,
@@ -181,6 +182,9 @@ export default async function OrderTrackingPage({ params, searchParams }: PagePr
   const awaitingPayment =
     facts.orderState === "open" && (facts.paymentState === "unpaid" || facts.paymentState === "failed");
   const checkingPayment = facts.orderState === "open" && facts.paymentState === "pending_verification";
+  // Phase 35a: tell the buyer only one thing from the automatic check — a clearly short amount.
+  const paymentShort =
+    checkingPayment && order && tenant ? await getBuyerPaymentShortNotice(tenant.id, order.orderId).catch(() => null) : null;
   const deliveryProblem =
     facts.orderState === "open" &&
     (facts.fulfillmentState === "failed_delivery" || facts.fulfillmentState === "returned");
@@ -253,6 +257,14 @@ export default async function OrderTrackingPage({ params, searchParams }: PagePr
               {tx(
                 "The shop received your payment details and will confirm them shortly.",
                 "Natanggap ng shop ang payment details mo. Ico-confirm nila ito agad."
+              )}
+            </p>
+          )}
+          {paymentShort && (
+            <p className="mx-auto mt-3 max-w-xs rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status" data-testid="payment-short">
+              {tx(
+                `The amount on your screenshot (${formatPrice(paymentShort.amountRead)}) is less than the total (${formatPrice(paymentShort.amountDue)}). Send the remaining ${formatPrice(paymentShort.amountDue - paymentShort.amountRead)} or message the shop.`,
+                `Ang amount sa screenshot mo (${formatPrice(paymentShort.amountRead)}) ay kulang sa total (${formatPrice(paymentShort.amountDue)}). Ipadala ang kulang na ${formatPrice(paymentShort.amountDue - paymentShort.amountRead)} o i-message ang shop.`
               )}
             </p>
           )}

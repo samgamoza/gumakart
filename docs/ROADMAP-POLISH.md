@@ -40,6 +40,7 @@ were verified on 2026-10-06 and can go stale.
 | 22 | Back-in-stock alerts, wishlists, pre-orders (no deposits yet) (migration `0041_demand`) — `docs/PHASE-22-NOTES.md` | Approved (`4161ff5`) |
 | 24 | Batch pick list + mark packed, barcode/price labels, parcel courier tracking numbers (aggregator ready to hook), fee by area (migration `0042_fulfilment`) — `docs/PHASE-24-NOTES.md` | Approved (`3ec567d`) |
 | 34 | The Palenke look: light seller dashboard (dark mode optional), checkout in the shop's colour, new **Palenke** shop theme with a Suki referral strip. No migration — `docs/PHASE-34-NOTES.md` | Approved (`a739dc9`, `eb1015d`, `98681ce`) |
+| 35 | Payment checks and COD risk: screenshot pre-check (seller still confirms), COD confirm-by-SMS + risk reasons, failed-delivery recovery (migration `0051_payment_checks`) — `docs/PHASE-35-SPEC.md` | 35a built 2026-11-29 (uncommitted, not migrated); 35b/35c spec only |
 
 ## The launch track (not code: Sam's to-dos)
 

@@ -3,6 +3,7 @@
 import { useShopRole } from "@/lib/use-shop-role";
 import { OrderTools } from "@/components/order-tools";
 import { CourierCompare } from "@/components/courier-compare";
+import { PaymentCheckPanel, paymentCheckNeedsCare, type PaymentCheckView } from "@/components/payment-check-panel";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card, formatPrice } from "@gumakart/ui";
@@ -52,6 +53,8 @@ interface OrderRow {
   createdAt: string;
   paymentReference?: string | null;
   paymentProofUrl?: string | null;
+  /** Phase 35a: automatic check of the latest payment screenshot. */
+  paymentCheck?: PaymentCheckView | null;
   paymentGateway?: string | null;
   orderState: OrderState;
   paymentState: PaymentState;
@@ -450,7 +453,10 @@ export function OrdersManager() {
       order.paymentMethod === "cod"
         ? `the cash for ${order.orderNumber}`
         : `${formatPrice(Number(order.total))} for ${order.orderNumber} via ${order.paymentMethod.toUpperCase()}`;
-    if (!window.confirm(`Confirm that you received ${what}?`)) return;
+    const careful = order.paymentMethod !== "cod" && order.paymentState === "pending_verification" && paymentCheckNeedsCare(order.paymentCheck);
+    if (!window.confirm(careful ? `The payment check found something to look at.
+
+Confirm anyway that you received ${what}? Check your ${paymentMethodLabel(order.paymentMethod)} app first.` : `Confirm that you received ${what}?`)) return;
 
     setUpdatingId(order.id);
     setError(null);
@@ -875,6 +881,7 @@ export function OrdersManager() {
                         <p className="mt-1 text-xs text-amber-900/80 dark:text-amber-100/80">
                           Match the amount and reference in your {paymentMethodLabel(order.paymentMethod)} app before confirming.
                         </p>
+                        <PaymentCheckPanel check={order.paymentCheck} />
                       </div>
                     ) : null}
                   </div>

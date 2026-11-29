@@ -3082,3 +3082,53 @@ export const socialCommentActions = pgTable(
     index("social_comment_actions_tenant_idx").on(table.tenantId, table.createdAt),
   ]
 );
+
+// ─── Phase 35a: payment screenshot pre-check (migration 0051) ────────────────
+
+export type PaymentProofCheckStatus = "queued" | "done" | "unreadable" | "failed" | "skipped";
+export type PaymentProofVerdict = "match" | "check" | "unreadable";
+
+/** One flag on a payment check, already worded for the seller. */
+export interface PaymentProofFlag {
+  code: string;
+  severity: "warn" | "note";
+  text: string;
+}
+
+/**
+ * A buyer's payment screenshot, read by a vision model and compared with the order in code.
+ * Seller-facing help only: nothing here ever marks an order paid.
+ */
+export const paymentProofChecks = pgTable(
+  "payment_proof_checks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id, { onDelete: "cascade" })
+      .notNull(),
+    orderId: uuid("order_id")
+      .references(() => orders.id, { onDelete: "cascade" })
+      .notNull(),
+    proofUrl: text("proof_url").notNull(),
+    status: varchar("status", { length: 12 }).$type<PaymentProofCheckStatus>().default("queued").notNull(),
+    verdict: varchar("verdict", { length: 10 }).$type<PaymentProofVerdict>(),
+    skipReason: varchar("skip_reason", { length: 20 }),
+    attempts: smallint("attempts").default(0).notNull(),
+    wallet: varchar("wallet", { length: 12 }),
+    amount: decimal("amount", { precision: 12, scale: 2 }),
+    reference: varchar("reference", { length: 64 }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    recipientName: varchar("recipient_name", { length: 120 }),
+    recipientLast4: varchar("recipient_last4", { length: 4 }),
+    imageSoftware: varchar("image_software", { length: 80 }),
+    flags: jsonb("flags").$type<PaymentProofFlag[]>().default([]).notNull(),
+    model: varchar("model", { length: 40 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    checkedAt: timestamp("checked_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("payment_proof_checks_order_idx").on(table.orderId, table.createdAt),
+    index("payment_proof_checks_ref_idx").on(table.wallet, table.reference),
+    index("payment_proof_checks_tenant_month_idx").on(table.tenantId, table.createdAt),
+  ]
+);
