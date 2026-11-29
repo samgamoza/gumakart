@@ -1,9 +1,108 @@
 # Guma Kart — Agent Handoff Document
 
-**Last updated:** 2026-10-08 (Phases 8–24, 26, 27, 31–34 and security slice G1 built and approved; paused for Sam to migrate 0038–0043 and deploy — see “Resume here” below). Earlier: 2026-10-03 Cloudflare Workers setup; Phase 1 + 2 of the V1 plan.  
+**Last updated:** 2026-11-22 (AI Marketing Suite Phases 1–5 built and pushed; Neon at 0050; storefront deployed by hand; CI `verify` failing; key rotation pending — see “Resume here” below). Earlier: 2026-10-08 Phases 8–34 + security G1.  
 **Purpose:** Hands-off context for the next agent or developer. Read this before making changes.
 
-## ▶ Resume here — 2026-10-08 (all approved; paused for deploy)
+## ▶ Resume here — 2026-11-22 (AI Marketing Suite Phases 1–5 built; storefront live, CI red)
+
+**Status.** The AI Social Marketing & Commerce Suite (`IMPLEMENTATION_PLAN.md`, Phases 1–5) is built,
+committed on `wip/uncommitted-work-2026-08-01` and pushed (HEAD `51bfcf0`). Neon is migrated to
+**0050_ai_suite_growth** (`MIGRATION_HEAD`). Plan and phase docs: `docs/ai-marketing-suite/`
+(`README.md`, `architecture.md`, `phase-1.md` … `phase-5.md`, `printair-handoff.md`, `gpu-node-setup.md`).
+
+**What landed (newest first).**
+
+- `51bfcf0` **Phases 4–5**: nightly buyer segments (VIP_REPEAT ≥3 orders, PAYDAY_SHOPPER days 13–17/28–31,
+  INACTIVE_60D); Payday & Restock broadcast builder (Pro Live / Enterprise Vibe) with 14th/29th dashboard banner,
+  Qwen3 copy polish, 10 msg/s pacing, WhatsApp template + Meta 24h-window rules and opt-outs; BayanGo
+  `/api/webhooks/bayango/status` → review prompt 2h after delivery over Messenger/WhatsApp, reply-to-review
+  auto-publish + single-use referral voucher; `printair_mockup` low-priority GPU-bridge job (thank-you card,
+  parcel sticker, mailer box) at first Studio campaign or 10/50/100/500 completed orders; "Order on Printair"
+  card signs a short-lived HS256 JWT (`GUMA_ECOSYSTEM_JWT_SECRET`) and redirects to
+  `https://printair.guma.one/api/import-from-gumakart`; public pricing switched to **Free ₱0 / Starter ₱999 /
+  Pro Live ₱2,999 / Enterprise Vibe ₱5,999** (`packages/plans/src/public-plans.ts`); grandfathered `growth`
+  ₱499 / `pro` ₱999 subscribers keep plan and price (renew-only). Migration **0050** (also fixes
+  `social_accounts_platform_check` to allow `whatsapp`, a Phase 3 bug).
+- Phase 3 (in the same push): Comment-to-DM, Taglish AI closer with mid-reply cloud fallback, pfbid/IG link
+  resolver, price/reservation anti-hallucination guards, cart recovery with duplicate-nudge unique index. **0049_social_closer**.
+- Phase 2: Marketing Studio (product photo/video campaigns via GPU bridge). **0048_studio_post_triggers**.
+- Phase 1: AI suite tiers, credits, GPU bridge (`workers/gpu-bridge`: Node, BullMQ, Redis, ComfyUI, vLLM,
+  FFmpeg+libass). **0047_ai_marketing_suite**.
+- Owner decisions in force: D1–D5; **D4** keep real product pixels (no regenerated products), **D5** never invent
+  stock, "sold" counts or free shipping in AI copy.
+
+**Deploy state (2026-11-22).**
+
+- **kart.guma.one (web): LIVE** with the new pricing — deployed by hand from WSL (Worker version `bb84f867`).
+- **admin.guma.one and ops.guma.one: not confirmed.** Until admin is deployed, none of the suite's dashboard
+  pages or crons (segments 18:45 UTC, payday-alerts 01:05 UTC, broadcasts odd minutes, review-loop m%5==3,
+  printair hourly :35) run in production. Deploy them the same way (below) or via a green CI run.
+- **GitHub Actions "Deploy Guma Kart (Cloudflare)" fails in the `verify` job (~20 s, exit 1;** annotation
+  "/usr/bin/git failed with exit code 128"). The failing step has not been seen yet. The same commit passes
+  locally: frozen install (pnpm 9.15), typecheck, all unit tests, route audit, `pnpm audit --audit-level=critical`.
+  **Next agent: get the expanded log of the red step from Sam first; do not guess.** Note the test step does not
+  set `NODE_ENV`; running web tests with `NODE_ENV=development` makes `image-sizes`/`security-g1` fail locally
+  (artifact, not a CI cause).
+
+**Manual deploy (Windows can't build OpenNext — it drops `server-functions/default/handler.mjs`; use WSL).**
+
+```bash
+source ~/.nvm/nvm.sh            # Node 22 via nvm in Sam's WSL user (no sudo needed)
+rsync -a --exclude node_modules --exclude .next --exclude .open-next --exclude .claude-tmp "/mnt/d/All Apps/gumakart/" ~/gumakart/
+cd ~/gumakart && unset NODE_ENV
+export ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm_config_onnxruntime_node_install_cuda=skip
+pnpm install --frozen-lockfile --prod=false     # wrangler/opennext are devDeps; NODE_ENV=production skips them
+cd apps/web     # then apps/admin, apps/platform
+export NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_STOREFRONT_URL=https://kart.guma.one NEXT_PUBLIC_ADMIN_URL=https://admin.guma.one NEXT_PUBLIC_PLATFORM_URL=https://ops.guma.one NEXT_PUBLIC_ROOT_DOMAIN=guma.one NEXT_PUBLIC_PLAN_BILLING_ENABLED=false CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://ci:ci@127.0.0.1:5432/ci
+pnpm exec opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
+pnpm exec wrangler deploy
+```
+
+Run migrations from Windows PowerShell in the repo root with `pnpm db:migrate` (drizzle.config loads root `.env`;
+clear any placeholder first with `Remove-Item Env:DATABASE_URL`). Keep `NEXT_PUBLIC_PLAN_BILLING_ENABLED=false`
+(billing on hold; build-time variable).
+
+**⚠ Security incident — rotate keys (owner).** Commit `73252ea` accidentally included `.claude-tmp/` (agent
+scratch tarballs); `gk-src-ux.tgz` contained the root `.env`. It was pushed, then history was rewritten
+(`reset --soft ab8cd52`, untrack, `.claude-tmp/` added to `.gitignore`, force-push → `51bfcf0`). GitHub may still
+serve the old commit by SHA, so **rotate**: Neon password (`DATABASE_URL`, `DATABASE_URL_POOLED`), Clerk secret,
+PayMongo secret + webhook secret, Xendit, OpenAI, Anthropic, then Resend, Semaphore, Lalamove, Google OAuth;
+update root `.env`, Worker secrets (`wrangler secret put`) and GitHub secrets. Status: not yet confirmed done.
+
+**New env / secrets (Phases 1–5).** `GUMA_ECOSYSTEM_JWT_SECRET` (≥32 chars; admin), `GPU_BRIDGE_SECRET`
+(≥32 chars; admin + bridge, set 2026-11-21), `AI_MEDIA_PUBLIC_BASE_URL`, WhatsApp Cloud API token / phone-number
+id / app secret, BayanGo webhook secret. Bridge `.env` (`workers/gpu-bridge/.env`, from `.env.example`):
+`REDIS_URL`, `DATABASE_URL`, `MEDIA_S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`,
+`MEDIA_STORAGE_DRIVER=s3` + R2 keys, ComfyUI/vLLM URLs, `ENABLE_HTTP=true`. Full lists: `docs/ai-marketing-suite/phase-*.md`.
+
+**GPU bridge — not running yet.** Last `npx tsx --env-file=.env src/doctor.ts` on Sam's PC: Redis refused
+(start `docker run -d -p 6379:6379 redis:7` or Memurai), DB "Invalid URL" (leftover shell placeholder), ComfyUI
+and vLLM unreachable, FFmpeg missing (`winget install Gyan.FFmpeg`), voice presets missing, media driver still
+`local`. Until it runs, Studio/mockup/broadcast-polish jobs queue and fall back where designed.
+Setup: `docs/ai-marketing-suite/gpu-node-setup.md`. Start: `npx tsx --env-file=.env src/index.ts`.
+
+**Open items.**
+
+1. Get the CI `verify` failure log and fix it, so pushes deploy all three apps again.
+2. Deploy admin + platform (manual WSL or CI) and smoke-check: admin → Campaigns → Broadcasts, dashboard payday
+   banner (shows around the 14th/29th) and Printair card, Settings → AI suite; kart `/{shop}/reorder/{orderId}`.
+3. Rotate the leaked keys (above).
+4. Bring the GPU bridge up (above).
+5. Printair repo must implement `POST /api/import-from-gumakart` per `docs/ai-marketing-suite/printair-handoff.md`.
+6. Meta: approve WhatsApp broadcast templates; app review for messaging permissions.
+
+**How the agent works now (supersedes the 2026-10-08 notes below where they differ).**
+
+- Cloud copy is `/root/gk` (not `/home/claude/gk`). Sam's repo is `D:\All Apps\gumakart`, reachable through the
+  device bridge (`$HOME/mnt/gumakart` in device_bash). Preserve CRLF where files use it (python `newline=''`).
+- Sandbox Postgres 16 on :5433 and Redis on :6390 for integration tests; never Neon.
+- Never copy credentials between files, print secrets, or write scratch archives inside the repo
+  (`.claude-tmp/` is now git-ignored — keep it that way). Sam runs `git push`, migrations and deploys.
+- Always end with the exact commands Sam must run.
+
+---
+
+## Earlier resume point — 2026-10-08 (all approved; paused for deploy)
 
 **Status.** Everything below is built, committed on branch `wip/uncommitted-work-2026-08-01` and approved. Work is paused until Sam migrates Neon (0038–0043) and pushes; deploy steps are under "Before pushing". Live so far: up to Phase 21 (deploy #20, `df6d24c`).
 
