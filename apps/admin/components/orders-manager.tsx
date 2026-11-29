@@ -4,6 +4,8 @@ import { useShopRole } from "@/lib/use-shop-role";
 import { OrderTools } from "@/components/order-tools";
 import { CourierCompare } from "@/components/courier-compare";
 import { PaymentCheckPanel, paymentCheckNeedsCare, type PaymentCheckView } from "@/components/payment-check-panel";
+import { ShipmentSummary, WaybillEditor, type ShipmentView } from "@/components/parcel-tracking";
+import { COURIERS } from "@gumakart/db/couriers";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card, formatPrice } from "@gumakart/ui";
@@ -55,6 +57,8 @@ interface OrderRow {
   paymentProofUrl?: string | null;
   /** Phase 35a: automatic check of the latest payment screenshot. */
   paymentCheck?: PaymentCheckView | null;
+  /** Parcel tracking: the live courier parcel on this order. */
+  shipment?: ShipmentView | null;
   paymentGateway?: string | null;
   orderState: OrderState;
   paymentState: PaymentState;
@@ -249,8 +253,8 @@ function canRefund(order: OrderRow): boolean {
   return order.paymentState === "paid" && !IN_TRANSIT.has(order.fulfillmentState);
 }
 
-/** Phase 24: couriers that give a waybill number (must match the assign-rider API list). */
-const PARCEL_COURIERS: string[] = ["J&T Express", "LBC", "Flash Express", "Ninja Van", "2GO", "Other courier"];
+/** Couriers that give a waybill number (the parcel-tracking list; the assign-rider API accepts the same names). */
+const PARCEL_COURIERS: string[] = COURIERS.map((c) => c.name);
 
 function canBook(order: OrderRow): boolean {
   return (
@@ -283,6 +287,10 @@ export function OrdersManager() {
   useEffect(() => setSelected(new Set()), [tab]);
   const [tagFilter, setTagFilter] = useState("");
   const [toolsFor, setToolsFor] = useState<string | null>(null);
+  /** Parcel tracking: the order whose waybill is being added or corrected inline. */
+  const [waybillFor, setWaybillFor] = useState<string | null>(null);
+  /** /orders?order=<id> (from Parcels) scrolls to that order once the list is loaded. */
+  const focusDone = useRef(false);
   // Dashboard to-do tiles link here as /orders?tab=to_confirm etc.
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("tab");
@@ -434,6 +442,7 @@ export function OrdersManager() {
         setAssignError(data.error ?? "Could not save rider. Your details are still here — try again.");
         return;
       }
+      if (data.trackingWarning) setError(`${assignOrder.orderNumber}: ${data.trackingWarning}`);
       setNotice(
         PARCEL_COURIERS.includes(assignForm.courierLabel)
           ? `${assignOrder.orderNumber} shipped via ${assignForm.courierLabel} · ${assignForm.trackingNumber.replace(/\s+/g, "").toUpperCase()}.`
@@ -513,6 +522,24 @@ Confirm anyway that you received ${what}? Check your ${paymentMethodLabel(order.
     } finally {
       setUpdatingId(null);
     }
+  }
+
+  useEffect(() => {
+    if (focusDone.current || orders.length === 0) return;
+    const wanted = new URLSearchParams(window.location.search).get("order");
+    if (!wanted) return;
+    focusDone.current = true;
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`order-${wanted}`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.classList.add("ring-2", "ring-violet-500", "rounded-xl");
+      setTimeout(() => el.classList.remove("ring-2", "ring-violet-500"), 2500);
+    });
+  }, [orders]);
+
+  function setOrderShipment(orderId: string, shipment: ShipmentView | null) {
+    setOrders((list) => list.map((o) => (o.id === orderId ? { ...o, shipment } : o)));
   }
 
   const counts = useMemo(() => {
@@ -754,7 +781,7 @@ Confirm anyway that you received ${what}? Check your ${paymentMethodLabel(order.
             const quietBtn =
               "inline-flex min-h-[40px] items-center rounded-xl px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-700 disabled:opacity-50 dark:hover:bg-red-500/10 dark:hover:text-red-300";
             return (
-              <li key={order.id}>
+              <li key={order.id} id={`order-${order.id}`}>
               <Card className="p-4 sm:p-5">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0 flex-1">
@@ -884,6 +911,54 @@ Confirm anyway that you received ${what}? Check your ${paymentMethodLabel(order.
                         <PaymentCheckPanel check={order.paymentCheck} />
                       </div>
                     ) : null}
+                    {(() => {
+                      // Parcel tracking: courier waybill, latest scan, tracking link.
+                      const canFulfil = perms.can("orders.fulfil");
+                      const canAddWaybill =
+                        canFulfil &&
+                        !order.shipment &&
+                        order.deliveryType === "delivery" &&
+                        order.orderState === "open" &&
+                        ["booked", "picked_up", "out_for_delivery"].includes(order.fulfillmentState) &&
+                        (!order.deliveryProvider || order.deliveryProvider === "manual");
+                      if (waybillFor === order.id) {
+                        return (
+                          <div className="mt-2">
+                            <WaybillEditor
+                              orderId={order.id}
+                              initial={order.shipment ? { courierCode: order.shipment.courierCode, trackingNumber: order.shipment.trackingNumber } : undefined}
+                              onSaved={(s) => {
+                                setOrderShipment(order.id, s);
+                                setWaybillFor(null);
+                                setNotice(`${order.orderNumber}: ${s.courierName} ${s.trackingNumber} saved.`);
+                              }}
+                              onCancel={() => setWaybillFor(null)}
+                            />
+                          </div>
+                        );
+                      }
+                      if (order.shipment) {
+                        return (
+                          <div className="mt-2">
+                            <ShipmentSummary
+                              shipment={order.shipment}
+                              canEdit={canFulfil}
+                              onChanged={(s) => setOrderShipment(order.id, s)}
+                              onFix={order.orderState === "open" ? () => setWaybillFor(order.id) : undefined}
+                            />
+                          </div>
+                        );
+                      }
+                      return canAddWaybill ? (
+                        <button
+                          type="button"
+                          onClick={() => setWaybillFor(order.id)}
+                          className="mt-2 inline-flex min-h-[36px] items-center rounded-lg px-2 text-xs font-semibold text-violet-700 hover:bg-muted dark:text-violet-300"
+                        >
+                          + Add courier waybill and tracking link
+                        </button>
+                      ) : null;
+                    })()}
                   </div>
 
                   <div className="flex w-full shrink-0 flex-col gap-2 lg:w-auto lg:max-w-[22rem] lg:items-end">

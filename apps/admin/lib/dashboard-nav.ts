@@ -26,6 +26,7 @@ import {
   Sparkles,
   Store,
   Truck,
+  PackageSearch,
   Users,
   Handshake,
 } from "lucide-react";
@@ -115,6 +116,13 @@ export const DASHBOARD_NAV: DashboardNavGroup[] = [
         href: "/orders?tab=shipping",
         icon: Truck,
         description: "Orders with a rider booked or on the way.",
+      },
+      {
+        id: "parcels",
+        label: "Parcels & tracking",
+        href: "/parcels",
+        icon: PackageSearch,
+        description: "Courier waybills, latest scans, tracking links to send buyers, and parcels that need a look.",
       },
       {
         id: "pos",

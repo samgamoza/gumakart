@@ -29,6 +29,8 @@ export const CRON_JOBS: CronJob[] = [
   { path: "/api/cron/marketplaces", due: every(5), maxGapMinutes: 20 },
   // Phase 14: SMS campaigns (quiet hours respected inside). Every 5 minutes.
   { path: "/api/cron/campaigns", due: every(5), maxGapMinutes: 20 },
+  // Parcel tracking: register waybills with 17TRACK (backoff), 12-hourly refresh, stop replaced. Every 5 minutes at :x4 / :x9.
+  { path: "/api/cron/tracking", due: (t) => t.getUTCMinutes() % 5 === 4, maxGapMinutes: 20 },
   // Phase 27: Suki loyalty points for paid orders (and take-backs). Every 5 minutes.
   { path: "/api/cron/loyalty", due: every(5), maxGapMinutes: 20 },
   // AI suite Phase 3: abandoned-cart nudges (30 min, inside Meta's 24 h window) + AI closer safety net. Every 2 minutes.

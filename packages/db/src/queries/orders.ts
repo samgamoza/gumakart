@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { timingSafeEqual } from "node:crypto";
 import { getDb } from "../client";
 import { latestPaymentChecksForOrders, type SellerPaymentCheck } from "./payment-proof-checks";
+import { shipmentsForOrders, type SellerShipment } from "./shipments";
 import { recordStockMovement } from "./stock-ledger";
 import { activePreorder } from "../types/demand";
 import { insertOutboxEvent } from "./outbox";
@@ -918,6 +919,8 @@ export interface TenantOrderListItem {
   paymentProofUrl: string | null;
   /** Phase 35a: the automatic check of the latest payment screenshot (null = none queued). */
   paymentCheck: SellerPaymentCheck | null;
+  /** Parcel tracking: the live courier parcel on this order, if any. */
+  shipment: SellerShipment | null;
   /** Gateway of the settled payment (paymongo / manual / cod), when there is one. */
   paymentGateway: string | null;
   orderState: OrderState;
@@ -1024,6 +1027,10 @@ export async function listOrdersForTenant(tenantId: string): Promise<TenantOrder
     tenantId,
     rows.map((row) => row.id)
   );
+  const parcels = await shipmentsForOrders(
+    tenantId,
+    rows.map((row) => row.id)
+  );
 
   const deliveryRows = await db
     .select({ orderId: deliveries.orderId, provider: deliveries.provider, bookedAt: deliveries.bookedAt })
@@ -1076,6 +1083,7 @@ export async function listOrdersForTenant(tenantId: string): Promise<TenantOrder
       paymentReference: payMeta?.reference ?? null,
       paymentProofUrl: payMeta?.proofUrl ?? null,
       paymentCheck: paymentChecks.get(row.id) ?? null,
+      shipment: parcels.get(row.id) ?? null,
       paymentGateway: settledGatewayByOrder.get(row.id) ?? null,
       orderState: facts.orderState,
       paymentState: facts.paymentState,

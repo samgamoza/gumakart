@@ -3132,3 +3132,81 @@ export const paymentProofChecks = pgTable(
     index("payment_proof_checks_tenant_month_idx").on(table.tenantId, table.createdAt),
   ]
 );
+
+// ─── Parcel tracking Phase 1 (migration 0052) ────────────────────────────────
+
+export type ShipmentDeliveryStatus =
+  | "awaiting_first_scan"
+  | "in_transit"
+  | "out_for_delivery"
+  | "delivered"
+  | "failed_attempt"
+  | "returned"
+  | "unknown";
+export type ShipmentRegistrationState = "pending" | "registered" | "failed" | "unsupported";
+
+/** A parcel with a courier waybill: attached to an order, or standalone for a sale closed in chat. */
+export const shipments = pgTable(
+  "shipments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id, { onDelete: "cascade" })
+      .notNull(),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    deliveryId: uuid("delivery_id").references(() => deliveries.id, { onDelete: "set null" }),
+    sellerReference: varchar("seller_reference", { length: 120 }),
+    courierCode: varchar("courier_code", { length: 20 }).notNull(),
+    courierName: varchar("courier_name", { length: 60 }).notNull(),
+    trackingNumber: varchar("tracking_number", { length: 64 }).notNull(),
+    publicToken: varchar("public_token", { length: 40 }).notNull(),
+    provider: varchar("provider", { length: 12 }),
+    providerCarrier: integer("provider_carrier"),
+    registrationState: varchar("registration_state", { length: 12 }).$type<ShipmentRegistrationState>().default("pending").notNull(),
+    registrationError: varchar("registration_error", { length: 300 }),
+    registrationAttempts: smallint("registration_attempts").default(0).notNull(),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }),
+    registeredAt: timestamp("registered_at", { withTimezone: true }),
+    deliveryStatus: varchar("delivery_status", { length: 20 }).$type<ShipmentDeliveryStatus>().default("awaiting_first_scan").notNull(),
+    statusAt: timestamp("status_at", { withTimezone: true }),
+    lastScanAt: timestamp("last_scan_at", { withTimezone: true }),
+    lastScanMessage: varchar("last_scan_message", { length: 500 }),
+    lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
+    replacedAt: timestamp("replaced_at", { withTimezone: true }),
+    replacedById: uuid("replaced_by_id").references((): AnyPgColumn => shipments.id, { onDelete: "set null" }),
+    stopPending: boolean("stop_pending").default(false).notNull(),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("shipments_public_token_idx").on(table.publicToken),
+    index("shipments_tenant_created_idx").on(table.tenantId, table.createdAt),
+  ]
+);
+
+/** One carrier scan. Deduplicated per shipment by event_key. */
+export const shipmentEvents = pgTable(
+  "shipment_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    shipmentId: uuid("shipment_id")
+      .references(() => shipments.id, { onDelete: "cascade" })
+      .notNull(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id, { onDelete: "cascade" })
+      .notNull(),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull(),
+    status: varchar("status", { length: 20 }).$type<ShipmentDeliveryStatus>().notNull(),
+    rawStatus: varchar("raw_status", { length: 60 }),
+    description: varchar("description", { length: 500 }).notNull(),
+    location: varchar("location", { length: 200 }),
+    eventKey: varchar("event_key", { length: 64 }).notNull(),
+    source: varchar("source", { length: 12 }).$type<"webhook" | "refresh" | "fixture">().notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("shipment_events_key_idx").on(table.shipmentId, table.eventKey),
+    index("shipment_events_timeline_idx").on(table.shipmentId, table.occurredAt),
+  ]
+);

@@ -22,6 +22,11 @@ test("cron schedule (one every-minute trigger)", async (t) => {
     assert.ok(paths("2026-10-06T18:45:00Z").includes("/api/cron/segments"));
     assert.ok(paths("2026-11-14T01:05:00Z").includes("/api/cron/payday-alerts"));
   });
+  await t.test("parcel tracking every 5 minutes at :x4 / :x9", () => {
+    assert.ok(paths("2026-10-06T03:04:00Z").includes("/api/cron/tracking"));
+    assert.ok(paths("2026-10-06T03:59:00Z").includes("/api/cron/tracking"));
+    assert.ok(!paths("2026-10-06T03:05:00Z").includes("/api/cron/tracking"));
+  });
   await t.test("hourly jobs at their minute; daily/weekly at their hour", () => {
     assert.ok(paths("2026-10-06T03:20:00Z").includes("/api/cron/expire-orders"));
     assert.ok(paths("2026-10-06T03:50:00Z").includes("/api/cron/billing"));

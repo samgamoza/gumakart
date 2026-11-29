@@ -171,3 +171,16 @@ export { sendSocialMessage } from "./channels/social-send";
 export { quoteChatDelivery, type ChatDeliveryQuote, type ChatQuoteDeps } from "./delivery/chat-quote";
 // AI suite Phase 5: kart → Printair handoff tokens.
 export * from "./ecosystem/jwt";
+
+// Parcel tracking Phase 1: 17TRACK Tracking API v2.4 (server-side; key = SEVENTEEN_TRACK_API_KEY).
+export {
+  SEVENTEEN_TRACK_BASE,
+  SeventeenTrackError,
+  getTrackInfo,
+  registerTrackingNumbers,
+  retrackNumbers,
+  seventeenTrackKey,
+  stopTracking,
+  type RegisterOutcome,
+  type SeventeenTrackItem,
+} from "./delivery/seventeen-track";

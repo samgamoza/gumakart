@@ -11,6 +11,7 @@ const RESERVED_SLUGS = new Set([
   "uploads",
   "stop",
   "c", // checkout links: /c/<code> (also below the 3-char minimum)
+  "t", // parcel tracking links: /t/<token>
   "icon",
   "robots",
   "sitemap",

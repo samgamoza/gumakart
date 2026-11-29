@@ -1181,3 +1181,7 @@ export * from "./queries/ai-suite-growth";
 // Phase 35a: payment screenshot pre-check (compare in code; queue, results, reference reuse).
 export * from "./types/payment-proof";
 export * from "./queries/payment-proof-checks";
+
+// Parcel tracking Phase 1: couriers, status rules, shipments and carrier events.
+export * from "./types/parcel-tracking";
+export * from "./queries/shipments";

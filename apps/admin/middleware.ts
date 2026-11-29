@@ -34,6 +34,8 @@ const PUBLIC_API_PREFIXES = [
   "/api/invite",
   // Phase 13: Meta webhook — signed with META_APP_SECRET (checked in the route).
   "/api/webhooks/meta",
+  // Parcel tracking: 17TRACK push — `sign` header (sha256 of body + key) checked in the route.
+  "/api/webhooks/17track",
   // Phase 15: public REST API — a shop API key (Bearer gk_live_…) checked in each route
   // (lib/public-api withApi). Never a session cookie.
   "/api/v1/",

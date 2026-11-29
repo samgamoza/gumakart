@@ -123,6 +123,8 @@ export const API_RULES: ApiRule[] = [
   { pattern: new RegExp(`^/api/orders/${ID}/confirm-payment$`), permission: "orders.payments" },
   { pattern: new RegExp(`^/api/orders/${ID}/refund$`), permission: "orders.refund" },
   { pattern: new RegExp(`^/api/orders/${ID}/(assign-rider|book-delivery|delivery-quotes)$`), permission: "orders.fulfil" },
+  // Parcel tracking: adding / correcting a waybill is shipping work.
+  { pattern: new RegExp(`^/api/orders/${ID}/shipment$`), permission: "orders.fulfil" },
   // Phase 11: notes/tags are packing work; edits change money; returns refund.
   { pattern: new RegExp(`^/api/orders/${ID}/notes$`), permission: "orders.fulfil" },
   { pattern: new RegExp(`^/api/orders/${ID}/after-sale$`), methods: READ, permission: "orders.view" },
@@ -134,6 +136,10 @@ export const API_RULES: ApiRule[] = [
   // PATCH actions: cancel / reject_payment are checked again inside the route.
   { pattern: new RegExp(`^/api/orders/${ID}$`), methods: ["PATCH"], permission: "orders.fulfil" },
   { pattern: /^\/api\/orders(\/[^/]+)?$/, methods: READ, permission: "orders.view" },
+
+  // Parcel tracking: parcels list / timeline with orders; adding, correcting and retrying is shipping work.
+  { pattern: /^\/api\/shipments(\/[^/]+)?$/, methods: READ, permission: "orders.view" },
+  { pattern: /^\/api\/shipments(\/|$)/, permission: "orders.fulfil" },
 
   // Catalog and stock
   { pattern: new RegExp(`^/api/products/${ID}/stock-movements$`), methods: READ, permission: "products.view" },
@@ -239,6 +245,7 @@ export const PAGE_PERMISSIONS: Array<{ prefix: string; permission: Permission }>
   { prefix: "/settings/kyc", permission: "billing.manage" },
   { prefix: "/settings", permission: "settings.shop" },
   { prefix: "/orders", permission: "orders.view" },
+  { prefix: "/parcels", permission: "orders.view" },
   { prefix: "/products", permission: "products.view" },
   { prefix: "/inventory", permission: "products.view" },
   { prefix: "/categories", permission: "products.view" },

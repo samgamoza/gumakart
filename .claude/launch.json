@@ -3,14 +3,14 @@
   "configurations": [
     {
       "name": "admin",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--workspace", "@gumakart/admin"],
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@gumakart/admin", "dev"],
       "port": 3001
     },
     {
       "name": "web",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--workspace", "@gumakart/web"],
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@gumakart/web", "dev"],
       "port": 3010
     }
   ]
