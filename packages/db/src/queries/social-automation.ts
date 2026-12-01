@@ -18,6 +18,7 @@ import {
   type SocialPlatform,
 } from "../schema/index";
 import { normalizeShippingJson, shippingFromLegacyDelivery, legacyDeliveryFromShipping, type TenantShippingJson } from "../types/tenant-shipping";
+import { checkChatLinkItems, type ChatLinkGuardReason, type GuardOption } from "../types/chat-link-guard";
 import { CheckoutLinkError, createCheckoutLink, getCheckoutLinkShopOptions, AI_CHAT_LINKS_PER_DAY, type CheckoutLinkPaymentMethod } from "./checkout-links";
 
 /**
@@ -387,7 +388,16 @@ const TO_LINK_METHOD: Record<ChatPaymentMethod, CheckoutLinkPaymentMethod> = { g
 
 export type PrefilledLinkResult =
   | { ok: true; linkId: string; code: string; title: string; paymentMethod: ChatPaymentMethod }
-  | { ok: false; reason: "payment_unavailable" | "invalid_items" | "daily_cap" | "not_set_up"; message: string; availableMethods?: ChatPaymentMethod[] };
+  | {
+      ok: false;
+      reason: "payment_unavailable" | "daily_cap" | "not_set_up" | ChatLinkGuardReason;
+      message: string;
+      availableMethods?: ChatPaymentMethod[];
+      /** Stock guard: the product concerned and its in-stock options (to ask / offer an alternative). */
+      productTitle?: string;
+      options?: GuardOption[];
+      stockLeft?: number;
+    };
 
 /** Chat payment methods this shop can actually take right now. */
 export async function availableChatPaymentMethods(tenantId: string): Promise<ChatPaymentMethod[]> {
@@ -422,9 +432,23 @@ export async function createPrefilledChatCheckoutLink(
     .from(checkoutLinks)
     .where(and(eq(checkoutLinks.tenantId, tenantId), inArray(checkoutLinks.origin, ["ai_auto", "ai_draft"]), sql`${checkoutLinks.createdAt} > ${new Date(now.getTime() - 86_400_000).toISOString()}::timestamptz`));
   if ((made?.n ?? 0) >= AI_CHAT_LINKS_PER_DAY) return { ok: false, reason: "daily_cap", message: "Daily AI link limit reached." };
+  // Phase 2: one in-stock option per line, in a quantity that's there — never a silent default option.
+  const productIds = [...new Set(input.items.map((i) => i.productId))].slice(0, 10);
+  const inventory = (await Promise.all(productIds.map((productId) => findChatInventory(tenantId, { productId })))).flat();
+  const checked = checkChatLinkItems(input.items, inventory);
+  if (!checked.ok) {
+    return {
+      ok: false,
+      reason: checked.reason,
+      message: checked.message,
+      ...(checked.productTitle ? { productTitle: checked.productTitle } : {}),
+      ...(checked.options ? { options: checked.options } : {}),
+      ...(checked.stockLeft !== undefined ? { stockLeft: checked.stockLeft } : {}),
+    };
+  }
   try {
     const link = await createCheckoutLink(tenantId, null, {
-      items: input.items.map((i) => ({ productId: i.productId, variantId: i.variantId ?? null, quantity: Math.min(Math.max(1, Math.round(i.quantity)), 99) })),
+      items: checked.items,
       origin: "ai_auto",
       socialThreadId: input.threadId,
       shareChannel: input.channel ?? "messenger",

@@ -177,6 +177,34 @@ describe("closer tools", () => {
     await createOrderForTenant({ tenantSlug: shop.slug, items: [{ productId: ids.tracked, variantId: ids.trackedVar, quantity: 2 }], customer: { name: "Ana Cruz", phone: "09171234567" }, deliveryType: "pickup", paymentMethod: "cod", deliveryFee: 0, minOrderAmount: 0, checkoutLinkId: link!.id });
     assert.equal((await getCheckoutLinkByCode(link!.code))!.prefill, null, "hidden once someone ordered from it");
   });
+
+  it("prefilled link (Phase 2): no silent default option, no out-of-stock option, no more than is left", async () => {
+    const threadId = await buyerThread(shop.id, ids.account, `buyer-guard-${run}`);
+    const [tee] = await db.insert(products).values({ tenantId: shop.id, title: "Classic Tee", slug: `tee-${run}`, status: "active", basePrice: "350.00", trackInventory: true }).returning();
+    const [m] = await db.insert(productVariants).values({ productId: tee!.id, title: "Red / M", price: "350.00", stockQty: 3, sku: `TEE-M-${run}`, position: 0 }).returning();
+    const [l] = await db.insert(productVariants).values({ productId: tee!.id, title: "Red / L", price: "350.00", stockQty: 0, sku: `TEE-L-${run}`, position: 1 }).returning();
+    const make = (items: Array<{ productId: string; variantId?: string; quantity: number }>) =>
+      createPrefilledChatCheckoutLink(shop.id, { threadId, items, paymentMethod: "cod", prefill: {} });
+
+    const ambiguous = await make([{ productId: tee!.id, quantity: 1 }]);
+    assert.equal(!ambiguous.ok && ambiguous.reason, "variant_required");
+    assert.deepEqual(!ambiguous.ok && ambiguous.options?.map((o) => o.variant_id), [m!.id], "only in-stock options are offered");
+
+    const gone = await make([{ productId: tee!.id, variantId: l!.id, quantity: 1 }]);
+    assert.equal(!gone.ok && gone.reason, "out_of_stock");
+
+    const tooMany = await make([{ productId: tee!.id, variantId: m!.id, quantity: 4 }]);
+    assert.equal(!tooMany.ok && tooMany.reason, "not_enough_stock");
+    assert.equal(!tooMany.ok && tooMany.stockLeft, 3);
+
+    const [th] = await db.select().from(socialThreads).where(eq(socialThreads.id, threadId));
+    assert.equal(th!.activeCheckoutLinkId, null, "a refused link never becomes the chat's link");
+
+    const good = await make([{ productId: tee!.id, variantId: m!.id, quantity: 3 }]);
+    assert.ok(good.ok);
+    const items = await db.select().from(checkoutLinkItems).where(eq(checkoutLinkItems.linkId, good.ok ? good.linkId : ""));
+    assert.deepEqual(items.map((i) => [i.variantId, i.quantity]), [[m!.id, 3]]);
+  });
 });
 
 describe("closer state", () => {

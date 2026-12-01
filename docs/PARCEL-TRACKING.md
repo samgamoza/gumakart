@@ -123,8 +123,6 @@ booking a rider."; two bad-signature pushes → 401 and one log line.
 
 ## Next unfinished item
 
-**Phase 2 — chat-to-checkout on Messenger.** Much of it exists (AI closer, comment-to-DM, product match, prefilled
-checkout links from Phases 3 and 26 of the AI suite). The first step is the plan's acceptance test against a real
-test Page: an available variant gets a correct link and can be checked out; ambiguous or out-of-stock requests get a
-clarification or a handoff. Small follow-ups to Phase 1 that a pilot may ask for: link the shipped SMS to `/t/<token>`
+**Phase 2 — chat-to-checkout on Messenger.** Built, including the stock guard on AI checkout links. Only the live
+acceptance test on a real test Page is left: see `docs/CHAT-TO-CHECKOUT.md`. Small follow-ups to Phase 1 that a pilot may ask for: link the shipped SMS to `/t/<token>`
 instead of the order page, and let carrier "delivered" move the order's fulfilment state (deliberately off for now).

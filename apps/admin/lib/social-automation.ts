@@ -357,7 +357,18 @@ export function buildCloserTools(input: {
         channel: platform,
         prefill: { name: b.name ?? input.buyerName ?? undefined, phone: b.phone, addressLine: b.address_line, barangay: b.barangay, city: b.city, landmark: b.landmark },
       });
-      if (!res.ok) return { ok: false, reason: res.reason, message: res.message, ...(res.availableMethods ? { available_methods: res.availableMethods } : {}) };
+      if (!res.ok) {
+        return {
+          ok: false,
+          reason: res.reason,
+          message: res.message,
+          ...(res.availableMethods ? { available_methods: res.availableMethods } : {}),
+          ...(res.productTitle ? { product: res.productTitle } : {}),
+          // Stock guard: what the buyer can pick instead (empty list = nothing left of that product).
+          ...(res.options ? { in_stock_options: res.options } : {}),
+          ...(res.stockLeft !== undefined ? { stock_left: res.stockLeft } : {}),
+        };
+      }
       return { ok: true, code: res.code, url: checkoutLinkShareUrl(res.code, platform, threadId), payment_method: res.paymentMethod };
     },
     async escalate_to_human_seller(args) {

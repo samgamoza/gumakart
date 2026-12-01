@@ -1184,4 +1184,5 @@ export * from "./queries/payment-proof-checks";
 
 // Parcel tracking Phase 1: couriers, status rules, shipments and carrier events.
 export * from "./types/parcel-tracking";
+export * from "./types/chat-link-guard";
 export * from "./queries/shipments";

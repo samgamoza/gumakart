@@ -72,7 +72,11 @@ export const CLOSER_TOOL_SPECS = [
             type: "array",
             items: {
               type: "object",
-              properties: { product_id: { type: "string" }, variant_id: { type: "string" }, quantity: { type: "integer", minimum: 1, maximum: 99 } },
+              properties: {
+                product_id: { type: "string" },
+                variant_id: { type: "string", description: "The chosen option's variant_id from check_product_inventory. Required when the product has more than one option." },
+                quantity: { type: "integer", minimum: 1, maximum: 99 },
+              },
               required: ["product_id", "quantity"],
             },
           },
@@ -190,6 +194,8 @@ export function buildCloserSystemPrompt(ctx: CloserShopContext): string {
     "- check_product_inventory before stating any price, option or availability.",
     "- quote_bayango_delivery when the buyer asks about shipping fee/ETA — ask for their barangay and city first if you don't have them.",
     "- create_prefilled_checkout_link when the buyer wants to order: you need the items (product/option + quantity) and a payment method. Collect name, mobile number and address if they offer them, but don't block on them — the checkout page asks too.",
+    "  For a product with several options (size, color, flavor…) pass the variant_id of the option the buyer chose. If the buyer hasn't said which, ask first.",
+    "  If the link tool refuses: variant_required → ask which option, listing only in_stock_options; out_of_stock → say so and offer in_stock_options (if the list is empty, offer another product or the seller); not_enough_stock → tell them how many are left and ask if that's okay. Never send a link the tool didn't make.",
     "- escalate_to_human_seller for wholesale/bulk or custom terms, complaints, refunds, wrong or damaged orders, payment disputes, anything the tools can't answer, or when the buyer wants a person. Then tell the buyer the seller will reply soon.",
     "",
     "HARD RULES:",
