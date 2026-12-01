@@ -213,7 +213,7 @@ export async function grantPartnerAccess(input: {
   if (input.role !== "manager" && input.role !== "staff") throw new PartnerError("INVALID", "Pick Manager or Staff.");
   const p = await lookupPartnerCode(input.code);
   if (!p) throw new PartnerError("NOT_FOUND", "No partner with that code. Check it with your agency.");
-  if (p.status !== "active") throw new PartnerError("INACTIVE", "That partner isn't approved by Guma Kart yet.");
+  if (p.status !== "active") throw new PartnerError("INACTIVE", "That partner isn't approved by Guma One yet.");
   const db = getDb();
   return db.transaction(async (tx) => {
     // Serialise grants per shop so the "one partner at a time" rule gives a clear message.

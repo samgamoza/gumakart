@@ -25,11 +25,11 @@ export function openApiDocument(baseUrl: string) {
   return {
     openapi: "3.1.0",
     info: {
-      title: "Guma Kart API",
+      title: "Guma One API",
       version: "1.0.0",
       description:
         "Read a shop's orders, products, stock and customers, update packing/delivery status and stock. " +
-        "Create keys in Guma Kart → API & webhooks (owner only). Money is a string with 2 decimals, in PHP. " +
+        "Create keys in Guma One → API & webhooks (owner only). Money is a string with 2 decimals, in PHP. " +
         "Fields are only ever added, never renamed.",
     },
     servers: [{ url: `${baseUrl}/api/v1` }],

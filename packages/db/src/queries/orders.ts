@@ -9,7 +9,9 @@ import { insertOutboxEvent } from "./outbox";
 import { getDefaultLocationId } from "./locations";
 import {
   describeStates,
+  codConfirmationForNewOrder,
   legacyStatusOf,
+  needsCodConfirmation,
   orderBucketOf,
   type FulfillmentState,
   type OrderBucket,
@@ -29,6 +31,7 @@ import {
   products,
   tenants,
   socialThreads,
+  type CodConfirmationState,
 } from "../schema/index";
 import { salesChannelOf } from "../types/sales-channel";
 import { aiAttributionOf } from "../types/ai-attribution";
@@ -490,6 +493,13 @@ export async function createOrderForTenant(input: CreateOrderInput): Promise<Cre
         orderState: initialFacts.orderState,
         paymentState: initialFacts.paymentState,
         fulfillmentState: initialFacts.fulfillmentState,
+        // COD follow-up: delivery COD waits for a confirmation before packing (shop setting, default on).
+        codConfirmation: codConfirmationForNewOrder({
+          paymentMethod: input.paymentMethod,
+          deliveryType: input.deliveryType,
+          sourceChannel: input.sourceChannel ?? "storefront",
+          shopWantsConfirmation: checkoutConfig.confirmCodOrders !== false,
+        }),
         locationId,
       })
       .returning();
@@ -679,6 +689,8 @@ export async function createOrderForTenant(input: CreateOrderInput): Promise<Cre
       totalCentavos,
       couponCode: totals.couponCode,
       accessToken: order.accessToken,
+      /** COD follow-up: the buyer is asked to confirm before the shop packs ("pending"), or null. */
+      codConfirmation: order.codConfirmation ?? null,
       items: lines.map((line) => ({
         title: line.title,
         quantity: line.quantity,
@@ -929,6 +941,11 @@ export interface TenantOrderListItem {
   /** The merchant tab this order sits in (To pay · To confirm · To pack · …). */
   bucket: OrderBucket;
   acceptedAt: Date | null;
+  /** COD follow-up: pending / confirmed / unreachable, or null when not needed. */
+  codConfirmation: CodConfirmationState | null;
+  codConfirmedBy: "buyer" | "seller" | null;
+  codAttempts: number;
+  codLastAttemptAt: Date | null;
   /** Latest courier booking, if any. */
   deliveryProvider: string | null;
   /** storefront | checkout_link | … */
@@ -1090,6 +1107,10 @@ export async function listOrdersForTenant(tenantId: string): Promise<TenantOrder
       fulfillmentState: facts.fulfillmentState,
       bucket: orderBucketOf(facts),
       acceptedAt: row.acceptedAt,
+      codConfirmation: row.codConfirmation ?? null,
+      codConfirmedBy: row.codConfirmedBy ?? null,
+      codAttempts: row.codAttempts,
+      codLastAttemptAt: row.codLastAttemptAt,
       deliveryProvider: providerByOrder.get(row.id) ?? null,
       sourceChannel: row.sourceChannel ?? "storefront",
       salesChannel: row.salesChannel ?? null,
@@ -1271,6 +1292,11 @@ export interface OrderTrackingData {
   orderState: OrderState;
   paymentState: PaymentState;
   fulfillmentState: FulfillmentState;
+  /** COD follow-up: true while the buyer can still confirm their COD order on this page. */
+  codConfirmable: boolean;
+  codConfirmedBy: "buyer" | "seller" | null;
+  /** Delivery address, only while the buyer is asked to confirm a COD order (so they can check it). */
+  codConfirmAddress: string | null;
 }
 
 /** Only ever hand the buyer a PayMongo-hosted URL. */
@@ -1355,7 +1381,14 @@ export async function getOrderForTracking(
     paymentGateway: payment?.gateway ?? null,
     ...(() => {
       const f = factsOf(row.order);
-      return { orderState: f.orderState, paymentState: f.paymentState, fulfillmentState: f.fulfillmentState };
+      return {
+        orderState: f.orderState,
+        paymentState: f.paymentState,
+        fulfillmentState: f.fulfillmentState,
+        codConfirmable: needsCodConfirmation(f),
+        codConfirmAddress: needsCodConfirmation(f) ? addressText(row.order.deliveryAddressJson) : null,
+        codConfirmedBy: row.order.codConfirmation === "confirmed" ? row.order.codConfirmedBy ?? null : null,
+      };
     })(),
     resumePaymentUrl:
       payment?.gateway === "paymongo" &&

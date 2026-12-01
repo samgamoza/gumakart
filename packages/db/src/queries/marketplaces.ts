@@ -94,7 +94,7 @@ export async function upsertMarketplaceAccount(input: {
     .where(and(eq(marketplaceAccounts.platform, input.platform), eq(marketplaceAccounts.shopExternalId, input.shopExternalId)))
     .limit(1);
   if (existing && existing.tenantId !== input.tenantId && existing.status !== "disconnected") {
-    throw new MarketplaceSyncError(`That ${input.platform === "shopee" ? "Shopee" : "Lazada"} shop is connected to another Guma Kart shop.`, "TAKEN");
+    throw new MarketplaceSyncError(`That ${input.platform === "shopee" ? "Shopee" : "Lazada"} shop is connected to another Guma One shop.`, "TAKEN");
   }
   const values = {
     tenantId: input.tenantId,

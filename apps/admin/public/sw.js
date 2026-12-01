@@ -1,7 +1,7 @@
-/* Guma Kart seller push notifications */
+/* Guma One seller push notifications */
 
 self.addEventListener("push", (event) => {
-  let payload = { title: "Guma Kart", body: "You have a new notification.", url: "/orders" };
+  let payload = { title: "Guma One", body: "You have a new notification.", url: "/orders" };
   try {
     payload = { ...payload, ...event.data.json() };
   } catch (e) {

@@ -181,7 +181,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     steps: [
       "Channels → i-connect ang Facebook Page/Instagram para makita ang chats dito.",
       "Shopee/Lazada: i-link ang listings sa products mo; ang Guma stock ang susundin.",
-      "Ang mga 'Coming soon' ay naka-build na — bubukas kapag approved na ang Guma Kart sa provider.",
+      "Ang mga 'Coming soon' ay naka-build na — bubukas kapag approved na ang Guma One sa provider.",
     ],
     href: "/integrations",
     linkLabel: "Apps & integrations",

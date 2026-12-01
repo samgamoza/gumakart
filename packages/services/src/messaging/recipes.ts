@@ -129,6 +129,8 @@ export interface OrderSmsContext {
   trackingNumber?: string | null;
   /** Payment still due on handover (COD not yet collected). */
   codDue?: boolean;
+  /** COD follow-up: the shop packs once the buyer confirms on the order page. */
+  codConfirm?: boolean;
 }
 
 export function orderCreatedSms(c: OrderSmsContext): string {
@@ -142,7 +144,9 @@ export function orderCreatedSms(c: OrderSmsContext): string {
   if (c.paymentMethod === "cod") {
     return pickup
       ? `${shop}: Salamat sa order! #${c.orderNumber} - ${total}, bayad pag-pickup. Ite-text ka namin kapag ready na.${track}`
-      : `${shop}: Salamat sa order! #${c.orderNumber} - ${total}, COD. Ite-text ka namin kapag paalis na.${track}`;
+      : c.codConfirm && c.orderUrl
+        ? `${shop}: Salamat sa order! #${c.orderNumber} - ${total}, COD. I-confirm po dito para ma-pack na:${track}`
+        : `${shop}: Salamat sa order! #${c.orderNumber} - ${total}, COD. Ite-text ka namin kapag paalis na.${track}`;
   }
   const via = PAYMENT_NAMES[c.paymentMethod] ?? "e-wallet";
   return `${shop}: Order #${c.orderNumber} - ${total}. Magbayad via ${via} at i-upload ang resibo dito para ma-process:${track || " (see order page)"}`;
@@ -202,15 +206,15 @@ export function unpaidReminderSms(c: OrderSmsContext): string {
 export function sellerNewOrderSms(input: { orderNumber: string; total: number | string; buyerName?: string | null; paymentMethod: string }): string {
   const from = input.buyerName?.trim() ? ` mula kay ${asciiText(input.buyerName, 30)}` : "";
   const pay = input.paymentMethod === "cod" ? "COD" : (PAYMENT_NAMES[input.paymentMethod] ?? input.paymentMethod);
-  return `Guma Kart: Bagong order #${input.orderNumber} - ${smsPeso(input.total)} (${pay})${from}. Buksan ang Orders para i-handle.`;
+  return `Guma One: Bagong order #${input.orderNumber} - ${smsPeso(input.total)} (${pay})${from}. Buksan ang Orders para i-handle.`;
 }
 
 export function sellerProofSubmittedSms(input: { orderNumber: string; total: number | string }): string {
-  return `Guma Kart: May payment proof na ang order #${input.orderNumber} (${smsPeso(input.total)}). I-check sa GCash/Maya mo at i-confirm sa Orders.`;
+  return `Guma One: May payment proof na ang order #${input.orderNumber} (${smsPeso(input.total)}). I-check sa GCash/Maya mo at i-confirm sa Orders.`;
 }
 
 export function sellerDeliveryFailedSms(input: { orderNumber: string }): string {
-  return `Guma Kart: Hindi na-deliver ang order #${input.orderNumber}. Buksan ang Orders para ayusin ang delivery.`;
+  return `Guma One: Hindi na-deliver ang order #${input.orderNumber}. Buksan ang Orders para ayusin ang delivery.`;
 }
 
 // ─── Timing ──────────────────────────────────────────────────────────────────

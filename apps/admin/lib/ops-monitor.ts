@@ -22,8 +22,8 @@ async function notify(opened: OpsAlertRow[], resolved: OpsAlertRow[]): Promise<b
   if (!to || (opened.length === 0 && resolved.length === 0)) return false;
   const critical = opened.some((a) => a.severity === "critical");
   const subject = opened.length
-    ? `${critical ? "[CRITICAL] " : ""}Guma Kart: ${opened[0]!.title}${opened.length > 1 ? ` (+${opened.length - 1} more)` : ""}`
-    : `Guma Kart: resolved — ${resolved[0]!.title}${resolved.length > 1 ? ` (+${resolved.length - 1} more)` : ""}`;
+    ? `${critical ? "[CRITICAL] " : ""}Guma One: ${opened[0]!.title}${opened.length > 1 ? ` (+${opened.length - 1} more)` : ""}`
+    : `Guma One: resolved — ${resolved[0]!.title}${resolved.length > 1 ? ` (+${resolved.length - 1} more)` : ""}`;
   const lines = [
     ...opened.map((a) => `OPEN  [${a.severity}] ${a.title}${a.detail ? `\n      ${a.detail}` : ""}`),
     ...resolved.map((a) => `FIXED ${a.title}`),

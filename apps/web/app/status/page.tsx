@@ -5,8 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Breadcrumb, ContentSection, MarketingShell, PageHeader } from "@/components/landing/marketing-shell";
 
 export const metadata: Metadata = {
-  title: "System Status — Guma Kart",
-  description: "Is Guma Kart working? Live status of checkout, the seller dashboard, POS, SMS, payments and channels.",
+  title: "System Status — Guma One",
+  description: "Is Guma One working? Live status of checkout, the seller dashboard, POS, SMS, payments and channels.",
 };
 
 // Always live (never baked in at build time, when there is no database).
@@ -53,7 +53,7 @@ export default async function StatusPage() {
   return (
     <MarketingShell>
       <Breadcrumb items={[{ label: "System status" }]} />
-      <PageHeader eyebrow="Status" title={HEADLINE[overall]} description="Live status ng Guma Kart. Updated every minute." />
+      <PageHeader eyebrow="Status" title={HEADLINE[overall]} description="Live status ng Guma One. Updated every minute." />
       <ContentSection>
         <div className={`mb-6 flex items-center gap-2 text-sm font-medium ${meta.className}`} data-testid="status-overall">
           <meta.Icon className="h-4 w-4" />

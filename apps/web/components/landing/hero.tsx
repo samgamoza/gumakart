@@ -8,6 +8,7 @@ import {
   ShoppingBag,
   Sparkles,
   Star,
+  UserCheck,
   Wallet,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -124,6 +125,14 @@ export function LandingHero() {
             Guma turns your FB, TikTok, and IG posts into a branded mobile store with
             AI-generated content, GCash &amp; Maya checkout, and Lalamove delivery — no more
             &ldquo;HM po?&rdquo; PMs, no more lost sales.
+          </p>
+
+          <p className="mx-auto mt-5 flex max-w-xl items-start justify-center gap-2.5 text-left lg:mx-0 lg:justify-start">
+            <UserCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+            <span className="text-base leading-snug text-foreground">
+              <strong className="font-display font-extrabold">Human-led AI.</strong>{" "}
+              <span className="text-muted-foreground">The AI does the busywork, you make the calls.</span>
+            </span>
           </p>
 
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">

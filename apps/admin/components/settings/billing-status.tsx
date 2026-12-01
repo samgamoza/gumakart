@@ -41,7 +41,7 @@ export function BillingStatus({ onRenew, renewing }: { onRenew: (plan: PaidPlanI
         <Card className={`p-5 ${tone}`}>
           {s.state === "manual" ? (
             <p className="text-sm">
-              Your {plan} plan was set up by Guma Kart and has no end date.
+              Your {plan} plan was set up by Guma One and has no end date.
             </p>
           ) : s.state === "grace" ? (
             <>

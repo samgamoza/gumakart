@@ -341,7 +341,7 @@ export const DASHBOARD_NAV: DashboardNavGroup[] = [
         label: "Plan",
         href: "/settings/subscription",
         icon: Settings,
-        description: "Your Guma Kart plan.",
+        description: "Your Guma One plan.",
       },
     ],
   },

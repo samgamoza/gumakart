@@ -372,6 +372,13 @@
       "when": 1788300000000,
       "tag": "0052_parcel_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1788400000000,
+      "tag": "0053_cod_confirmation",
+      "breakpoints": true
     }
   ]
 }

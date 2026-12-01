@@ -182,7 +182,7 @@ export function SignupWizard() {
     >
       {partnerRef && (
         <p className="mb-4 rounded-xl border border-sky-400/30 bg-sky-500/10 px-3 py-2 text-sm text-sky-100" data-testid="partner-ref">
-          Invited by <strong>{partnerRef.name}</strong>, a Guma Kart partner. You can give them access to help with your shop later, in Settings → Partner.
+          Invited by <strong>{partnerRef.name}</strong>, a Guma One partner. You can give them access to help with your shop later, in Settings → Partner.
         </p>
       )}
       {step === 1 && (

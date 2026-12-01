@@ -14,6 +14,7 @@ import {
   type OrderMessagingContext,
   type OutboxRow,
   type TenantSettingsJson,
+  isUnpaidReminderStillDue,
 } from "@gumakart/db";
 import {
   abandonedCheckoutSms,
@@ -383,6 +384,12 @@ export async function runTimedAutomations(now = new Date()): Promise<TimedRunRes
     result.unpaid.considered += 1;
     const ctx = await getOrderMessagingContext(orderId);
     if (!ctx || !ctx.phone || !planHasFunnel(ctx.subscriptionPlan)) {
+      result.unpaid.skipped += 1;
+      continue;
+    }
+    // Phase 3: re-read state right before texting — a payment or cancel that landed after the
+    // candidate list was built stops the reminder.
+    if (!isUnpaidReminderStillDue(ctx)) {
       result.unpaid.skipped += 1;
       continue;
     }

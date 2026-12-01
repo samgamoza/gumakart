@@ -13,7 +13,7 @@ import { writeAudit } from "@gumakart/db";
 import { clientIpFrom, rateLimit } from "@gumakart/services";
 
 /** Phase 21: the authenticator app shows this name next to the code. */
-export const OPS_TOTP_ISSUER = "Guma Kart Ops";
+export const OPS_TOTP_ISSUER = "Guma One Ops";
 
 export function jsonError(error: string, status: number, headers?: Record<string, string>) {
   return NextResponse.json({ ok: false, error }, { status, headers });

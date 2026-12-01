@@ -195,7 +195,7 @@ export function BirSettingsCard() {
         <div>
           <p className="text-sm font-semibold">{status.active ? "On — receipts are numbered sales invoices" : "Off — receipts say “not an official receipt”"}</p>
           <p className="text-xs text-muted-foreground">
-            Turn on only after your BIR Permit to Use (PTU) for this POS and your accountant&apos;s go-signal. Guma Kart isn&apos;t a BIR-accredited POS provider yet.
+            Turn on only after your BIR Permit to Use (PTU) for this POS and your accountant&apos;s go-signal. Guma One isn&apos;t a BIR-accredited POS provider yet.
           </p>
         </div>
         {isOwner &&

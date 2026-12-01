@@ -128,7 +128,7 @@ export function buildAssistPrompt(task: AssistTask, input: AssistInput): { syste
         i.price != null ? `Price: ${peso(i.price)}.` : "No price given — do not mention a price.",
         i.details ? `Seller notes: ${clip(i.details, 600)}` : "",
         `Checkout link (must appear exactly once in each caption): ${i.link}`,
-        'Return {"facebook": string (max 600 chars), "instagram": string (max 500 chars, include the link — not \"link sa bio\"), "tiktok": string (max 300 chars, punchy hook first), "hashtags": string[] (max 6, no #GumaKart)}.',
+        'Return {"facebook": string (max 600 chars), "instagram": string (max 500 chars, include the link — not \"link sa bio\"), "tiktok": string (max 300 chars, punchy hook first), "hashtags": string[] (max 6, no #GumaOne)}.',
       ]
         .filter(Boolean)
         .join("\n"),

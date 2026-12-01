@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   try {
     const me = await requirePartner();
     if (me.partner.status !== "active") {
-      return NextResponse.json({ ok: false, error: "Your partner account is waiting for Guma Kart approval." }, { status: 403 });
+      return NextResponse.json({ ok: false, error: "Your partner account is waiting for Guma One approval." }, { status: 403 });
     }
     const { tenantId } = z.object({ tenantId: z.string().uuid() }).parse(await request.json());
     const access = await verifyPartnerAccess(me.userId, me.partner.id, tenantId);

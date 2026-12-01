@@ -9,7 +9,7 @@ import { GumaIdSignIn } from "./sign-in";
 import { maskPhone, toKartAddress, useGumaId } from "./use-guma-id";
 
 /**
- * Phase 12 — Guma ID home (kart.guma.one/account): every order from every Guma Kart shop,
+ * Phase 12 — Guma ID home (kart.guma.one/account): every order from every Guma One shop,
  * saved addresses, profile, reminder texts per shop, and privacy (export / delete).
  */
 
@@ -39,6 +39,7 @@ type Tab = "orders" | "addresses" | "profile" | "privacy";
 const BUCKET_TL: Record<string, { label: string; tone: string }> = {
   to_pay: { label: "Hinihintay ang bayad", tone: "bg-amber-100 text-amber-800" },
   to_confirm: { label: "Kinukumpirma ang bayad", tone: "bg-amber-100 text-amber-800" },
+  cod_check: { label: "I-confirm ang COD order mo", tone: "bg-amber-100 text-amber-800" },
   to_pack: { label: "Inihahanda", tone: "bg-sky-100 text-sky-800" },
   to_ship: { label: "Ipapadala na", tone: "bg-sky-100 text-sky-800" },
   shipping: { label: "Papunta na", tone: "bg-indigo-100 text-indigo-800" },
@@ -74,7 +75,7 @@ export function GumaIdAccount() {
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
             <h1 className="text-xl font-bold">Malapit na ang Guma ID</h1>
             <p className="mt-2 text-sm text-slate-600">
-              Isang mobile number para sa lahat ng Guma Kart shops — mabilis na checkout at lahat ng order mo sa isang lugar. Hindi pa ito naka-on. Puwede ka pa ring mag-order gaya ng dati, walang account na kailangan.
+              Isang mobile number para sa lahat ng Guma One shops — mabilis na checkout at lahat ng order mo sa isang lugar. Hindi pa ito naka-on. Puwede ka pa ring mag-order gaya ng dati, walang account na kailangan.
             </p>
           </div>
         ) : !id.buyer ? (
@@ -82,7 +83,7 @@ export function GumaIdAccount() {
             <div>
               <h1 className="text-2xl font-black">Lahat ng order mo, isang number lang.</h1>
               <ul className="mt-4 space-y-2 text-sm text-slate-700">
-                <li>✓ Auto-fill ang pangalan at address sa kahit anong Guma Kart shop</li>
+                <li>✓ Auto-fill ang pangalan at address sa kahit anong Guma One shop</li>
                 <li>✓ Makita at i-track ang lahat ng order mo, kahit iba-ibang shop</li>
                 <li>✓ I-on o i-off ang reminder texts kada shop</li>
                 <li>✓ Walang password — code sa text lang</li>

@@ -4,7 +4,7 @@ import { opsAlerts, statusIncidentUpdates, statusIncidents, type IncidentImpact,
 
 /**
  * Phase 16 — public status page (kart.guma.one/status). Components show the worst of:
- * open incidents posted by Guma Kart ops, and automatic alerts that map to a component.
+ * open incidents posted by Guma One ops, and automatic alerts that map to a component.
  * Internal alert details never reach the public page — only "degraded".
  */
 

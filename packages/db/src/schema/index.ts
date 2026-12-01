@@ -676,6 +676,13 @@ export const orders = pgTable(
     acceptedAt: timestamp("accepted_at", { withTimezone: true }),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     cancelReason: varchar("cancel_reason", { length: 200 }),
+    // COD follow-up (migration 0053): has the buyer confirmed this COD delivery order before packing?
+    // null = no confirmation needed (not COD, pickup, POS, marketplace, or the shop turned it off).
+    codConfirmation: varchar("cod_confirmation", { length: 12 }).$type<CodConfirmationState>(),
+    codConfirmedAt: timestamp("cod_confirmed_at", { withTimezone: true }),
+    codConfirmedBy: varchar("cod_confirmed_by", { length: 8 }).$type<"buyer" | "seller">(),
+    codAttempts: smallint("cod_attempts").default(0).notNull(),
+    codLastAttemptAt: timestamp("cod_last_attempt_at", { withTimezone: true }),
     locationId: uuid("location_id").references(() => locations.id),
     // Phase 3: the checkout link the order came through (source_channel = checkout_link).
     checkoutLinkId: uuid("checkout_link_id").references((): AnyPgColumn => checkoutLinks.id, {
@@ -841,6 +848,8 @@ export const stockMovements = pgTable(
 
 /** "reorder": made by the storefront's /{shop}/reorder/{orderId} link (AI suite Phase 4 broadcasts). */
 export type CheckoutLinkOrigin = "seller" | "ai_draft" | "ai_auto" | "reorder";
+/** COD follow-up: pending → confirmed (by buyer or seller), or unreachable after a failed call/text. */
+export type CodConfirmationState = "pending" | "confirmed" | "unreachable";
 
 export const checkoutLinks = pgTable(
   "checkout_links",
@@ -2535,7 +2544,7 @@ export const buyerOtpCodes = pgTable(
   (table) => [index("buyer_otp_codes_phone_idx").on(table.phone, table.createdAt)]
 );
 
-/** Phase 18: agency partners (their own login; status set by Guma Kart ops). */
+/** Phase 18: agency partners (their own login; status set by Guma One ops). */
 export const partners = pgTable(
   "partners",
   {

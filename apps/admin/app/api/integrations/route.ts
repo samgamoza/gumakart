@@ -11,7 +11,7 @@ import { ApiAuthError, requireTenantSession } from "@/lib/api-auth";
 
 /**
  * Phase 15 — Apps & integrations directory: what's on for this shop, what can be set up now,
- * and what's built but waiting for Guma Kart's provider keys. Nothing here claims a partnership:
+ * and what's built but waiting for Guma One's provider keys. Nothing here claims a partnership:
  * tools without a built-in connection are marked "works through webhooks / API".
  */
 type Status = "on" | "available" | "waiting" | "via_api";
@@ -54,16 +54,16 @@ export async function GET() {
         items: [
           { id: "gcash-maya", name: "GCash & Maya (send to number)", description: "Buyers send to your number and upload proof; you confirm.", status: receiving.gcashNumber || receiving.mayaNumber ? "on" : "available", href: "/settings/payments" },
           { id: "bank", name: "Bank transfer", description: "Show your bank details at checkout.", status: receiving.bankAccountNumber ? "on" : "available", href: "/settings/payments" },
-          { id: "paymongo", name: "PayMongo — cards, GCash, Maya, QR Ph", description: "Paid automatically, no proof to check.", status: ready("paymongo") ? "available" : "waiting", detail: ready("paymongo") ? undefined : "Turns on when Guma Kart's PayMongo account is live.", href: "/settings/payments" },
+          { id: "paymongo", name: "PayMongo — cards, GCash, Maya, QR Ph", description: "Paid automatically, no proof to check.", status: ready("paymongo") ? "available" : "waiting", detail: ready("paymongo") ? undefined : "Turns on when Guma One's PayMongo account is live.", href: "/settings/payments" },
         ],
       },
       {
         id: "messaging",
         label: "Messaging",
         items: [
-          { id: "sms", name: "SMS updates & campaigns", description: "Order updates, reminders and campaigns texted to buyers.", status: ready("semaphore") ? "on" : "waiting", detail: ready("semaphore") ? undefined : "Turns on when Guma Kart's SMS sender is approved.", href: "/automations" },
+          { id: "sms", name: "SMS updates & campaigns", description: "Order updates, reminders and campaigns texted to buyers.", status: ready("semaphore") ? "on" : "waiting", detail: ready("semaphore") ? undefined : "Turns on when Guma One's SMS sender is approved.", href: "/automations" },
           { id: "email", name: "Email receipts", description: "Order and POS receipts by email when the buyer gives one.", status: ready("email") ? "on" : "waiting", href: "/automations" },
-          { id: "meta", name: "Messenger & Instagram chats", description: "Reply to chats and send checkout links from Guma Kart.", status: liveSocial.length ? "on" : metaConfigured() ? "available" : "waiting", detail: liveSocial.length ? liveSocial.map((a) => a.name).join(", ") : metaConfigured() ? undefined : "Turns on after Meta approves Guma Kart.", href: "/inbox" },
+          { id: "meta", name: "Messenger & Instagram chats", description: "Reply to chats and send checkout links from Guma One.", status: liveSocial.length ? "on" : metaConfigured() ? "available" : "waiting", detail: liveSocial.length ? liveSocial.map((a) => a.name).join(", ") : metaConfigured() ? undefined : "Turns on after Meta approves Guma One.", href: "/inbox" },
         ],
       },
       {

@@ -25,7 +25,7 @@ import { adminUrl } from "@/lib/utils";
 
 /**
  * frontend3 — the Palenke AI landing (look adapted from the palenkeAi prototype).
- * Copy rule: only what Guma Kart actually does today. No invented sales figures, user counts or
+ * Copy rule: only what Guma One actually does today. No invented sales figures, user counts or
  * testimonials (see the "no invented numbers" decision in the progress doc).
  */
 
@@ -108,7 +108,7 @@ export function Frontend3Landing() {
               Palenke <span className="bg-gradient-to-r from-purple-600 to-indigo-500 bg-clip-text text-transparent">AI</span>
             </span>
             <span className="hidden rounded-md bg-purple-100 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-purple-700 sm:inline">
-              by Guma Kart
+              by Guma One
             </span>
           </a>
           <nav className="hidden items-center gap-1 md:flex">
@@ -337,7 +337,7 @@ export function Frontend3Landing() {
       <footer className="bg-slate-950 px-4 py-10 text-center text-xs text-slate-400">
         <p className="font-semibold text-slate-200">Palenke AI — social selling, built for Filipino micro & small sellers.</p>
         <p className="mt-2">
-          A Guma Kart experience ·{" "}
+          A Guma One experience ·{" "}
           <Link href="/terms" className="underline hover:text-white">Terms</Link> ·{" "}
           <Link href="/privacy" className="underline hover:text-white">Privacy</Link> ·{" "}
           <Link href="/status" className="underline hover:text-white">Status</Link>

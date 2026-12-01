@@ -308,6 +308,9 @@ export {
   legacyPaymentStatusOf,
   orderBucketOf,
   bookingBlockedReason,
+  needsCodConfirmation,
+  isUnpaidReminderStillDue,
+  COD_CONFIRM_FIRST,
   describeStates,
   ORDER_BUCKET_LABELS,
   ORDER_STATES,
@@ -321,6 +324,7 @@ export {
   type ActionSource,
   type OrderBucket,
   type PlanResult,
+  type CodConfirmation,
 } from "./queries/order-state";
 export {
   insertOutboxEvent,
@@ -1186,3 +1190,4 @@ export * from "./queries/payment-proof-checks";
 export * from "./types/parcel-tracking";
 export * from "./types/chat-link-guard";
 export * from "./queries/shipments";
+export * from "./queries/cod-confirmation";

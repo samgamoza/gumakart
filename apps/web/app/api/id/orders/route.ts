@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { listBuyerOrders, listBuyerShops } from "@gumakart/db";
 import { idFail, requireBuyer } from "@/lib/guma-id";
 
-/** All my orders from every Guma Kart shop, plus reminder settings per shop. */
+/** All my orders from every Guma One shop, plus reminder settings per shop. */
 export async function GET() {
   try {
     const buyer = await requireBuyer();

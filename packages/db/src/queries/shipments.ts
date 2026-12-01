@@ -247,7 +247,7 @@ async function retire(tx: Tx, tenantId: string, row: ShipmentRow): Promise<void>
     .where(and(eq(shipments.id, row.id), eq(shipments.tenantId, tenantId)));
 }
 
-/** A parcel for a sale closed outside GumaKart checkout (no order, no storefront needed). */
+/** A parcel for a sale closed outside Guma One checkout (no order, no storefront needed). */
 export async function createStandaloneShipment(input: SaveShipmentInput): Promise<{ shipment: ShipmentRow; created: boolean }> {
   const { courier, waybill } = validate(input);
   const db = getDb();

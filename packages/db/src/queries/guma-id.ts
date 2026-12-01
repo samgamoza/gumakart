@@ -16,7 +16,7 @@ import { orderBucketOf } from "./order-state";
 import { exportBuyerDemand } from "./demand";
 
 /**
- * Phase 12 — Guma ID: one verified mobile number recognised at every Guma Kart shop.
+ * Phase 12 — Guma ID: one verified mobile number recognised at every Guma One shop.
  *
  * Privacy rules
  *  - Shops never query this module. A shop sees only what the buyer puts on that shop's

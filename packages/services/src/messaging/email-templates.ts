@@ -171,7 +171,7 @@ export function orderEmail(kind: BuyerEmailKind, ctx: OrderEmailContext): Render
     "",
     `Tingnan ang order: ${ctx.orderUrl}`,
     "",
-    `Galing ito sa ${ctx.shopName} sa pamamagitan ng Guma Kart. Mag-reply para makausap ang shop.`,
+    `Galing ito sa ${ctx.shopName} sa pamamagitan ng Guma One. Mag-reply para makausap ang shop.`,
   ].join("\n");
   const html = shell({
     shopName: ctx.shopName,
@@ -179,7 +179,7 @@ export function orderEmail(kind: BuyerEmailKind, ctx: OrderEmailContext): Render
     intro: h.intro,
     body: `<p style="margin:0 0 8px;font-size:13px;color:#6b7280">Order <strong style="color:#111827">${escapeEmailHtml(ctx.orderNumber)}</strong></p>${itemsTable(ctx.items, rows)}<p style="margin:12px 0 0;font-size:13px;color:#6b7280">${escapeEmailHtml(payLine)}</p>`,
     button: { label: "Tingnan ang order", url: ctx.orderUrl },
-    footer: `Galing ito sa ${ctx.shopName} sa pamamagitan ng Guma Kart. Mag-reply para makausap ang shop.`,
+    footer: `Galing ito sa ${ctx.shopName} sa pamamagitan ng Guma One. Mag-reply para makausap ang shop.`,
   });
   return { subject: h.subject, text, html };
 }
@@ -232,7 +232,7 @@ export function posReceiptEmail(r: PosEmailContext): RenderedEmail {
       `<p style="margin:0 0 8px;font-size:13px;color:#6b7280">${escapeEmailHtml(ref)}<br>${escapeEmailHtml(when)} · Cashier: ${escapeEmailHtml(r.cashierName)}</p>` +
       itemsTable(r.items, rows) +
       (r.vatLine ? `<p style="margin:8px 0 0;font-size:12px;color:#6b7280">${escapeEmailHtml(r.vatLine)}</p>` : ""),
-    footer: `${note} Sent by ${r.shopName} via Guma Kart.`,
+    footer: `${note} Sent by ${r.shopName} via Guma One.`,
   });
   return { subject: `Your receipt from ${r.shopName} (${r.orderNumber})`, text, html };
 }

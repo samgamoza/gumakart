@@ -14,6 +14,7 @@ import {
   ExternalLink,
   Link2,
   Package,
+  PhoneCall,
   Plus,
   ShoppingBag,
   Store,
@@ -49,7 +50,8 @@ function greeting(): string {
 
 const TODO = [
   { key: "to_confirm", label: "Payments to confirm", hint: "Buyer sent proof", icon: Wallet, tab: "to_confirm" },
-  { key: "to_pack", label: "To pack", hint: "Paid or COD", icon: Package, tab: "to_pack" },
+  { key: "cod_check", label: "COD to confirm", hint: "Check before packing", icon: PhoneCall, tab: "cod_check" },
+  { key: "to_pack", label: "To pack", hint: "Paid or confirmed COD", icon: Package, tab: "to_pack" },
   { key: "to_ship", label: "To book delivery", hint: "Packed, needs a rider", icon: Truck, tab: "to_ship" },
   { key: "attention", label: "Delivery problems", hint: "Failed or returned", icon: AlertTriangle, tab: "attention" },
 ] as const;
@@ -109,7 +111,7 @@ export function DashboardView({ displayName }: { displayName: string }) {
 
   const { today, urls } = data;
   const linkUrl = today.latestLink ? `${urls.linkBase}${today.latestLink.code}` : null;
-  const totalTodo = today.todo.to_confirm + today.todo.to_pack + today.todo.to_ship + today.todo.attention;
+  const totalTodo = today.todo.to_confirm + (today.todo.cod_check ?? 0) + today.todo.to_pack + today.todo.to_ship + today.todo.attention;
   const required = today.setup.filter((s) => !s.optional);
   const requiredDone = required.filter((s) => s.done).length;
   const settingUp = requiredDone < required.length;
@@ -234,7 +236,7 @@ export function DashboardView({ displayName }: { displayName: string }) {
               <span className="pk-chip !bg-emerald-50 !text-emerald-700 dark:!bg-emerald-500/15 dark:!text-emerald-200">All caught up</span>
             ))}
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {TODO.map((t) => {
             const n = today.todo[t.key];
             const Icon = t.icon;

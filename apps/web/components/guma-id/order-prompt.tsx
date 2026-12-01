@@ -22,7 +22,7 @@ export function GumaIdOrderPrompt() {
       {!open ? (
         <button type="button" className="w-full text-left" onClick={() => setOpen(true)}>
           <span className="font-semibold">⚡ Mas mabilis sa susunod</span>
-          <span className="block text-neutral-500">I-verify ang number mo sa Guma ID: auto-fill sa lahat ng Guma Kart shops at makita ang lahat ng order mo.</span>
+          <span className="block text-neutral-500">I-verify ang number mo sa Guma ID: auto-fill sa lahat ng Guma One shops at makita ang lahat ng order mo.</span>
         </button>
       ) : (
         <GumaIdSignIn compact onSignedIn={() => { window.location.assign("/account"); }} />

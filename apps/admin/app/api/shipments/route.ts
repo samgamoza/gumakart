@@ -20,7 +20,7 @@ export async function GET(request: Request) {
 
 const createSchema = waybillSchema.extend({ sellerReference: z.string().trim().max(120).optional() });
 
-/** Quick shipment entry for a sale closed outside GumaKart checkout: reference + courier + waybill. */
+/** Quick shipment entry for a sale closed outside Guma One checkout: reference + courier + waybill. */
 export async function POST(request: Request) {
   try {
     const session = await requireTenantSession();

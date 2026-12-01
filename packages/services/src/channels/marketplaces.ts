@@ -1,7 +1,7 @@
 /**
  * Phase 13 — Shopee and Lazada (Philippines). READY TO HOOK UP.
  *
- * One stock pool: Guma Kart's variant stock is the truth. Linked marketplace listings get
+ * One stock pool: Guma One's variant stock is the truth. Linked marketplace listings get
  * their stock pushed from it, and paid marketplace orders are imported (taking stock here),
  * so the same unit can't be sold twice across channels — within the sync interval.
  *

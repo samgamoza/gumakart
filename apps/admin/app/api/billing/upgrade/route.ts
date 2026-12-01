@@ -50,8 +50,8 @@ export async function POST(request: Request) {
     const returnUrl = `${adminBaseUrl()}/settings/subscription`;
     const checkout = await createPayMongoClient().createCheckoutSession({
       amountCentavos: amountPhp * 100,
-      lineItemName: `Guma Kart ${planName} plan (30 days)`,
-      description: `Guma Kart ${planName} plan (30 days) — ${session.tenantName}`,
+      lineItemName: `Guma One ${planName} plan (30 days)`,
+      description: `Guma One ${planName} plan (30 days) — ${session.tenantName}`,
       methods: [body.method as PayMongoMethod],
       referenceNumber: `plan-${session.tenantSlug}-${Date.now()}`,
       successUrl: `${returnUrl}?payment=success`,

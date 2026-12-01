@@ -53,11 +53,11 @@ export async function POST(request: Request) {
       if (isEmailConfigured() && res.contactEmail) {
         await sendTransactionalEmail({
           to: res.contactEmail,
-          subject: `${session.tenantName} gave you access on Guma Kart`,
+          subject: `${session.tenantName} gave you access on Guma One`,
           text: [
             `Hi ${res.name},`,
             "",
-            `${session.tenantName} added you as their partner on Guma Kart (${body.role === "manager" ? "Manager" : "Staff"} access).`,
+            `${session.tenantName} added you as their partner on Guma One (${body.role === "manager" ? "Manager" : "Staff"} access).`,
             `Open your partner dashboard to work in their shop: ${adminUrl}/partner`,
           ].join("\n"),
         }).catch(() => null);

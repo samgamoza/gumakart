@@ -549,7 +549,7 @@ function WebhooksTab() {
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add webhook
           </Button>
           {msg && <p className="text-sm text-red-300" data-testid="webhook-error">{msg}</p>}
-          {created && <Secret title="Signing secret" value={created} note="Your endpoint uses this to check each request really came from Guma Kart. You can show it again later." />}
+          {created && <Secret title="Signing secret" value={created} note="Your endpoint uses this to check each request really came from Guma One. You can show it again later." />}
         </div>
       </Card>
 
@@ -659,7 +659,7 @@ function DocsTab() {
             step) or 429.
           </li>
           <li>120 requests per minute per key. On 429, wait for the <code>Retry-After</code> seconds.</li>
-          <li>Payments, cancellations and refunds can&apos;t be done through the API — they stay in Guma Kart.</li>
+          <li>Payments, cancellations and refunds can&apos;t be done through the API — they stay in Guma One.</li>
           <li>Every API change (order steps, stock) is in Settings → Activity as &ldquo;API · key name&rdquo;.</li>
         </ul>
       </section>
@@ -717,7 +717,7 @@ export function DevelopersView() {
   return (
     <div className="mx-auto max-w-4xl space-y-4 pb-24">
       <p className="text-sm text-muted-foreground">
-        Connect Guma Kart to your other tools — accounting, Google Sheets, a fulfilment partner, Zapier, Make or n8n. Only the shop owner can see this page.
+        Connect Guma One to your other tools — accounting, Google Sheets, a fulfilment partner, Zapier, Make or n8n. Only the shop owner can see this page.
       </p>
       <div className="flex gap-1 rounded-xl border border-white/10 p-1" role="tablist">
         {tabs.map(([id, label]) => (

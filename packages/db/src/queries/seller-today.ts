@@ -14,7 +14,7 @@ import type { TenantSettingsJson } from "../types/tenant-settings";
 
 export interface SellerToday {
   shop: { name: string; slug: string; status: string };
-  todo: Record<"to_pay" | "to_confirm" | "to_pack" | "to_ship" | "attention", number>;
+  todo: Record<"to_pay" | "to_confirm" | "cod_check" | "to_pack" | "to_ship" | "attention", number>;
   today: {
     sales: number;
     orders: number;
@@ -66,6 +66,7 @@ export async function getSellerToday(
         paymentState: orders.paymentState,
         fulfillmentState: orders.fulfillmentState,
         acceptedAt: orders.acceptedAt,
+        codConfirmation: orders.codConfirmation,
         paymentMethod: orders.paymentMethod,
         status: orders.status,
         paymentStatus: orders.paymentStatus,
@@ -116,7 +117,7 @@ export async function getSellerToday(
     db.select({ n: count() }).from(checkoutLinks).where(eq(checkoutLinks.tenantId, tenantId)),
   ]);
 
-  const todo = { to_pay: 0, to_confirm: 0, to_pack: 0, to_ship: 0, attention: 0 };
+  const todo = { to_pay: 0, to_confirm: 0, cod_check: 0, to_pack: 0, to_ship: 0, attention: 0 };
   const deliveries = { booked: 0, outForDelivery: 0, deliveredToday: Number(deliveredToday[0]?.n ?? 0) };
   for (const row of openRows) {
     const facts = factsOf(row as Parameters<typeof factsOf>[0]);

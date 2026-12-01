@@ -194,7 +194,7 @@ export function ProductsManager() {
         });
       }
     } catch {
-      setLoadError("We couldn't reach GumaKart. Check your connection and try again.");
+      setLoadError("We couldn't reach Guma One. Check your connection and try again.");
     } finally {
       setLoading(false);
     }

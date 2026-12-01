@@ -50,13 +50,53 @@ export const FULFILLMENT_STATES: readonly FulfillmentState[] = [
   "returned",
 ];
 
+/** COD follow-up: null = no confirmation needed for this order. */
+export type CodConfirmation = "pending" | "confirmed" | "unreachable" | null;
+
 export interface OrderFacts {
   orderState: OrderState;
   paymentState: PaymentState;
   fulfillmentState: FulfillmentState;
   accepted: boolean;
   paymentMethod: string;
+  /** COD follow-up (0053). Missing/null = not needed. Never changed by planOrderAction. */
+  codConfirmation?: CodConfirmation;
 }
+
+/** A COD order still waiting for the buyer's confirmation before it's packed. */
+export function needsCodConfirmation(f: Pick<OrderFacts, "orderState" | "paymentState" | "fulfillmentState" | "codConfirmation">): boolean {
+  return (
+    f.orderState === "open" &&
+    f.paymentState === "cod_due" &&
+    f.fulfillmentState === "unfulfilled" &&
+    (f.codConfirmation === "pending" || f.codConfirmation === "unreachable")
+  );
+}
+
+/**
+ * Phase 3: a queued "please pay" reminder may only go out while the order is still open and unpaid.
+ * Checked against the latest state right before sending (a paid or cancelled order never gets one).
+ */
+export function isUnpaidReminderStillDue(f: { orderState: string | null | undefined; paymentState: string | null | undefined }): boolean {
+  return (f.orderState ?? "open") === "open" && (f.paymentState === "unpaid" || f.paymentState === "failed");
+}
+
+/** Is a COD confirmation wanted for a new order? Delivery COD from a storefront or link, shop setting on. */
+export function codConfirmationForNewOrder(input: {
+  paymentMethod: string;
+  deliveryType: string | null | undefined;
+  sourceChannel: string | null | undefined;
+  shopWantsConfirmation: boolean;
+}): CodConfirmation {
+  if (!input.shopWantsConfirmation) return null;
+  if (input.paymentMethod !== "cod") return null;
+  if ((input.deliveryType ?? "delivery") === "pickup") return null;
+  if (input.sourceChannel === "pos" || input.sourceChannel === "marketplace") return null;
+  return "pending";
+}
+
+export const COD_CONFIRM_FIRST =
+  "Confirm this COD order with the buyer first (call or text them), or tap “Confirmed — pack it”.";
 
 export type ActionSource = "seller" | "courier" | "system" | "buyer" | "gateway";
 
@@ -223,6 +263,7 @@ export function planOrderAction(
       if (current.paymentState !== "paid" && current.paymentState !== "cod_due") {
         return no("Confirm the payment first, then pack the order.");
       }
+      if (needsCodConfirmation(current)) return no(COD_CONFIRM_FIRST);
       return ok(current, { ...current, fulfillmentState: "ready", accepted: true });
     }
 
@@ -233,6 +274,10 @@ export function planOrderAction(
         return lenient ? noop(current) : no("This order is closed.");
       }
       const from = current.fulfillmentState;
+      // Shipping an unconfirmed COD order straight from "unfulfilled" skips the confirmation too.
+      if (source === "seller" && needsCodConfirmation(current) && to !== "failed_delivery" && to !== "returned") {
+        return no(COD_CONFIRM_FIRST);
+      }
       let allowed: boolean;
       if (to === "failed_delivery") {
         allowed = from === "booked" || IN_TRANSIT.has(from);
@@ -356,6 +401,7 @@ export function bookingBlockedReason(f: OrderFacts): string | null {
   if (!["unfulfilled", "ready", "failed_delivery", "returned"].includes(f.fulfillmentState)) {
     return "A rider is already handling this order.";
   }
+  if (needsCodConfirmation(f)) return COD_CONFIRM_FIRST;
   return null;
 }
 
@@ -417,6 +463,7 @@ export function legacyPaymentStatusOf(p: PaymentState): "pending" | "paid" | "fa
 export type OrderBucket =
   | "to_pay"
   | "to_confirm"
+  | "cod_check"
   | "to_pack"
   | "to_ship"
   | "shipping"
@@ -428,7 +475,9 @@ export function orderBucketOf(f: {
   orderState: OrderState;
   paymentState: PaymentState;
   fulfillmentState: FulfillmentState;
+  codConfirmation?: CodConfirmation;
 }): OrderBucket {
+  if (needsCodConfirmation(f)) return "cod_check";
   if (f.orderState === "cancelled") return "cancelled";
   if (f.orderState === "completed") return "done";
   if (f.fulfillmentState === "failed_delivery" || f.fulfillmentState === "returned") return "attention";
@@ -445,6 +494,7 @@ export function orderBucketOf(f: {
 export const ORDER_BUCKET_LABELS: Record<OrderBucket, string> = {
   to_pay: "To pay",
   to_confirm: "To confirm",
+  cod_check: "Confirm COD",
   to_pack: "To pack",
   to_ship: "To ship",
   shipping: "Shipping",

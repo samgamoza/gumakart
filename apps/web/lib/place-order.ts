@@ -111,7 +111,7 @@ function trackingUrl(tenantSlug: string, orderNumber: string, accessToken: strin
  * fails the checkout.
  */
 async function sendOrderConfirmationSms(
-  order: { id: string; tenantId: string; orderNumber: string; total: string; amountDue?: string; giftCardAmount?: string; paidInFull?: boolean },
+  order: { id: string; tenantId: string; orderNumber: string; total: string; amountDue?: string; giftCardAmount?: string; paidInFull?: boolean; codConfirmation?: string | null },
   phone: string,
   link: string,
   meta: { shopName: string; paymentMethod: string; deliveryType: string; automations?: Record<string, boolean | undefined> | null }
@@ -125,6 +125,7 @@ async function sendOrderConfirmationSms(
     paymentMethod: meta.paymentMethod,
     deliveryType: meta.deliveryType,
     orderUrl: link,
+    codConfirm: order.codConfirmation === "pending",
   });
   const sms = createSemaphoreClient();
   const result = await sendWithLog(

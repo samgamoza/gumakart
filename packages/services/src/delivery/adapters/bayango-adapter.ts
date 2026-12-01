@@ -94,7 +94,7 @@ export class BayanGoAdapter implements DeliveryProvider {
       externalRef: request.externalRef,
       merchant: request.merchant ?? {
         externalId: "unknown",
-        name: request.senderName ?? "Guma Kart merchant",
+        name: request.senderName ?? "Guma One merchant",
         phone: request.senderPhone,
       },
       pickup: {

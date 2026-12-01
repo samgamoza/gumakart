@@ -107,7 +107,7 @@ function isPrivateIpv4(host: string): boolean {
 
 /**
  * Webhook URLs must be public HTTPS on the default port. No IP addresses, no internal names
- * and no guma.one hosts (so a webhook can't be pointed back at Guma Kart itself).
+ * and no guma.one hosts (so a webhook can't be pointed back at Guma One itself).
  * `allowLocal` (dev only) also accepts http://localhost and 127.0.0.1 for testing.
  */
 export function validateWebhookUrl(raw: string, options: { allowLocal?: boolean } = {}): { ok: true; url: string } | { ok: false; error: string } {

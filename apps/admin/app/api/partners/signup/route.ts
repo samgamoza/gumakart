@@ -18,7 +18,7 @@ const schema = z.object({
   ticket: z.string({ required_error: "Confirm your email first." }).min(20, "Confirm your email first."),
 });
 
-/** Phase 18: agency partner signup (status pending until Guma Kart ops approves). */
+/** Phase 18: agency partner signup (status pending until Guma One ops approves). */
 export async function POST(request: Request) {
   try {
     const limited = await rateLimit(`partner-signup:${clientIpFrom(request)}`, { limit: 5, windowSeconds: 600 });

@@ -140,6 +140,7 @@ export function factsOf(row: OrderRow): OrderFacts {
     fulfillmentState: row.fulfillmentState,
     accepted: row.acceptedAt != null,
     paymentMethod: row.paymentMethod ?? "",
+    codConfirmation: row.codConfirmation ?? null,
   };
 }
 
@@ -475,7 +476,7 @@ export async function applyOrderActionInTx(
     await restoreGiftCardsForOrderInTx(tx, {
       tenantId: order.tenantId,
       orderId: order.id,
-      actorName: input.source === "seller" ? "Seller" : "Guma Kart",
+      actorName: input.source === "seller" ? "Seller" : "Guma One",
       note: input.action.type === "refund" ? "Order refunded — balance put back" : "Order cancelled — balance put back",
     });
   }

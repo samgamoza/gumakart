@@ -18,7 +18,7 @@ interface Receipt {
 
 /**
  * Phase 16 — printable payment receipt for a plan payment. It is an acknowledgement of
- * payment, not a BIR official receipt (Guma Kart's own BIR registration is pending).
+ * payment, not a BIR official receipt (Guma One's own BIR registration is pending).
  */
 export default function ReceiptPage({ params }: { params: Promise<{ paymentId: string }> }) {
   const { paymentId } = use(params);
@@ -38,7 +38,7 @@ export default function ReceiptPage({ params }: { params: Promise<{ paymentId: s
       <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 p-8 print:border-0" data-testid="plan-receipt">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-lg font-bold">Guma Kart</p>
+            <p className="text-lg font-bold">Guma One</p>
             <p className="text-xs text-slate-500">guma.one · support@guma.one</p>
           </div>
           <div className="text-right">
@@ -64,7 +64,7 @@ export default function ReceiptPage({ params }: { params: Promise<{ paymentId: s
           <tbody>
             <tr className="border-b border-slate-100">
               <td className="py-3">
-                Guma Kart {planDisplayName(normalizePlanId(r.plan))} plan — {r.periodDays} days
+                Guma One {planDisplayName(normalizePlanId(r.plan))} plan — {r.periodDays} days
               </td>
               <td className="py-3 text-right">₱{amount}</td>
             </tr>
@@ -77,7 +77,7 @@ export default function ReceiptPage({ params }: { params: Promise<{ paymentId: s
           </tfoot>
         </table>
         <p className="mt-8 text-xs text-slate-500">
-          This acknowledges your payment. It is not a BIR official receipt; an official receipt will be issued once Guma Kart&apos;s BIR registration is
+          This acknowledges your payment. It is not a BIR official receipt; an official receipt will be issued once Guma One&apos;s BIR registration is
           complete.
         </p>
         <div className="mt-6 flex gap-3 print:hidden">

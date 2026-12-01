@@ -6,6 +6,7 @@ import { Button, Card } from "@gumakart/ui";
 
 interface CheckoutDraft {
   codEnabled?: boolean;
+  confirmCodOrders?: boolean;
   minOrderAmount?: number;
   autoAcceptOrders?: boolean;
   tax?: { enabled?: boolean; ratePercent?: number; inclusive?: boolean };
@@ -225,6 +226,22 @@ export function WorkspaceCheckout() {
           />
           Cash on Delivery enabled
         </label>
+        {draft.codEnabled !== false && (
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={draft.confirmCodOrders !== false}
+              onChange={(e) => setDraft((d) => ({ ...d, confirmCodOrders: e.target.checked }))}
+            />
+            <span>
+              Confirm COD orders before packing
+              <span className="block text-xs text-muted-foreground">
+                New COD delivery orders wait in Orders → Confirm COD until the buyer taps confirm on their order link, or you confirm after a call or text. Cuts refused parcels.
+              </span>
+            </span>
+          </label>
+        )}
         <label className="block text-sm">
           <span className="mb-1 block font-medium text-foreground">Minimum order (₱)</span>
           <input

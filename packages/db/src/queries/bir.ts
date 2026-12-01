@@ -24,7 +24,7 @@ import type { SaleTotals } from "../types/pos-tax";
  *    accumulated grand total before and after);
  *  - an e-journal export (CSV) of every POS receipt.
  *
- * What it does NOT claim: BIR accreditation of Guma Kart as a CAS/POS provider, or that
+ * What it does NOT claim: BIR accreditation of Guma One as a CAS/POS provider, or that
  * a shop is compliant. The owner turns it on only after their accountant/RDO review and
  * PTU; the settings page says so. Invoices are numbered only while it's on; the series
  * per register never restarts.

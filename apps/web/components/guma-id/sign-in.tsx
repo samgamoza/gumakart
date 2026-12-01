@@ -103,7 +103,7 @@ export function GumaIdSignIn({
       <p className="flex items-start gap-1.5 text-xs text-slate-500">
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 flex-none" />
         <span>
-          Guma ID: isang number para sa lahat ng Guma Kart shops. Ang shop ay makakakita lang ng detalyeng nasa order mo.{" "}
+          Guma ID: isang number para sa lahat ng Guma One shops. Ang shop ay makakakita lang ng detalyeng nasa order mo.{" "}
           <a href="/privacy" className="underline">Privacy</a>
         </span>
       </p>

@@ -83,6 +83,8 @@ export interface CheckoutCustomerRequirements {
 
 export interface TenantCheckoutJson {
   codEnabled?: boolean;
+  /** COD follow-up: COD delivery orders wait in "Confirm COD" until the buyer or seller confirms. Default on. */
+  confirmCodOrders?: boolean;
   minOrderAmount?: number;
   autoAcceptOrders?: boolean;
   tax?: CheckoutTaxConfig;
@@ -99,6 +101,7 @@ export interface TenantCheckoutJson {
 
 export const EMPTY_CHECKOUT: TenantCheckoutJson = {
   codEnabled: true,
+  confirmCodOrders: true,
   minOrderAmount: 99,
   autoAcceptOrders: false,
   tax: { enabled: false, ratePercent: 12, inclusive: false },
@@ -201,6 +204,7 @@ export function normalizeCheckoutJson(input: unknown): TenantCheckoutJson {
 
   return {
     codEnabled: raw.codEnabled !== false,
+    confirmCodOrders: raw.confirmCodOrders !== false,
     minOrderAmount: asNumber(raw.minOrderAmount, EMPTY_CHECKOUT.minOrderAmount!),
     autoAcceptOrders: raw.autoAcceptOrders === true,
     tax: {

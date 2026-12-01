@@ -6,7 +6,7 @@ import { requireTenantSession } from "@/lib/api-auth";
 import { recordActivity } from "@/lib/activity";
 import { syncMarketplaceAccount } from "@/lib/marketplace-sync";
 
-/** The marketplace sends the owner back here after they authorize Guma Kart. */
+/** The marketplace sends the owner back here after they authorize Guma One. */
 export async function GET(request: Request, { params }: { params: Promise<{ platform: string }> }) {
   const url = new URL(request.url);
   const { platform } = await params;

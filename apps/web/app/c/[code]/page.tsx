@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const link = await getCheckoutLinkByCode(code);
   if (!link) return { title: "Checkout link", robots: { index: false } };
   const tenant = await getTenantStorefrontBySlug(link.tenantSlug);
-  const shop = tenant?.name ?? "Guma Kart shop";
+  const shop = tenant?.name ?? "Guma One shop";
   const title = `${linkHeadline(link)} · ${shop}`;
   const image = absolute(link.items[0]?.imageUrl ?? null);
   const description = "Mag-order sa isang page. Walang app o account na kailangan.";

@@ -87,7 +87,7 @@ export async function upsertSocialAccount(input: {
     .where(and(eq(socialAccounts.platform, input.platform), eq(socialAccounts.externalId, input.externalId)))
     .limit(1);
   if (existing && existing.tenantId !== input.tenantId && existing.status !== "disconnected") {
-    throw new InboxError(`"${input.name}" is already connected to another Guma Kart shop.`, "TAKEN");
+    throw new InboxError(`"${input.name}" is already connected to another Guma One shop.`, "TAKEN");
   }
   const values = {
     tenantId: input.tenantId,

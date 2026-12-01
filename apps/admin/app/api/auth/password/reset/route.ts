@@ -26,12 +26,12 @@ export async function POST(request: Request) {
     if (isEmailConfigured()) {
       await sendTransactionalEmail({
         to: user.email,
-        subject: "Your Guma Kart password was changed",
+        subject: "Your Guma One password was changed",
         text: [
           `Hi ${user.displayName},`,
           "",
-          "Your Guma Kart password was just changed, and every other device was signed out.",
-          "If this wasn't you, reset it again right away and contact Guma Kart support.",
+          "Your Guma One password was just changed, and every other device was signed out.",
+          "If this wasn't you, reset it again right away and contact Guma One support.",
         ].join("\n"),
       }).catch(() => null);
     }

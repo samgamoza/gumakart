@@ -217,7 +217,7 @@ function ModeBanner({ mode, accounts, onSimulated }: { mode: ListData["mode"]; a
         {mode === "off" ? (
           <>
             <p className="font-semibold">Messenger & Instagram — malapit na</p>
-            <p className="text-muted-foreground">Guma Kart is finishing Meta&apos;s app review. Once approved, connect your Facebook Page once and every Messenger and Instagram DM lands here.</p>
+            <p className="text-muted-foreground">Guma One is finishing Meta&apos;s app review. Once approved, connect your Facebook Page once and every Messenger and Instagram DM lands here.</p>
           </>
         ) : (
           <p>

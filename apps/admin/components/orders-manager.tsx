@@ -33,6 +33,7 @@ type FulfillmentState =
 type Bucket =
   | "to_pay"
   | "to_confirm"
+  | "cod_check"
   | "to_pack"
   | "to_ship"
   | "shipping"
@@ -65,6 +66,11 @@ interface OrderRow {
   fulfillmentState: FulfillmentState;
   bucket: Bucket;
   acceptedAt: string | null;
+  /** COD follow-up: pending / confirmed / unreachable, or null when not needed. */
+  codConfirmation?: "pending" | "confirmed" | "unreachable" | null;
+  codConfirmedBy?: "buyer" | "seller" | null;
+  codAttempts?: number;
+  codLastAttemptAt?: string | null;
   deliveryProvider: string | null;
   sourceChannel?: string;
   salesChannel?: string | null;
@@ -107,6 +113,7 @@ const TABS: Array<{ id: "all" | Bucket; label: string }> = [
   { id: "all", label: "All" },
   { id: "to_pay", label: "To pay" },
   { id: "to_confirm", label: "To confirm" },
+  { id: "cod_check", label: "Confirm COD" },
   { id: "to_pack", label: "To pack" },
   { id: "to_ship", label: "To ship" },
   { id: "shipping", label: "Shipping" },
@@ -121,6 +128,7 @@ const TAB_HINT: Record<TabId, string> = {
   all: "Every order, newest first. The coloured label on each card tells you what to do next.",
   to_pay: "Buyer hasn't paid yet. Nothing to do — they get a reminder if you turned it on in Auto SMS.",
   to_confirm: "Buyer says they paid. Check your GCash/Maya/bank app, then tap Confirm payment.",
+  cod_check: "Cash-on-delivery orders to confirm before packing. Buyers can confirm from their order link; otherwise call or text them. Fewer refused parcels, fewer wasted shipping fees.",
   to_pack: "Paid or cash on delivery. Pack these, then tap Mark packed.",
   to_ship: "Packed and waiting. Book a courier, or assign your own rider.",
   shipping: "On the way. Mark delivered when the buyer has it.",
@@ -132,6 +140,7 @@ const TAB_HINT: Record<TabId, string> = {
 const TAB_EMPTY: Partial<Record<TabId, string>> = {
   to_pay: "No unpaid orders.",
   to_confirm: "No payments to check. Nice.",
+  cod_check: "No COD orders waiting for a confirmation.",
   to_pack: "Nothing to pack right now.",
   to_ship: "Nothing waiting for a rider.",
   shipping: "No orders on the way.",
@@ -177,6 +186,7 @@ type SellerAction =
 const BUCKET_STYLES: Record<Bucket, string> = {
   to_pay: "bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200",
   to_confirm: "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200",
+  cod_check: "bg-orange-50 text-orange-800 dark:bg-orange-500/15 dark:text-orange-200",
   to_pack: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-200",
   to_ship: "bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-200",
   shipping: "bg-orange-50 text-orange-800 dark:bg-orange-500/15 dark:text-orange-200",
@@ -197,7 +207,14 @@ function statusLabel(order: OrderRow): string {
       return "Waiting for payment";
     case "to_confirm":
       return order.fulfillmentState === "delivered" ? "Delivered — confirm payment" : "Check payment";
+    case "cod_check":
+      return order.codConfirmation === "unreachable"
+        ? `COD · couldn't reach (${order.codAttempts ?? 1}×)`
+        : "COD · confirm with buyer";
     case "to_pack":
+      if (order.paymentState === "cod_due" && order.codConfirmation === "confirmed") {
+        return order.codConfirmedBy === "buyer" ? "To pack · COD, buyer confirmed" : "To pack · COD, confirmed";
+      }
       return order.paymentState === "cod_due" ? "To pack · COD" : "To pack · Paid";
     case "to_ship":
       return order.deliveryType === "pickup" ? "Ready for pickup" : "Packed — book a rider";
@@ -217,6 +234,8 @@ function statusLabel(order: OrderRow): string {
 /** The one-tap next step. */
 function nextAction(order: OrderRow): { label: string; action: SellerAction } | null {
   if (order.orderState !== "open") return null;
+  // COD follow-up: the Confirm COD panel replaces "Mark packed" until the order is confirmed.
+  if (order.bucket === "cod_check") return null;
   const isPickup = order.deliveryType === "pickup";
   const payable = order.paymentState === "paid" || order.paymentState === "cod_due";
   if (payable && order.fulfillmentState === "unfulfilled") {
@@ -257,6 +276,7 @@ function canRefund(order: OrderRow): boolean {
 const PARCEL_COURIERS: string[] = COURIERS.map((c) => c.name);
 
 function canBook(order: OrderRow): boolean {
+  if (order.bucket === "cod_check") return false;
   return (
     order.deliveryType === "delivery" &&
     order.orderState === "open" &&
@@ -370,6 +390,37 @@ export function OrdersManager() {
           `Order ${order.orderNumber} cancelled. A rider was already booked — cancel it in the courier's app too.`
         );
       }
+      await load(true);
+    } catch {
+      setError("Network error while updating the order.");
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  /** COD follow-up: confirm with the buyer, log a failed call, or confirm and pack in one tap. */
+  async function codAction(order: OrderRow, action: "confirm" | "unreachable" | "confirm_and_pack") {
+    setUpdatingId(order.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/orders/${order.id}/cod`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        setError(data.error ?? "Could not update the order.");
+        return;
+      }
+      setNotice(
+        action === "unreachable"
+          ? `Noted for ${order.orderNumber}. It stays in Confirm COD; try again later or cancel it if the buyer never answers.`
+          : action === "confirm"
+            ? `${order.orderNumber} confirmed. It's in To pack now.`
+            : `${order.orderNumber} confirmed and marked packed.`
+      );
       await load(true);
     } catch {
       setError("Network error while updating the order.");
@@ -962,6 +1013,36 @@ Confirm anyway that you received ${what}? Check your ${paymentMethodLabel(order.
                   </div>
 
                   <div className="flex w-full shrink-0 flex-col gap-2 lg:w-auto lg:max-w-[22rem] lg:items-end">
+                    {order.bucket === "cod_check" && perms.can("orders.fulfil") && (
+                      <div className="w-full rounded-xl border border-orange-200 bg-orange-50/60 p-3 text-left dark:border-orange-500/30 dark:bg-orange-500/10 lg:w-80" data-testid="cod-confirm-panel">
+                        <p className="text-sm font-semibold">Confirm before packing</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {order.codConfirmation === "unreachable"
+                            ? `Couldn't reach the buyer ${order.codAttempts ?? 1}× so far${order.codLastAttemptAt ? ` (last ${relativeTime(order.codLastAttemptAt)})` : ""}.`
+                            : "The buyer can confirm from their order link. Or call or text them to check the address and that they'll be home."}
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <button type="button" onClick={() => void codAction(order, "confirm")} disabled={busy} className={primaryBtn}>
+                            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+                            Buyer confirmed
+                          </button>
+                          <button type="button" onClick={() => void codAction(order, "confirm_and_pack")} disabled={busy} className={secondaryBtn}>
+                            Confirmed — pack it
+                          </button>
+                          <button type="button" onClick={() => void codAction(order, "unreachable")} disabled={busy} className={secondaryBtn}>
+                            Couldn&apos;t reach
+                          </button>
+                          {isValidPhMobile(order.customerPhone) && (
+                            <a
+                              href={`sms:${order.customerPhone}?&body=${encodeURIComponent(`Hi ${order.customerName.split(" ")[0] ?? "po"}! I-confirm lang po namin ang COD order ${order.orderNumber} (${formatPrice(due)}). Tama po ba ang address at may tatanggap? Reply YES po. Salamat!`)}`}
+                              className={secondaryBtn}
+                            >
+                              Text buyer
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
                     {primary === "confirm" && (
                       <button type="button" onClick={() => confirmPayment(order)} disabled={busy} className={primaryBtn}>
                         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}

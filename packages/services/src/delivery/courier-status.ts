@@ -1,5 +1,5 @@
 /**
- * Courier statuses → Guma Kart fulfillment states (docs/PHASE-2-MIGRATION-SPEC.md §2.2).
+ * Courier statuses → Guma One fulfillment states (docs/PHASE-2-MIGRATION-SPEC.md §2.2).
  *
  * The order service applies these with source "courier": forward-only, so a
  * late or replayed webhook can never move an order backwards. A courier that

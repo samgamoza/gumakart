@@ -151,7 +151,7 @@ export function PartnerSettingsPage() {
                   <strong className="text-white">{preview.name}</strong>
                   {preview.city ? ` · ${preview.city}` : ""}
                   {preview.website ? ` · ${preview.website}` : ""}
-                  {!preview.approved && <span className="text-amber-300"> — not approved by Guma Kart yet</span>}
+                  {!preview.approved && <span className="text-amber-300"> — not approved by Guma One yet</span>}
                 </p>
               )}
               <ul className="space-y-1 text-xs text-slate-400">

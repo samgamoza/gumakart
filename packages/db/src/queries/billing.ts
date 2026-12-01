@@ -8,7 +8,7 @@ import { logActivity } from "./activity";
  * extends). Reminders go out 7, 3 and 1 day(s) before the end; after the end there are
  * PLAN_GRACE_DAYS of grace with everything still on, then the shop moves to Free. Nothing is
  * deleted on downgrade — features above Free are simply locked until they renew.
- * Plans set by Guma Kart ops without an end date ("manual") never expire.
+ * Plans set by Guma One ops without an end date ("manual") never expire.
  */
 
 export const PLAN_GRACE_DAYS = 7;
@@ -93,7 +93,7 @@ export async function runPlanLifecycle(now = new Date()): Promise<{ notices: Bil
       return notice ?? null;
     });
     if (kind === "downgraded" && created) {
-      await logActivity(t.id, { userId: null, name: "Guma Kart billing", role: "system" }, {
+      await logActivity(t.id, { userId: null, name: "Guma One billing", role: "system" }, {
         action: "plan.downgraded",
         entityType: "plan",
         summary: `Plan moved from ${t.plan} to Free — it ended ${t.expiresAt.toISOString().slice(0, 10)} and wasn't renewed within ${PLAN_GRACE_DAYS} days`,

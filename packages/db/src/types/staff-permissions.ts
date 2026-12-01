@@ -123,6 +123,8 @@ export const API_RULES: ApiRule[] = [
   { pattern: new RegExp(`^/api/orders/${ID}/confirm-payment$`), permission: "orders.payments" },
   { pattern: new RegExp(`^/api/orders/${ID}/refund$`), permission: "orders.refund" },
   { pattern: new RegExp(`^/api/orders/${ID}/(assign-rider|book-delivery|delivery-quotes)$`), permission: "orders.fulfil" },
+  // COD follow-up: confirming a COD order with the buyer (and packing it) is fulfilment work.
+  { pattern: new RegExp(`^/api/orders/${ID}/cod$`), permission: "orders.fulfil" },
   // Parcel tracking: adding / correcting a waybill is shipping work.
   { pattern: new RegExp(`^/api/orders/${ID}/shipment$`), permission: "orders.fulfil" },
   // Phase 11: notes/tags are packing work; edits change money; returns refund.

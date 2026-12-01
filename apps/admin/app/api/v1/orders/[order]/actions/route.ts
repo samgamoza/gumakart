@@ -5,7 +5,7 @@ import { apiError, logApiActivity, notFound, withApi } from "@/lib/public-api";
 
 /**
  * POST /api/v1/orders/{id or number}/actions — packing and delivery updates from a
- * fulfilment or courier tool. Payments, cancellations and refunds stay in Guma Kart.
+ * fulfilment or courier tool. Payments, cancellations and refunds stay in Guma One.
  * Buyers get the same SMS/email updates as when the seller taps the button.
  */
 const ACTIONS = {

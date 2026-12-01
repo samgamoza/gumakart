@@ -41,11 +41,11 @@ export async function POST(request: Request) {
     if (isEmailConfigured()) {
       const result = await sendTransactionalEmail({
         to: invite.email,
-        subject: `${session.tenantName} invited you to their Guma Kart shop`,
+        subject: `${session.tenantName} invited you to their Guma One shop`,
         text: [
           `Hi${invite.name ? ` ${invite.name}` : ""},`,
           "",
-          `${session.displayName ?? "The owner"} added you to ${session.tenantName} on Guma Kart as ${roleLabel}.`,
+          `${session.displayName ?? "The owner"} added you to ${session.tenantName} on Guma One as ${roleLabel}.`,
           `Open this link to set your password and start: ${url}`,
           "",
           `The link works once and expires in ${INVITE_TTL_DAYS} days.`,

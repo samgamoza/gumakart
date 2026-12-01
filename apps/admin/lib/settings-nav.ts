@@ -13,7 +13,7 @@ export const SETTINGS_SECTIONS = [
   { href: "/settings/loyalty", label: "Suki loyalty", icon: "⭐", description: "Points, tiers and store-credit rewards for repeat buyers" },
   { href: "/settings/pos", label: "POS", icon: "🧾", description: "Cashier PINs, VAT, and shift history" },
   { href: "/settings/notifications", label: "Notifications", icon: "🔔", description: "Email and SMS alerts" },
-  { href: "/settings/subscription", label: "Plan", icon: "💳", description: "Your Guma Kart plan" },
+  { href: "/settings/subscription", label: "Plan", icon: "💳", description: "Your Guma One plan" },
   { href: "/settings/account", label: "Password & security", icon: "🔐", description: "Login, password, and account access" },
   { href: "/settings/whatsapp-agent", label: "WhatsApp Agent", icon: "💬", description: "Auto-replies and order chat" },
   { href: "/settings/tracking", label: "Tracking", icon: "📊", description: "Pixels and analytics IDs" },

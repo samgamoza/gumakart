@@ -203,7 +203,7 @@ export function PalenkeStorefront({ tenant }: { tenant: DemoTenant }) {
         {tenant.tagline ? <p className="mx-auto mt-2 max-w-md">{tenant.tagline}</p> : null}
         {tenant.location ? <p className="mt-2">{tenant.location}</p> : null}
         <p className="mt-6 text-xs text-slate-500">
-          © {new Date().getFullYear()} {tenant.name} · Powered by Guma Kart
+          © {new Date().getFullYear()} {tenant.name} · Powered by Guma One
         </p>
       </footer>
 

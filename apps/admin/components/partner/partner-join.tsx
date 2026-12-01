@@ -55,7 +55,7 @@ export function PartnerJoin() {
 
   return (
     <AuthLayout
-      title="Become a Guma Kart partner"
+      title="Become a Guma One partner"
       subtitle={step === 1 ? "For agencies, VAs and consultants who set up and run shops for clients" : step === 2 ? "Confirm your email" : "About your agency"}
     >
       {step === 1 && (
@@ -103,7 +103,7 @@ export function PartnerJoin() {
             <AuthField label="What do you do for shops? (optional)" id="about">
               <textarea id="about" rows={3} maxLength={500} className={`${authInputClassName} h-auto py-2`} value={agency.about} onChange={(e) => setAgency({ ...agency, about: e.target.value })} placeholder="Product photos, listings, FB/TikTok ads, order handling…" />
             </AuthField>
-            <p className="text-xs text-slate-400">Guma Kart reviews new partners, usually within 1–2 working days. There's no commission program yet.</p>
+            <p className="text-xs text-slate-400">Guma One reviews new partners, usually within 1–2 working days. There's no commission program yet.</p>
           </>
         )}
         <AuthSubmitButton loading={loading}>{step === 1 ? "Continue" : step === 2 ? "Confirm email" : "Create partner account"}</AuthSubmitButton>

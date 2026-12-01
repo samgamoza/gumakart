@@ -1670,7 +1670,7 @@ function ReceiptActions({ receipt, onNewSale }: { receipt: Receipt; onNewSale: (
       </button>
       {receipt.pendingSync ? (
         <p className="rounded-xl bg-amber-500/10 p-3 text-xs text-amber-200" data-testid="pos-offline-saved">
-          Saved on this register. It&apos;s sent to Guma Kart automatically when the internet is back — texting the receipt works after that.
+          Saved on this register. It&apos;s sent to Guma One automatically when the internet is back — texting the receipt works after that.
         </p>
       ) : (
       <div className="space-y-2">

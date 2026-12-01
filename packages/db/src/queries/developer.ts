@@ -380,7 +380,7 @@ export async function createTestDelivery(tenantId: string, endpointId: string): 
       type: "webhook.test",
       created_at: ev!.createdAt.toISOString(),
       shop: { id: tenantId, slug: ep.slug },
-      data: { object: { message: "Test event from Guma Kart. If you can read this, your endpoint works." } },
+      data: { object: { message: "Test event from Guma One. If you can read this, your endpoint works." } },
     };
     await tx.update(webhookEvents).set({ payloadJson: envelope as unknown as Record<string, unknown> }).where(eq(webhookEvents.id, ev!.id));
     const [d] = await tx

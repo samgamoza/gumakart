@@ -29,7 +29,7 @@ export function AuthLayout({
   step?: 1 | 2 | 3 | 4;
 }) {
   const logo = (cls: string) => (
-    <Link href="/" className={cls} aria-label="Guma Kart home">
+    <Link href="/" className={cls} aria-label="Guma One home">
       <GumaLogo on="light" className="h-14 dark:hidden lg:h-16" />
       <GumaLogo on="dark" className="hidden h-14 dark:block lg:h-16" />
     </Link>

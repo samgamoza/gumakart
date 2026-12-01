@@ -8,6 +8,11 @@ import {
   legacyStatusOf,
   orderBucketOf,
   planOrderAction,
+  bookingBlockedReason,
+  needsCodConfirmation,
+  isUnpaidReminderStillDue,
+  COD_CONFIRM_FIRST,
+  codConfirmationForNewOrder,
   type ActionSource,
   type OrderAction,
   type OrderFacts,
@@ -152,5 +157,65 @@ describe("order state machine", () => {
     assert.equal(legacyStatusOf(base), "accepted");
     assert.equal(legacyStatusOf({ ...base, fulfillmentState: "ready" }), "ready_for_pickup");
     assert.equal(legacyStatusOf({ ...base, orderState: "cancelled", paymentState: "refunded" }), "refunded");
+  });
+});
+
+describe("COD follow-up (Phase 3)", () => {
+  const cod: OrderFacts = { orderState: "open", paymentState: "cod_due", fulfillmentState: "unfulfilled", accepted: false, paymentMethod: "cod" };
+
+  it("an unconfirmed COD order sits in Confirm COD, not To pack", () => {
+    assert.equal(orderBucketOf({ ...cod, codConfirmation: "pending" }), "cod_check");
+    assert.equal(orderBucketOf({ ...cod, codConfirmation: "unreachable" }), "cod_check");
+    assert.equal(orderBucketOf({ ...cod, codConfirmation: "confirmed" }), "to_pack");
+    assert.equal(orderBucketOf({ ...cod, codConfirmation: null }), "to_pack", "no confirmation needed (setting off, pickup, POS)");
+    assert.equal(orderBucketOf(cod), "to_pack", "older orders without the field");
+  });
+
+  it("packing, booking or shipping an unconfirmed COD order is refused for the seller; confirmed is allowed", () => {
+    const pending = { ...cod, codConfirmation: "pending" as const };
+    const ready = planOrderAction(pending, { type: "mark_ready" }, "seller");
+    assert.equal(ready.ok, false);
+    if (!ready.ok) assert.equal(ready.reason, COD_CONFIRM_FIRST);
+    assert.equal(planOrderAction(pending, { type: "fulfillment_update", to: "booked" }, "seller").ok, false);
+    assert.equal(planOrderAction(pending, { type: "fulfillment_update", to: "delivered" }, "seller").ok, false);
+    assert.equal(bookingBlockedReason(pending), COD_CONFIRM_FIRST);
+    const confirmed = { ...cod, codConfirmation: "confirmed" as const };
+    assert.equal(planOrderAction(confirmed, { type: "mark_ready" }, "seller").ok, true);
+    assert.equal(bookingBlockedReason(confirmed), null);
+  });
+
+  it("an unconfirmed COD order can still be cancelled; the confirmation never changes payment state", () => {
+    const pending = { ...cod, codConfirmation: "unreachable" as const };
+    const cancel = planOrderAction(pending, { type: "cancel" }, "seller");
+    assert.equal(cancel.ok && cancel.next.orderState, "cancelled");
+    assert.equal(cancel.ok && cancel.restock, true);
+    assert.equal(needsCodConfirmation({ ...pending, orderState: "cancelled" }), false);
+    assert.equal(needsCodConfirmation({ ...pending, fulfillmentState: "ready" }), false, "already packed (before the setting) isn't pulled back");
+  });
+
+  it("only delivery COD from the storefront or a link asks for confirmation, and only when the shop wants it", () => {
+    const base = { paymentMethod: "cod", deliveryType: "delivery", sourceChannel: "storefront", shopWantsConfirmation: true };
+    assert.equal(codConfirmationForNewOrder(base), "pending");
+    assert.equal(codConfirmationForNewOrder({ ...base, sourceChannel: "checkout_link" }), "pending");
+    assert.equal(codConfirmationForNewOrder({ ...base, shopWantsConfirmation: false }), null);
+    assert.equal(codConfirmationForNewOrder({ ...base, deliveryType: "pickup" }), null);
+    assert.equal(codConfirmationForNewOrder({ ...base, paymentMethod: "gcash" }), null);
+    assert.equal(codConfirmationForNewOrder({ ...base, sourceChannel: "pos" }), null);
+    assert.equal(codConfirmationForNewOrder({ ...base, sourceChannel: "marketplace" }), null);
+  });
+
+  it("a queued unpaid reminder goes out only while the order is still open and unpaid", () => {
+    assert.equal(isUnpaidReminderStillDue({ orderState: "open", paymentState: "unpaid" }), true);
+    assert.equal(isUnpaidReminderStillDue({ orderState: "open", paymentState: "failed" }), true);
+    assert.equal(isUnpaidReminderStillDue({ orderState: "open", paymentState: "paid" }), false);
+    assert.equal(isUnpaidReminderStillDue({ orderState: "open", paymentState: "pending_verification" }), false);
+    assert.equal(isUnpaidReminderStillDue({ orderState: "cancelled", paymentState: "unpaid" }), false);
+  });
+
+  it("a replayed gateway confirmation on a paid order is a no-op (no second payment, no stock change)", () => {
+    const paid: OrderFacts = { orderState: "open", paymentState: "paid", fulfillmentState: "unfulfilled", accepted: false, paymentMethod: "gcash" };
+    const again = planOrderAction(paid, { type: "confirm_payment" }, "gateway");
+    assert.equal(again.ok && again.changed, false);
+    assert.equal(again.ok && again.restock, false);
   });
 });

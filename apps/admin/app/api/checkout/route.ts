@@ -18,6 +18,7 @@ const couponSchema = z.object({
 
 const checkoutBodySchema = z.object({
   codEnabled: z.boolean().optional(),
+  confirmCodOrders: z.boolean().optional(),
   minOrderAmount: z.number().min(0).max(1000000).optional(),
   autoAcceptOrders: z.boolean().optional(),
   tax: z

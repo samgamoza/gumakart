@@ -114,12 +114,12 @@ export function PartnerDashboard() {
 
             {p.status === "pending" && (
               <p className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100" data-testid="partner-pending">
-                Your partner account is waiting for Guma Kart approval (usually 1–2 working days). You can already share your referral link; shops can give you access once you're approved.
+                Your partner account is waiting for Guma One approval (usually 1–2 working days). You can already share your referral link; shops can give you access once you're approved.
               </p>
             )}
             {p.status === "suspended" && (
               <p className="rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
-                Your partner account is suspended{p.statusNote ? `: ${p.statusNote}` : "."} Contact Guma Kart support.
+                Your partner account is suspended{p.statusNote ? `: ${p.statusNote}` : "."} Contact Guma One support.
               </p>
             )}
 

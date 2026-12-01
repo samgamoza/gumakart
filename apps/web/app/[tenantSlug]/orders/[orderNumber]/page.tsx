@@ -16,6 +16,7 @@ import { GumaIdOrderPrompt } from "@/components/guma-id/order-prompt";
 import { SukiOrderCard } from "@/components/suki-order-card";
 import { OrderReviewCard } from "@/components/order-review-card";
 import { ManualPaymentPanel } from "@/components/manual-payment-panel";
+import { CodConfirmCard } from "@/components/cod-confirm-card";
 import { MessageSellerButton } from "@/components/storefront/message-seller-button";
 import { resolveStorefrontSettings } from "@/lib/storefront-settings";
 import { resolveBackToChat } from "@/lib/back-to-chat";
@@ -309,6 +310,18 @@ export default async function OrderTrackingPage({ params, searchParams }: PagePr
             </a>
           ) : null}
         </Card>
+
+        {order && order.codConfirmable && !demoTenant ? (
+          <CodConfirmCard
+            tenantSlug={tenantSlug}
+            orderNumber={order.orderNumber}
+            accessToken={accessToken}
+            shopName={order.tenantName}
+            totalLabel={formatPrice(order.amountDue)}
+            address={order.codConfirmAddress}
+            lang={fromLink ? "tl" : "en"}
+          />
+        ) : null}
 
         {order && payInstructions && storeSettings && awaitingPayment ? (
           <ManualPaymentPanel

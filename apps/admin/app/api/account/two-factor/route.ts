@@ -13,7 +13,7 @@ import {
 } from "@gumakart/auth";
 import { clientIpFrom, rateLimit } from "@gumakart/services";
 
-const ISSUER = "Guma Kart";
+const ISSUER = "Guma One";
 
 /** The signed-in person's own account — never a support-access (ops) session acting as them. */
 async function ownSession(request: Request) {

@@ -45,7 +45,7 @@ export interface ProofOrderFacts {
 export interface ProofReferenceUse {
   /** Order number at this shop that used the same reference, if any. */
   sameShopOrderNumber: string | null;
-  /** Another Guma Kart shop has an order with the same reference (no details shown). */
+  /** Another Guma One shop has an order with the same reference (no details shown). */
   otherShop: boolean;
 }
 
@@ -179,7 +179,7 @@ export function comparePaymentProof(input: {
     if (referenceUse.sameShopOrderNumber) {
       warn("reference_reused", `This reference was already used on order ${referenceUse.sameShopOrderNumber}.`);
     } else if (referenceUse.otherShop) {
-      warn("reference_reused_elsewhere", "This reference was already used on another Guma Kart order.");
+      warn("reference_reused_elsewhere", "This reference was already used on another Guma One order.");
     }
   }
 

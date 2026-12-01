@@ -41,7 +41,7 @@ export const BAYANGO_STATUSES: readonly BayanGoStatus[] = [
 ];
 
 /** Partner statuses that move a Guma order forward (contract §3.3). */
-/** BayanGo partner statuses map 1:1 onto Guma Kart fulfillment (Phase 2). */
+/** BayanGo partner statuses map 1:1 onto Guma One fulfillment (Phase 2). */
 export const BAYANGO_STATUS_TO_FULFILLMENT: Partial<Record<BayanGoStatus, CourierFulfillment>> = {
   pending: "booked",
   assigned: "booked",

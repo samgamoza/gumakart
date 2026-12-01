@@ -40,7 +40,7 @@ export default async function StopRemindersPage({ params, searchParams }: PagePr
               <div className="text-4xl">✅</div>
               <h1 className="mt-3 text-xl font-bold">Reminders stopped</h1>
               <p className="mt-2 text-sm text-gray-600">
-                We won&apos;t send reminder texts to {maskPhone(phone)} from any Guma Kart shop.
+                We won&apos;t send reminder texts to {maskPhone(phone)} from any Guma One shop.
                 You&apos;ll still get updates about orders you place (payment confirmed, out for
                 delivery).
               </p>
@@ -51,7 +51,7 @@ export default async function StopRemindersPage({ params, searchParams }: PagePr
               <h1 className="mt-3 text-xl font-bold">Stop reminder texts?</h1>
               <p className="mt-2 text-sm text-gray-600">
                 {maskPhone(phone)} will stop getting reminders (like unfinished checkouts) from
-                every Guma Kart shop. Order updates still arrive.
+                every Guma One shop. Order updates still arrive.
               </p>
               {error === "busy" ? (
                 <p className="mt-3 text-sm text-red-600">Too many tries — wait a minute and try again.</p>

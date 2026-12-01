@@ -54,7 +54,7 @@ export function IntegrationsView() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-24">
       <p className="text-sm text-muted-foreground">
-        {on} connected. &ldquo;Coming soon&rdquo; ones are built and switch on as soon as Guma Kart&apos;s accounts with those providers are approved — nothing to do on your side.
+        {on} connected. &ldquo;Coming soon&rdquo; ones are built and switch on as soon as Guma One&apos;s accounts with those providers are approved — nothing to do on your side.
         Anything else connects through webhooks and the API.
       </p>
       {groups.map((g) => (
