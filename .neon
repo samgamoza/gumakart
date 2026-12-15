@@ -1,7 +1,5 @@
 {
-  "_init": {
-    "features": [
-      "database"
-    ]
-  }
+  "orgId": "org-empty-scene-46158524",
+  "projectId": "cold-firefly-34357296",
+  "branch": "production"
 }

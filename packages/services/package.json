@@ -4,15 +4,17 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./object-storage": "./src/object-storage.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.984.0",
     "web-push": "^3.6.7",
     "zod": "^3.24.1"
   },
   "scripts": {
     "build": "tsc --noEmit",
-    "test": "tsx --test src/delivery/orchestrator.test.ts src/delivery/bayango.test.ts src/delivery/webhook-signature.test.ts src/config/integrations.test.ts src/notifications/email.test.ts src/payments/paymongo-webhook.test.ts src/preview-token.test.ts src/delivery/lalamove-webhook.test.ts src/payments/paymongo-checkout.test.ts src/delivery/courier-status.test.ts src/messaging/opt-out-link.test.ts src/messaging/recipes.test.ts src/channels/channels.test.ts src/webhooks/sign.test.ts src/channels/social-phase3.test.ts src/growth-phase45.test.ts src/delivery/seventeen-track.test.ts",
+    "test": "tsx --test src/channels/meta-publish.test.ts src/delivery/orchestrator.test.ts src/delivery/bayango.test.ts src/delivery/webhook-signature.test.ts src/config/integrations.test.ts src/notifications/email.test.ts src/payments/paymongo-webhook.test.ts src/preview-token.test.ts src/delivery/lalamove-webhook.test.ts src/payments/paymongo-checkout.test.ts src/delivery/courier-status.test.ts src/messaging/opt-out-link.test.ts src/messaging/recipes.test.ts src/channels/channels.test.ts src/webhooks/sign.test.ts src/channels/social-phase3.test.ts src/growth-phase45.test.ts src/delivery/seventeen-track.test.ts",
     "lalamove:check": "tsx scripts/lalamove-sandbox-check.ts"
   },
   "devDependencies": {

@@ -124,8 +124,8 @@ const NOTICES: Record<string, string> = {
   "lazada=off": "Lazada sync isn't available yet — waiting for Lazada Open Platform approval.",
   "shopee=error": "Couldn't connect Shopee. Try again.",
   "lazada=error": "Couldn't connect Lazada. Try again.",
-  "shopee=taken": "That Shopee shop is connected to another Guma One shop.",
-  "lazada=taken": "That Lazada shop is connected to another Guma One shop.",
+  "shopee=taken": "That Shopee shop is connected to another GumaKart shop.",
+  "lazada=taken": "That Lazada shop is connected to another GumaKart shop.",
 };
 
 export function ChannelsView() {
@@ -215,7 +215,7 @@ export function ChannelsView() {
             <h2 className="flex items-center gap-2 font-semibold">
               <MessageCircle className="h-4 w-4" /> Messenger, Instagram &amp; WhatsApp
             </h2>
-            <p className="text-sm text-muted-foreground">Answer DMs in Guma One, send product cards and checkout links — orders show in the chat they came from.</p>
+            <p className="text-sm text-muted-foreground">Answer DMs in GumaKart, send product cards and checkout links — orders show in the chat they came from.</p>
           </div>
           <ModeTag mode={data.modes.meta} />
         </div>
@@ -326,7 +326,7 @@ function MarketplaceCard({ platform, mode, accounts, reload }: { platform: "shop
           <h2 className="flex items-center gap-2 font-semibold">
             <ShoppingBag className="h-4 w-4" /> {name}
           </h2>
-          <p className="text-sm text-muted-foreground">One stock count: your Guma One stock is pushed to linked {name} listings, and paid {name} orders come in here and take stock.</p>
+          <p className="text-sm text-muted-foreground">One stock count: your GumaKart stock is pushed to linked {name} listings, and paid {name} orders come in here and take stock.</p>
         </div>
         <ModeTag mode={mode} />
       </div>

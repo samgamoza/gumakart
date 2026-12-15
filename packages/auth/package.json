@@ -6,11 +6,12 @@
   "exports": {
     ".": "./src/index.ts",
     "./session": "./src/session.ts",
-    "./buyer-token": "./src/buyer-token.ts"
+    "./buyer-token": "./src/buyer-token.ts",
+    "./oidc": "./src/oidc.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",
-    "test": "tsx --test src/google.test.ts src/pos-token.test.ts src/totp.test.ts",
+    "test": "tsx --test src/google.test.ts src/pos-token.test.ts src/totp.test.ts src/oidc.test.ts",
     "test:integration": "tsx --test src/password-reset.test.ts src/two-factor.test.ts"
   },
   "dependencies": {

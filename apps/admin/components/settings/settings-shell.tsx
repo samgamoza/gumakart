@@ -1,6 +1,7 @@
 "use client";
 
 import { PatternAdminShell } from "@/components/pattern-admin-shell";
+import { useT } from "@/lib/i18n/client";
 
 export function SettingsPageLayout({
   title,
@@ -11,9 +12,10 @@ export function SettingsPageLayout({
   description: string;
   children: React.ReactNode;
 }) {
+  const t = useT();
   return (
     <PatternAdminShell title={title}>
-      <p className="mb-6 text-sm text-muted-foreground">{description}</p>
+      <p className="mb-6 text-sm text-muted-foreground">{t(description)}</p>
       {children}
     </PatternAdminShell>
   );

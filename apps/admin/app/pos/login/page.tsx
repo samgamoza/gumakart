@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PosLogin } from "@/components/pos/pos-login";
 
-export const metadata: Metadata = { title: "Unlock register — Guma One" };
+export const metadata: Metadata = { title: "Unlock register — GumaKart" };
 
 export default function PosLoginPage() {
   return <PosLogin />;

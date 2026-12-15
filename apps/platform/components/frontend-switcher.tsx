@@ -29,6 +29,12 @@ const OPTIONS: {
     desc: "The Palenke AI landing — bright violet SaaS look, chat-to-checkout story, AI assistant + Suki loyalty, interactive checkout demo.",
     previewPath: "/palenke-ai",
   },
+  {
+    id: "frontend4",
+    name: "Guma One",
+    desc: "The Guma One “revolution” landing — bold editorial hero, live chat-to-checkout demo, six numbered modules, Human-led AI principle.",
+    previewPath: "/frontend4",
+  },
 ];
 
 export function FrontendSwitcher({

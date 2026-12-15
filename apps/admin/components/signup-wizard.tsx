@@ -13,10 +13,12 @@ import {
 import { PasswordInput } from "@/components/password-input";
 import { AuthDivider, GoogleSignInButton } from "@/components/google-sign-in-button";
 import { BusinessFields, EMPTY_BUSINESS, validateBusiness, type BusinessForm } from "@/components/business-step";
+import { useT } from "@/lib/i18n/client";
 import { capturePartnerRef, clearPartnerRef } from "@/lib/partner-ref";
 
 export function SignupWizard() {
   const router = useRouter();
+  const t = useT();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,8 +72,8 @@ export function SignupWizard() {
     setCode(data.devCode ?? "");
     setNotice(
       data.devCode
-        ? `Dev mode: email isn't set up, so your code is ${data.devCode}.`
-        : `We sent a 6-digit code to ${form.email}. It expires in 10 minutes.`
+        ? t("Dev mode: email isn't set up, so your code is {code}.", { code: data.devCode })
+        : t("We sent a 6-digit code to {email}. It expires in 10 minutes.", { email: form.email })
     );
     setResendIn(60);
     return true;
@@ -177,17 +179,17 @@ export function SignupWizard() {
           ? "Create your account with Google or email"
           : step === 2
             ? "Confirm your email"
-            : "Step 1 of 4 — Your business"
+            : "Tell us about your shop"
       }
     >
       {partnerRef && (
         <p className="mb-4 rounded-xl border border-sky-400/30 bg-sky-500/10 px-3 py-2 text-sm text-sky-100" data-testid="partner-ref">
-          Invited by <strong>{partnerRef.name}</strong>, a Guma One partner. You can give them access to help with your shop later, in Settings → Partner.
+          {t("Invited by")} <strong>{partnerRef.name}</strong>{t(", a Guma One partner. You can give them access to help with your shop later, in Settings → Team.")}
         </p>
       )}
       {step === 1 && (
         <>
-          <GoogleSignInButton intent="signup" label="Sign up with Google" />
+          <GoogleSignInButton intent="signup" label={t("Sign up with Google")} />
           <AuthDivider />
         </>
       )}
@@ -229,7 +231,7 @@ export function SignupWizard() {
                 minLength={8}
                 value={form.password}
                 onChange={(e) => updateField("password", e.target.value)}
-                placeholder="8+ characters, letters and numbers"
+                placeholder={t("8+ characters, letters and numbers")}
               />
             </AuthField>
           </>
@@ -265,7 +267,7 @@ export function SignupWizard() {
                 }}
                 className="hover:text-white"
               >
-                Wrong email? Change it
+                {t("Wrong email? Change it")}
               </button>
               <button
                 type="button"
@@ -273,7 +275,7 @@ export function SignupWizard() {
                 onClick={handleResend}
                 className="font-medium text-emerald-400 hover:underline disabled:cursor-not-allowed disabled:text-slate-500 disabled:no-underline"
               >
-                {resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
+                {resendIn > 0 ? t("Resend code in {seconds}s", { seconds: resendIn }) : t("Resend code")}
               </button>
             </div>
           </>
@@ -290,21 +292,21 @@ export function SignupWizard() {
               onClick={() => setStep(1)}
               className="h-12 flex-1 rounded-xl border border-border text-[15px] font-medium text-foreground hover:bg-muted"
             >
-              Back
+              {t("Back")}
             </button>
           )}
           <div className={step === 3 ? "flex-1" : "w-full"}>
             <AuthSubmitButton loading={loading}>
-              {step === 1 ? (ticket ? "Continue" : "Send code") : step === 2 ? "Verify email" : "Continue"}
+              {step === 1 ? (ticket ? t("Continue") : t("Send code")) : step === 2 ? t("Verify email") : t("Continue")}
             </AuthSubmitButton>
           </div>
         </div>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
+        {t("Already have an account?")}{" "}
         <Link href="/login" className="font-medium text-emerald-700 hover:underline">
-          Sign in
+          {t("Sign in")}
         </Link>
       </p>
     </AuthLayout>

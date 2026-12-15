@@ -52,5 +52,9 @@
       "brace-expansion@2": "^2.1.3",
       "brace-expansion@1": "^1.1.12"
     }
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.22",
+    "@neon/env": "^2.1.25"
   }
 }

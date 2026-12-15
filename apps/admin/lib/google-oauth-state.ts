@@ -2,26 +2,45 @@ import { randomBytes } from "node:crypto";
 
 const OAUTH_STATE_COOKIE = "google_oauth_state";
 
-export function createGoogleOAuthState(intent: "login" | "signup"): {
+/**
+ * Same-site paths only, short, and never an open redirect: "/x" yes, "//evil.example",
+ * "/\evil" and absolute URLs no.
+ */
+export function safeNextPath(next: string | null | undefined): string | null {
+  if (!next || next.length > 2048) return null;
+  if (!next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return null;
+  return next;
+}
+
+export function createGoogleOAuthState(
+  intent: "login" | "signup",
+  next?: string | null
+): {
   state: string;
   cookieValue: string;
 } {
   const nonce = randomBytes(16).toString("hex");
-  const state = Buffer.from(JSON.stringify({ intent, nonce })).toString("base64url");
+  const safeNext = safeNextPath(next);
+  const state = Buffer.from(JSON.stringify({ intent, nonce, ...(safeNext ? { next: safeNext } : {}) })).toString("base64url");
   return { state, cookieValue: state };
 }
 
-export function parseGoogleOAuthState(state: string): { intent: "login" | "signup"; nonce: string } | null {
+export function parseGoogleOAuthState(
+  state: string
+): { intent: "login" | "signup"; nonce: string; next: string | null } | null {
   try {
     const parsed = JSON.parse(Buffer.from(state, "base64url").toString("utf8")) as {
       intent?: string;
       nonce?: string;
+      next?: string;
     };
     if (
       (parsed.intent === "login" || parsed.intent === "signup") &&
       typeof parsed.nonce === "string"
     ) {
-      return { intent: parsed.intent, nonce: parsed.nonce };
+      // The state is matched against the HttpOnly cookie before it's parsed, and next is
+      // re-checked here so a tampered value can never become an open redirect.
+      return { intent: parsed.intent, nonce: parsed.nonce, next: safeNextPath(parsed.next) };
     }
     return null;
   } catch {

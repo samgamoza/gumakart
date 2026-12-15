@@ -5,6 +5,8 @@ const RESERVED_SLUGS = new Set([
   "account", // Guma ID buyer page (Phase 12)
   "guma-id",
   "frontend1",
+  "frontend4",
+  "platform", // Guma One tool pages: /platform/<tool>
   "guma-one-ai",
   "kart",
   "preview",

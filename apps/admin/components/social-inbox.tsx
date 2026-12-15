@@ -233,8 +233,8 @@ function ModeBanner({ mode, accounts, onSimulated }: { mode: ListData["mode"]; a
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-sm sm:flex-row sm:items-end" data-testid="inbox-demo">
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-amber-200">Demo mode — Meta isn&apos;t connected on this server</p>
-        <p className="text-xs text-muted-foreground">Pretend a buyer messaged your Page to try replying and sending links. Replies are recorded as &ldquo;test&rdquo;, not sent.</p>
+        <p className="font-semibold text-amber-200">Practice mode: Messenger and Instagram aren&apos;t connected yet</p>
+        <p className="text-xs text-muted-foreground">Send yourself a pretend buyer message to try replying and sending links. Practice replies are saved as tests and never sent to anyone.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <select className="guma-field h-9 w-36" value={platform} onChange={(e) => setPlatform(e.target.value as Platform)} aria-label="Platform">
             <option value="messenger">Messenger</option>
@@ -255,7 +255,7 @@ function ModeBanner({ mode, accounts, onSimulated }: { mode: ListData["mode"]; a
         }}
         data-testid="inbox-simulate"
       >
-        Simulate buyer message
+        Send a practice message
       </Button>
     </div>
   );

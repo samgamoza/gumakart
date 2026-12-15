@@ -38,7 +38,7 @@ const CAMPAIGN_MODULES = [
   {
     id: "auto-publish",
     title: "Auto-publish to social",
-    description: "Schedule and publish approved posts to Meta & TikTok from Guma One.",
+    description: "Schedule and publish approved posts to Meta & TikTok from GumaKart.",
     icon: Video,
     status: "soon" as const,
   },
@@ -135,7 +135,7 @@ export function AiStudioCampaign({ embedded = false }: { embedded?: boolean }) {
         <div className="pointer-events-none absolute -bottom-16 left-10 h-48 w-48 rounded-full bg-cyan-400/10 blur-3xl" />
         <div className="relative">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-card/5 px-3 py-1 text-xs font-medium uppercase tracking-widest text-violet-200">
-            Guma One · Workspace Marketing
+            GumaKart · Workspace Marketing
           </p>
           <h2 className="mt-4 font-display text-3xl font-bold tracking-tight md:text-4xl">
             Guma Campaign Studio

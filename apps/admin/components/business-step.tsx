@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { AuthField, authInputClassName } from "@/components/auth-layout";
+import { useT } from "@/lib/i18n/client";
 import { BusinessCategoryPicker } from "@/components/business-category-picker";
 import { SHOP_BUSINESS_CATEGORIES } from "@gumakart/storefront-themes";
 
@@ -66,6 +67,7 @@ export function BusinessFields({
   value: BusinessForm;
   onChange: (next: BusinessForm) => void;
 }) {
+  const t = useT();
   const [categories, setCategories] = useState<string[]>([...SHOP_BUSINESS_CATEGORIES]);
   useEffect(() => {
     void fetch("/api/onboarding/categories")
@@ -99,8 +101,8 @@ export function BusinessFields({
         />
         {preview.length >= 3 && (
           <p className="mt-1.5 text-xs text-slate-400">
-            Your shop link will be like <span className="font-mono text-slate-300">kart.guma.one/{preview}</span>. We&apos;ll
-            pick a free one.
+            {t("Your shop link will be like")} <span className="font-mono text-slate-300">kart.guma.one/{preview}</span>.{" "}
+            {t("We'll pick a free one.")}
           </p>
         )}
       </AuthField>
@@ -118,7 +120,7 @@ export function BusinessFields({
           className={authInputClassName}
           placeholder="0917 123 4567"
         />
-        <p className="mt-1.5 text-xs text-slate-400">For new-order alerts. Buyers don&apos;t see this.</p>
+        <p className="mt-1.5 text-xs text-slate-400">{t("For new-order alerts. Buyers don't see this.")}</p>
       </AuthField>
       </div>
 
@@ -131,8 +133,8 @@ export function BusinessFields({
       </div>
 
       <div className="sm:col-span-2">
-        <p className="text-sm font-medium text-slate-100">Where do you sell now?</p>
-        <p className="mt-0.5 text-xs text-slate-400">Pick all that apply. Your checkout link works with all of them.</p>
+        <p className="text-sm font-medium text-slate-100">{t("Where do you sell now?")}</p>
+        <p className="mt-0.5 text-xs text-slate-400">{t("Pick all that apply. Your checkout link works with all of them.")}</p>
         <div className="mt-2.5 flex flex-wrap gap-2">
           {CHANNELS.map((c) => {
             const on = value.sellChannels.includes(c.id);
@@ -163,11 +165,11 @@ export function BusinessFields({
           value={value.chatUrl}
           onChange={(e) => set("chatUrl", e.target.value)}
           className={authInputClassName}
-          placeholder="m.me/yourpage or facebook.com/yourpage"
+          placeholder={t("m.me/yourpage or facebook.com/yourpage")}
           inputMode="url"
         />
         <p className="mt-1.5 text-xs text-slate-400">
-          After ordering, buyers get a &ldquo;Back to chat&rdquo; button that opens this.
+          {t("After ordering, buyers get a “Back to chat” button that opens this.")}
         </p>
       </AuthField>
       </div>

@@ -6,7 +6,7 @@ import { AgentsManager } from "@/components/agents-manager";
  */
 export default function WorkspaceAutomationsPage() {
   return (
-    <WorkspaceShell title="Automations">
+    <WorkspaceShell title="Auto-posting">
       <AgentsManager embedded />
     </WorkspaceShell>
   );

@@ -12,10 +12,12 @@ import {
 } from "@/components/auth-layout";
 import { PasswordInput } from "@/components/password-input";
 import { AuthDivider, GoogleSignInButton } from "@/components/google-sign-in-button";
+import { useT } from "@/lib/i18n/client";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,14 @@ export function LoginForm() {
 
   function goNext(redirectTo?: string) {
     const next = searchParams.get("next");
-    router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : redirectTo ?? "/");
+    const target = next && next.startsWith("/") && !next.startsWith("//") ? next : redirectTo ?? "/";
+    // Sign in with Guma One: /oauth/authorize answers with a redirect to another Guma app,
+    // which only a full page load follows (a client-side push would try to render it).
+    if (target.startsWith("/oauth/")) {
+      window.location.assign(target);
+      return;
+    }
+    router.push(target);
     router.refresh();
   }
 
@@ -125,7 +134,7 @@ export function LoginForm() {
             />
           </AuthField>
           <p className="-mt-2 text-xs text-slate-400">Lost your phone? Type one of your backup codes instead.</p>
-          <AuthSubmitButton loading={loading}>Verify</AuthSubmitButton>
+          <AuthSubmitButton loading={loading}>{t("Verify")}</AuthSubmitButton>
           <button
             type="button"
             onClick={() => {
@@ -137,7 +146,7 @@ export function LoginForm() {
             }}
             className="block w-full text-center text-xs text-slate-400 underline hover:text-white"
           >
-            Use a different account
+            {t("Use a different account")}
           </button>
         </form>
       </AuthLayout>
@@ -149,11 +158,11 @@ export function LoginForm() {
       title="Welcome back"
       subtitle="Sign in with Google or your email and password."
     >
-      <GoogleSignInButton intent="login" />
+      <GoogleSignInButton intent="login" next={searchParams.get("next")} />
       <AuthDivider />
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {notice && <p className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-sm text-emerald-200">{notice}</p>}
+        {notice && <p className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-sm text-emerald-200">{t(notice)}</p>}
         <AuthError message={error} />
 
         <AuthField label="Email" id="email">
@@ -181,17 +190,17 @@ export function LoginForm() {
         </AuthField>
         <div className="-mt-2 text-right">
           <Link href="/forgot-password" className="text-xs text-slate-400 underline hover:text-white" data-testid="forgot-link">
-            Forgot password?
+            {t("Forgot password?")}
           </Link>
         </div>
 
-        <AuthSubmitButton loading={loading}>Sign in</AuthSubmitButton>
+        <AuthSubmitButton loading={loading}>{t("Sign in")}</AuthSubmitButton>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        New to Guma One?{" "}
+        {t("New to GumaKart?")}{" "}
         <Link href="/signup" className="font-medium text-emerald-700 hover:underline">
-          Start free
+          {t("Start free")}
         </Link>
       </p>
     </AuthLayout>

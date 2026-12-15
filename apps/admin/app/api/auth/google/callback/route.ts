@@ -39,9 +39,12 @@ export async function GET(request: Request) {
   try {
     const profile = await getGoogleProfileFromCode(code);
     const { user, sessionToken, redirectTo } = await authenticateGoogleUser(profile);
+    // A new account still sets up its shop first; a returning one goes where it was headed
+    // (e.g. back to Sign in with Guma One). Two-step accounts carry it in the signed ticket.
+    const destination = user.needsShopSetup ? redirectTo : parsedState.next ?? redirectTo;
 
     // Phase 21: Google proves the first step only; two-step accounts still need their code.
-    const response = await signInRedirect(request, user, sessionToken, redirectTo);
+    const response = await signInRedirect(request, user, sessionToken, destination);
     response.headers.append("Set-Cookie", clearGoogleOAuthStateCookieHeader());
     return response;
   } catch (err) {

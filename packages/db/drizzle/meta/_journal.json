@@ -379,6 +379,13 @@
       "when": 1788400000000,
       "tag": "0053_cod_confirmation",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1788500000000,
+      "tag": "0054_studio_publishing",
+      "breakpoints": true
     }
   ]
 }

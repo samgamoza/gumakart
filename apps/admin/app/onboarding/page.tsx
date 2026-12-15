@@ -9,6 +9,7 @@ import { AuthError, AuthField, AuthLayout, authInputClassName } from "@/componen
 import { QrModal, SharePanelBody, type CheckoutLink } from "@/components/checkout-links-manager";
 import { productImageSrc } from "@/lib/product-image";
 import { formatPhPhone, isValidPhMobile, normalizePhMobile } from "@/lib/format-ph";
+import { T } from "@/lib/i18n/client";
 
 /**
  * Plan §9 — steps 2–4 after "Your business" (step 1 is part of signup):
@@ -27,23 +28,11 @@ interface State {
   payments: { gcashNumber: string; gcashName: string; mayaNumber: string; mayaName: string; codEnabled: boolean };
 }
 
-const STEP_NUMBER: Record<Exclude<Step, "done">, number> = { product: 2, payments: 3, link: 4 };
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const primaryBtn =
   "flex h-11 w-full items-center justify-center gap-2 rounded-xl gradient-accent text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60";
-
-function Progress({ step }: { step: Exclude<Step, "done"> }) {
-  const n = STEP_NUMBER[step];
-  return (
-    <div className="mb-6 flex gap-2 lg:hidden" aria-hidden>
-      {[1, 2, 3, 4].map((i) => (
-        <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= n ? "bg-emerald-500" : "bg-white/10"}`} />
-      ))}
-    </div>
-  );
-}
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -86,21 +75,20 @@ export default function OnboardingPage() {
   if (!state || !step || step === "done") {
     return (
       <AuthLayout title="Setting up your shop" subtitle="One moment…">
-        {error ? <AuthError message={error} /> : <p className="text-center text-sm text-slate-400">Loading…</p>}
+        {error ? <AuthError message={error} /> : <p className="text-center text-sm text-slate-400"><T>Loading…</T></p>}
       </AuthLayout>
     );
   }
 
   const laterLink = (
     <button type="button" onClick={() => void later()} className="mt-5 w-full text-center text-xs text-slate-400 hover:text-white">
-      I&apos;ll finish this later
+      <T>I'll finish this later</T>
     </button>
   );
 
   if (step === "product") {
     return (
-      <AuthLayout wide step={2} title="Your first product" subtitle="Step 2 of 4 · What do you want to sell first?">
-        <Progress step="product" />
+      <AuthLayout wide step={2} title="Your first product" subtitle="What do you want to sell first?">
         <ProductStep
           existing={state.products}
           onDone={(id) => {
@@ -115,8 +103,7 @@ export default function OnboardingPage() {
 
   if (step === "payments") {
     return (
-      <AuthLayout wide step={3} title="How you get paid" subtitle="Step 3 of 4 · Buyers pay you directly. Guma never holds your money.">
-        <Progress step="payments" />
+      <AuthLayout wide step={3} title="How you get paid" subtitle="Buyers pay you directly. Guma never holds your money.">
         <PaymentsStep initial={state.payments} onDone={() => setStep("link")} />
         {laterLink}
       </AuthLayout>
@@ -124,8 +111,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <AuthLayout wide step={4} title="Your checkout link is ready" subtitle="Step 4 of 4 · Share it where your buyers already are">
-      <Progress step="link" />
+    <AuthLayout wide step={4} title="Your checkout link is ready" subtitle="Share it where your buyers already are">
       <LinkStep
         productId={productId}
         sellChannels={state.sellChannels}
@@ -288,8 +274,8 @@ function ProductStep({
             ) : (
               <span className="flex flex-col items-center gap-1.5 text-sm">
                 <Camera className="h-7 w-7" />
-                Add a photo
-                <span className="text-xs text-slate-500">A clear phone photo is fine</span>
+                <T>Add a photo</T>
+                <span className="text-xs text-slate-500"><T>A clear phone photo is fine</T></span>
               </span>
             )}
           </button>
@@ -319,7 +305,7 @@ function ProductStep({
       )}
 
       <button type="submit" disabled={saving || uploading} className={primaryBtn}>
-        {saving && <Loader2 className="h-4 w-4 animate-spin" />} Continue
+        {saving && <Loader2 className="h-4 w-4 animate-spin" />} <T>Continue</T>
       </button>
     </form>
   );
@@ -404,24 +390,24 @@ function PaymentsStep({ initial, onDone }: { initial: State["payments"]; onDone:
         </div>
       ) : (
         <button type="button" onClick={() => setShowMaya(true)} className="text-sm font-medium text-emerald-300 hover:underline">
-          + Add Maya too
+          <T>+ Add Maya too</T>
         </button>
       )}
 
       <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3">
         <span>
-          <span className="block text-sm font-semibold text-white">Cash on delivery</span>
-          <span className="block text-xs text-slate-400">Buyer pays the rider or pays at pickup</span>
+          <span className="block text-sm font-semibold text-white"><T>Cash on delivery</T></span>
+          <span className="block text-xs text-slate-400"><T>Buyer pays the rider or pays at pickup</T></span>
         </span>
         <input type="checkbox" checked={cod} onChange={(e) => setCod(e.target.checked)} className="h-5 w-5 accent-emerald-500" />
       </label>
 
       <p className="text-xs text-slate-400">
-        Buyers send money straight to your GCash or Maya and upload the receipt. You confirm it in Orders.
+        <T>Buyers send money straight to your GCash or Maya and upload the receipt. You confirm it in Orders.</T>
       </p>
 
       <button type="submit" disabled={saving} className={primaryBtn}>
-        {saving && <Loader2 className="h-4 w-4 animate-spin" />} Continue
+        {saving && <Loader2 className="h-4 w-4 animate-spin" />} <T>Continue</T>
       </button>
     </form>
   );
@@ -480,7 +466,7 @@ function LinkStep({
       <div className="space-y-4">
         <AuthError message={error} />
         <button type="button" onClick={onBack} className={primaryBtn}>
-          Back to your product
+          <T>Back to your product</T>
         </button>
       </div>
     );
@@ -488,7 +474,7 @@ function LinkStep({
   if (!link) {
     return (
       <p className="flex items-center justify-center gap-2 py-6 text-sm text-slate-400">
-        <Loader2 className="h-4 w-4 animate-spin" /> Making your link…
+        <Loader2 className="h-4 w-4 animate-spin" /> <T>Making your link…</T>
       </p>
     );
   }
@@ -506,11 +492,10 @@ function LinkStep({
         }}
         className={`${primaryBtn} mt-6`}
       >
-        {finishing && <Loader2 className="h-4 w-4 animate-spin" />} Go to my dashboard
+        {finishing && <Loader2 className="h-4 w-4 animate-spin" />} <T>Go to my dashboard</T>
       </button>
       <p className="mt-3 text-center text-xs text-slate-400">
-        Make more links any time from <span className="text-slate-200">Checkout links</span>. A full online store is
-        optional — set it up later from <span className="text-slate-200">Online store</span> in the menu.
+        <T>Make more links any time from Checkout links. A full online store is optional: set it up later from Online store in the menu.</T>
       </p>
       {showQr && <QrModal link={link} url={url} onClose={() => setShowQr(false)} />}
     </div>

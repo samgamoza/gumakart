@@ -1,50 +1,61 @@
 /* eslint-disable @next/next/no-img-element */
 
 /**
- * Guma Kart brand assets (from the owner's logo files, 2026-10).
- * Each app serves copies from its own public/brand/ folder:
- *   gumakart-mark.png        cart "G" icon, transparent, works on light and dark
- *   gumakart-logo.png        horizontal logo (icon + GUMAKART + tagline), dark text — light backgrounds
- *   gumakart-logo-white.png  same, white text — dark backgrounds
+ * Guma One brand assets (owner's logo files, 2026-12).
+ * Each app serves its own copy from public/brand/ — replace the file there to update the logo:
+ *   logo-on-light.webp  navy + green, for light backgrounds
+ *   logo-on-dark.webp   white + mint, for dark backgrounds (transparent)
+ * Both are 2000×650 with white space around the artwork. The components below crop that space
+ * with CSS (no derived files), so a replacement should keep roughly the same layout.
  */
 
 interface BrandImageProps {
   className?: string;
   title?: string;
-}
-
-interface ToneProps extends BrandImageProps {
-  /** "light" = page is light (dark text); "dark" = page is dark (white text). */
+  /** "light" = page is light (dark artwork); "dark" = page is dark (light artwork). */
   on?: "light" | "dark";
 }
 
-/** Square cart icon. Kept under the old name so existing call sites keep working. */
-export function GumaMark({ className, title = "Guma Kart" }: BrandImageProps) {
+const SRC = { light: "/brand/logo-on-light.webp", dark: "/brand/logo-on-dark.webp" } as const;
+
+/** Where the artwork sits inside the 2000×650 file, in pixels. */
+const FILE = { w: 2000, h: 650 };
+const FULL = { x: 130, y: 160, w: 1745, h: 335 }; // icon + GUMA ONE
+const ICON = { x: 130, y: 160, w: 385, h: 335 }; // the G1 icon alone
+
+function Cropped({ box, on = "light", title, className }: BrandImageProps & { box: typeof FULL }) {
   return (
-    <img
-      src="/brand/gumakart-mark.png"
-      alt={title}
-      width={256}
-      height={256}
-      className={["object-contain", className].filter(Boolean).join(" ")}
-      draggable={false}
-    />
+    <span
+      className={["relative inline-block shrink-0 overflow-hidden align-middle", className].filter(Boolean).join(" ")}
+      style={{ aspectRatio: `${box.w} / ${box.h}` }}
+    >
+      <img
+        src={SRC[on]}
+        alt={title}
+        width={FILE.w}
+        height={FILE.h}
+        draggable={false}
+        className="absolute max-w-none"
+        style={{
+          width: `${(FILE.w / box.w) * 100}%`,
+          height: `${(FILE.h / box.h) * 100}%`,
+          left: `${(-box.x / box.w) * 100}%`,
+          top: `${(-box.y / box.h) * 100}%`,
+        }}
+      />
+    </span>
   );
 }
 
-/** Horizontal logo: cart icon + GUMAKART + tagline (owner's logo, 2026-10). */
-export function GumaLogo({ className, title = "Guma Kart — Your business. One smart cart.", on = "light" }: ToneProps) {
-  return (
-    <img
-      src={on === "dark" ? "/brand/gumakart-logo-white.png" : "/brand/gumakart-logo.png"}
-      alt={title}
-      width={1000}
-      height={246}
-      className={["w-auto object-contain", className].filter(Boolean).join(" ")}
-      draggable={false}
-    />
-  );
+/** The square G1 icon. */
+export function GumaMark({ className, title = "Guma One", on }: BrandImageProps) {
+  return <Cropped box={ICON} on={on} title={title} className={className} />;
 }
 
-/** @deprecated The logo now carries its own wordmark — kept as an alias of GumaLogo. */
+/** Horizontal logo: G1 icon + GUMA ONE. */
+export function GumaLogo({ className, title = "Guma One", on }: BrandImageProps) {
+  return <Cropped box={FULL} on={on} title={title} className={className} />;
+}
+
+/** @deprecated The logo carries its own wordmark — kept as an alias of GumaLogo. */
 export const GumaWordmark = GumaLogo;

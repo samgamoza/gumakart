@@ -3,13 +3,14 @@ import { getDb } from "../client";
 import { platformSettings } from "../schema/index";
 
 /** Which marketing landing the public "/" route renders. */
-export type ActiveLanding = "frontend1" | "frontend2" | "frontend3";
+export type ActiveLanding = "frontend1" | "frontend2" | "frontend3" | "frontend4";
 
 /** Every public homepage the ops console can make live, with its display name. */
 export const ACTIVE_LANDINGS: Record<ActiveLanding, string> = {
   frontend1: "GumaKart",
   frontend2: "Guma One.ai",
   frontend3: "Palenke AI",
+  frontend4: "Guma One",
 };
 
 export function parseActiveLanding(value: string | null | undefined): ActiveLanding {

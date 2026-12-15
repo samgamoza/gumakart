@@ -47,6 +47,11 @@ const PUBLIC_API_PREFIXES = [
   "/api/auth/2fa/",
   // Phase 19: schema check for the CI pre-deploy guard (booleans only).
   "/api/health/schema",
+  // Sign in with Guma One (OpenID Connect). Each route checks its own credential: the session
+  // cookie (authorize), the code + PKCE or client secret (token), the Bearer token (userinfo).
+  // Discovery and JWKS are public documents.
+  "/oauth/",
+  "/.well-known/openid-configuration",
 ];
 
 /** Phase 18: what a partner's own session (no shop) may open. */

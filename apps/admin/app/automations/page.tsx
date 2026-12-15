@@ -3,7 +3,7 @@ import { AutomationsView } from "@/components/automations-view";
 
 export default function AutomationsPage() {
   return (
-    <PatternAdminShell title="Auto SMS">
+    <PatternAdminShell title="Texts to buyers">
       <AutomationsView />
     </PatternAdminShell>
   );

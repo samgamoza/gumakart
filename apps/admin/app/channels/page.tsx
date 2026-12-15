@@ -4,7 +4,7 @@ import { ChannelsView } from "@/components/channels-view";
 
 export default function ChannelsPage() {
   return (
-    <PatternAdminShell title="Channels">
+    <PatternAdminShell title="Sales channels">
       <Suspense fallback={null}>
         <ChannelsView />
       </Suspense>

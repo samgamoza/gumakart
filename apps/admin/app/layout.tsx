@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { LanguageProvider } from "@/lib/i18n/client";
+import { getLanguage } from "@/lib/i18n/server";
 
 // Phase 34: Palenke look — Inter for text, Space Grotesk for headings and numbers.
 const inter = Inter({
@@ -22,7 +24,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Guma One — Seller Console",
+  title: "GumaKart — Seller Console",
   description: "Manage orders, products, and AI-powered social content.",
 };
 
@@ -35,13 +37,17 @@ export const viewport: Viewport = {
 /** Applies the saved theme before first paint (light by default; dark if the seller chose it). */
 const THEME_SCRIPT = `try{if(localStorage.getItem("guma-admin-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // The seller's saved language (English or Taglish), read on the server so the first paint matches.
+  const language = await getLanguage();
   return (
-    <html lang="en" className={`${inter.variable} ${grotesk.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+    <html lang={language === "tl" ? "fil" : "en"} className={`${inter.variable} ${grotesk.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        <LanguageProvider initial={language}>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }

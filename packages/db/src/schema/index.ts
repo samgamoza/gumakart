@@ -1395,6 +1395,10 @@ export const aiGenerations = pgTable("ai_generations", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+/** Studio auto-posting (0054): what a post publishes as, and where it is in publishing. */
+export type PublishKind = "text" | "photo" | "carousel" | "video" | "reel";
+export type PublishState = "approved" | "scheduled" | "publishing" | "published" | "failed" | "cancelled";
+
 export const contentQueue = pgTable(
   "content_queue",
   {
@@ -1416,6 +1420,21 @@ export const contentQueue = pgTable(
     moderatedBy: uuid("moderated_by").references(() => users.id),
     moderatedAt: timestamp("moderated_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    // ── Studio auto-posting (0054, docs/STUDIO-AUTOPOST-PLAN.md). NULL publish_state = published by hand. ──
+    socialAccountId: uuid("social_account_id").references((): AnyPgColumn => socialAccounts.id, { onDelete: "set null" }),
+    publishKind: varchar("publish_kind", { length: 12 }).$type<PublishKind>(),
+    mediaUrls: jsonb("media_urls").$type<string[]>().default([]).notNull(),
+    linkUrl: text("link_url"),
+    productIds: jsonb("product_ids").$type<string[]>().default([]).notNull(),
+    publishState: varchar("publish_state", { length: 12 }).$type<PublishState>(),
+    approvedBy: uuid("approved_by").references(() => users.id),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    publishStartedAt: timestamp("publish_started_at", { withTimezone: true }),
+    publishAttempts: smallint("publish_attempts").default(0).notNull(),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }),
+    lastError: varchar("last_error", { length: 300 }),
+    externalPostId: varchar("external_post_id", { length: 120 }),
+    permalink: text("permalink"),
   },
   (table) => [
     index("content_queue_tenant_idx").on(table.tenantId),

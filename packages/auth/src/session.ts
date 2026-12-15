@@ -19,7 +19,8 @@ export {
 };
 export type { SessionPayload, SessionUser };
 
-function getAuthSecret(): Uint8Array {
+/** Exported for purpose tokens in sibling modules (OIDC codes); never send it anywhere. */
+export function getAuthSecret(): Uint8Array {
   const secret =
     process.env.AUTH_SECRET ??
     (process.env.NODE_ENV === "development"

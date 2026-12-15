@@ -23,7 +23,7 @@ export default function MessagesPage() {
 
   return (
     <PatternAdminShell
-      title="Messages"
+      title="Online store chat"
       description="Owner-led chat for products, checkout, GCash/Maya proof, and order revisions. Buyers message from your shop."
     >
       <MessagesInbox shopSlug={shop.slug} shopName={shop.name} />

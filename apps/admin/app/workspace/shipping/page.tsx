@@ -3,7 +3,7 @@ import { WorkspaceShipping } from "@/components/workspace-shipping";
 
 export default function WorkspaceShippingPage() {
   return (
-    <WorkspaceShell title="Shipping">
+    <WorkspaceShell title="Shipping rates">
       <WorkspaceShipping />
     </WorkspaceShell>
   );

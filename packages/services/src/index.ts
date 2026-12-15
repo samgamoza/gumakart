@@ -148,6 +148,7 @@ export {
   type IntegrationSeverity,
 } from "./config/integrations";
 export * from "./channels/meta";
+export * from "./channels/meta-publish";
 export * from "./crypto/token-box";
 export * from "./webhooks/sign";
 export * from "./channels/marketplaces";

@@ -64,6 +64,9 @@ async function graph<T>(path: string, init: { method?: "GET" | "POST" | "DELETE"
   return data;
 }
 
+/** The Graph API call used by the channel adapters (meta-publish.ts). */
+export const metaGraphRequest = graph;
+
 export class MetaApiError extends Error {
   constructor(message: string, public code: number) {
     super(message);

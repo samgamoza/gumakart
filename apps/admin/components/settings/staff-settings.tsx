@@ -295,7 +295,7 @@ export function StaffSettingsPage() {
                 </Button>
                 <a
                   className="inline-flex items-center gap-1 rounded-xl border border-white/10 px-3 py-1.5 text-sm text-slate-200 hover:bg-white/[0.05]"
-                  href={`sms:?&body=${encodeURIComponent(`Join our shop on Guma One: ${lastLink.url}`)}`}
+                  href={`sms:?&body=${encodeURIComponent(`Join our shop on GumaKart: ${lastLink.url}`)}`}
                 >
                   <MessageSquare className="h-4 w-4" /> SMS
                 </a>

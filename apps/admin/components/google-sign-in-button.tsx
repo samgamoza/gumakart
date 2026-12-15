@@ -3,13 +3,18 @@
 export function GoogleSignInButton({
   intent = "login",
   label = "Continue with Google",
+  next,
 }: {
   intent?: "login" | "signup";
   label?: string;
+  /** Where to go after signing in (e.g. back to Sign in with Guma One). Checked server-side. */
+  next?: string | null;
 }) {
+  const query = new URLSearchParams({ intent });
+  if (next) query.set("next", next);
   return (
     <a
-      href={`/api/auth/google?intent=${intent}`}
+      href={`/api/auth/google?${query.toString()}`}
       className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card text-sm font-semibold text-foreground transition hover:bg-muted"
     >
       <GoogleIcon />

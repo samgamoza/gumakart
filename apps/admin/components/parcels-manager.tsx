@@ -135,7 +135,7 @@ export function ParcelsManager() {
 
       {adding ? (
         <Card className="space-y-3 p-4" data-testid="quick-parcel">
-          <p className="text-sm font-semibold">Parcel for a sale outside Guma One</p>
+          <p className="text-sm font-semibold">Parcel for a sale outside GumaKart</p>
           <label className="block text-xs font-medium text-muted-foreground" htmlFor="parcel-ref">
             Your reference (only you see this)
             <input

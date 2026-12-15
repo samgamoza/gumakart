@@ -323,7 +323,8 @@ export function OrdersManager() {
       const url = new URL(window.location.href);
       if (next === "all") url.searchParams.delete("tab");
       else url.searchParams.set("tab", next);
-      window.history.replaceState(window.history.state, "", url.toString());
+      // null (not Next's own history state) so the router announces the change and the menu follows it.
+      window.history.replaceState(null, "", url.toString());
     } catch {
       /* non-browser */
     }

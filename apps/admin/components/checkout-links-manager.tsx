@@ -243,7 +243,7 @@ export function CheckoutLinksManager() {
           Sell where your buyers already are. Make a link, paste it in your Facebook post, Instagram bio,
           TikTok or Messenger chat, and buyers order on one page. No app, no account.
         </p>
-        {!creating && (
+        {!creating && links.length > 0 && (
           <button
             type="button"
             onClick={() => {

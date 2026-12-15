@@ -15,7 +15,7 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const intent = searchParams.get("intent") === "signup" ? "signup" : "login";
-  const { state, cookieValue } = createGoogleOAuthState(intent);
+  const { state, cookieValue } = createGoogleOAuthState(intent, searchParams.get("next"));
 
   const response = NextResponse.redirect(getGoogleAuthUrl(state));
   response.headers.set("Set-Cookie", googleOAuthStateCookieHeader(cookieValue));

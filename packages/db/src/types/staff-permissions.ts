@@ -264,6 +264,7 @@ export const PAGE_PERMISSIONS: Array<{ prefix: string; permission: Permission }>
   { prefix: "/developers", permission: "developers.manage" },
   { prefix: "/gift-cards", permission: "orders.payments" },
   { prefix: "/integrations", permission: "settings.shop" },
+  { prefix: "/modules", permission: "settings.shop" },
   { prefix: "/agents", permission: "marketing.manage" },
   { prefix: "/ai-studio", permission: "marketing.manage" },
   { prefix: "/workspace", permission: "marketing.manage" },

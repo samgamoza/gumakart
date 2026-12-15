@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertTriangle, Camera, Check, Clapperboard, Copy, Download, Loader2, PenLine, Upload } from "lucide-react";
+import { AlertTriangle, CalendarClock, Camera, Check, Clapperboard, Copy, Download, Loader2, PenLine, Upload } from "lucide-react";
 import { Card } from "@gumakart/ui";
 import { productImageSrc } from "@/lib/product-image";
 
@@ -123,6 +123,7 @@ const TABS = [
   { href: "/marketing-studio/photo", label: "Product photos", icon: Camera },
   { href: "/marketing-studio/video", label: "Video ads", icon: Clapperboard },
   { href: "/marketing-studio/copywriter", label: "Taglish copywriter", icon: PenLine },
+  { href: "/marketing-studio/posts", label: "Posts", icon: CalendarClock },
 ];
 
 export function StudioShell({ state, children }: { state: StudioState | null; children: ReactNode }) {
