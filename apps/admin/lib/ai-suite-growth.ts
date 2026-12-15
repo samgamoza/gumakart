@@ -58,7 +58,7 @@ import { storefrontBaseUrl } from "@/lib/utils";
  */
 
 const BROADCAST_SENDER = "Guma broadcast";
-const REVIEW_SENDER = "Guma AI review";
+const REVIEW_SENDER = "GumaChat review";
 
 function sleep(ms: number): Promise<void> {
   return new Promise<void>((r) => setTimeout(r, ms));

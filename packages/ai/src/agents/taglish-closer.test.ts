@@ -197,3 +197,36 @@ describe("cart nudge", () => {
     assert.ok(!/reserve|free shipping|COD/i.test(s), s);
   });
 });
+
+describe("GumaChat selling playbook in the closer prompt", () => {
+  it("carries the playbook without loosening any hard rule", () => {
+    const p = buildCloserSystemPrompt(ctx);
+    assert.match(p, /HOW TO SELL:/);
+    assert.match(p, /HM po\?/);
+    assert.match(p, /Never answer 'PM sent'/);
+    assert.match(p, /hold the price\. You have no discounts to give/);
+    // The playbook sits before the tools and the hard rules, which still close the prompt.
+    assert.ok(p.indexOf("HOW TO SELL:") < p.indexOf("TOOLS — use them, never guess:"));
+    assert.ok(p.indexOf("TOOLS — use them, never guess:") < p.indexOf("HARD RULES:"));
+    assert.match(p, /Never invent prices, stock counts/);
+    assert.match(p, /Never promise reservations or holds/);
+  });
+
+  it("never asks the model to work out a total, which the amount guard would strip", () => {
+    const p = buildCloserSystemPrompt(ctx);
+    assert.match(p, /Don't add up a total yourself/);
+    assert.ok(!/items and total/i.test(p));
+  });
+
+  it("welcomes back a returning buyer only when the shop has past orders from them", () => {
+    assert.ok(!/ordered from the shop before/.test(buildCloserSystemPrompt(ctx)));
+    assert.ok(!/ordered from the shop before/.test(buildCloserSystemPrompt({ ...ctx, returningBuyer: null })));
+    assert.ok(!/ordered from the shop before/.test(buildCloserSystemPrompt({ ...ctx, returningBuyer: { orders: 0 } })));
+    assert.match(buildCloserSystemPrompt({ ...ctx, returningBuyer: { orders: 1 } }), /ordered from the shop before \(1 order\)/);
+    assert.match(buildCloserSystemPrompt({ ...ctx, returningBuyer: { orders: 4 } }), /ordered from the shop before \(4 orders\)/);
+  });
+
+  it("adds no peso amount of its own for the model to repeat", () => {
+    assert.deepEqual(unknownPesoAmounts(buildCloserSystemPrompt({ ...ctx, returningBuyer: { orders: 3 } }), new Set()), []);
+  });
+});

@@ -1,7 +1,8 @@
 import { after } from "next/server";
+import { bridgeConfigFromEnv } from "@gumakart/ai";
+// GumaChat, the buyer-facing AI: its closer, nudges and comment replies come from one entry point.
 import {
   bridgeCloserModel,
-  bridgeConfigFromEnv,
   cloudCloserModel,
   matchCommentTrigger,
   offerCodSwitch,
@@ -10,7 +11,7 @@ import {
   writeCartNudge,
   type CloserTools,
   type NudgeInput,
-} from "@gumakart/ai";
+} from "@gumakart/ai/gumachat";
 import {
   alreadyMessagedCommenter,
   availableChatPaymentMethods,
@@ -20,6 +21,7 @@ import {
   createPrefilledChatCheckoutLink,
   deletePushSubscriptions,
   ensureSocialThread,
+  getThreadBuyerOrderCount,
   findChatInventory,
   findCommentRule,
   findSocialAccountByExternal,
@@ -79,7 +81,7 @@ import { storefrontBaseUrl } from "@/lib/utils";
  * Runs without a seller session (webhooks / cron) — every call names the shop explicitly.
  */
 
-export const AI_SENDER_NAME = "Guma AI";
+export const AI_SENDER_NAME = "GumaChat";
 const SWITCH_COD_PREFIX = "CLOSER:SWITCH_COD:";
 /** A seller who typed in the chat recently is handling it — the AI stays quiet. */
 const SELLER_ACTIVE_MS = 15 * 60_000;
@@ -414,7 +416,12 @@ async function runCloserLocked(tenantId: string, threadId: string, now: Date): P
   }
 
   const platform = ctx.thread.platform;
-  const [paymentMethods, usage] = await Promise.all([availableChatPaymentMethods(tenantId), getRawAiUsageCounts(tenantId).catch(() => null)]);
+  const [paymentMethods, usage, pastOrders] = await Promise.all([
+    availableChatPaymentMethods(tenantId),
+    getRawAiUsageCounts(tenantId).catch(() => null),
+    // GumaChat pipeline: a returning buyer is welcomed back. Never blocks a reply if it fails.
+    getThreadBuyerOrderCount(tenantId, threadId).catch(() => 0),
+  ]);
   const bridge = bridgeConfigFromEnv();
   let escalationReason: string | null = null;
   const tools = buildCloserTools({
@@ -428,7 +435,7 @@ async function runCloserLocked(tenantId: string, threadId: string, now: Date): P
   });
 
   const result = await runCloserTurn({
-    ctx: { shopName: ctx.shop.name, paymentMethods, buyerName: ctx.thread.buyerName, platform, now },
+    ctx: { shopName: ctx.shop.name, paymentMethods, buyerName: ctx.thread.buyerName, platform, now, returningBuyer: pastOrders > 0 ? { orders: pastOrders } : null },
     history: ctx.messages.map((m) => ({ direction: m.direction, body: m.body })),
     tools,
     primary: bridge ? bridgeCloserModel(bridge, tenantId) : null,

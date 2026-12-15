@@ -1193,3 +1193,8 @@ export * from "./types/social-publish";
 export * from "./queries/social-publish";
 export * from "./queries/shipments";
 export * from "./queries/cod-confirmation";
+
+// GumaChat pipeline (0055): six-stage deals and cross-channel buyer identity.
+export * from "./types/deal-pipeline";
+export * from "./types/chat-identity";
+export * from "./queries/deals";

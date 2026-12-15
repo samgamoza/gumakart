@@ -2110,6 +2110,8 @@ export const socialThreads = pgTable(
   (table) => [
     uniqueIndex("social_threads_user_idx").on(table.accountId, table.externalUserId),
     index("social_threads_inbox_idx").on(table.tenantId, table.status, table.lastMessageAt),
+    /** 0055: every chat of one customer, across Messenger, Instagram and WhatsApp. */
+    index("social_threads_customer_idx").on(table.tenantId, table.customerId),
   ]
 );
 
@@ -2136,6 +2138,61 @@ export const socialMessages = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index("social_messages_thread_idx").on(table.threadId, table.createdAt)]
+);
+
+/** GumaChat pipeline (0055): Capture → Qualify → Quote → Collect → Fulfil → Retain, with lost off the loop. */
+export type DealStage = "NEW_LEAD" | "INTERESTED" | "QUOTED" | "PAYMENT_PENDING" | "CLOSED_WON" | "FULFILLED" | "CLOSED_LOST";
+
+/** What the buyer is being quoted: a snapshot, so a later price change never rewrites a deal. */
+export interface DealItem {
+  productId: string;
+  variantId: string | null;
+  title: string;
+  quantity: number;
+  unitPrice: string;
+}
+
+/**
+ * One sale in progress with one buyer, from the first chat message to delivery (0055).
+ * Stage order and legal moves live in types/deal-pipeline.ts; write through queries/deals.ts,
+ * which also keeps social_threads.conversion_status in step for the older chat screens.
+ * A chat has at most one deal still being worked (deals_one_active_per_thread_idx); paid and
+ * delivered deals stay as history, so a repeat order is a new deal on the same chat.
+ */
+export const deals = pgTable(
+  "deals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id, { onDelete: "cascade" })
+      .notNull(),
+    socialThreadId: uuid("social_thread_id").references(() => socialThreads.id, { onDelete: "set null" }),
+    /** Set once the buyer's phone is known and the chat is tied to a customer record. */
+    customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
+    stage: varchar("stage", { length: 20 }).$type<DealStage>().default("NEW_LEAD").notNull(),
+    items: jsonb("items").$type<DealItem[]>().default([]).notNull(),
+    totalAmount: decimal("total_amount", { precision: 12, scale: 2 }).default("0").notNull(),
+    checkoutLinkId: uuid("checkout_link_id").references(() => checkoutLinks.id, { onDelete: "set null" }),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    lostReason: varchar("lost_reason", { length: 200 }),
+    /** When GumaChat should next nudge this deal; null = nothing scheduled. */
+    followupScheduledAt: timestamp("followup_scheduled_at", { withTimezone: true }),
+    /** The one repeat-order nudge a delivered deal gets. */
+    repeatNudgeSentAt: timestamp("repeat_nudge_sent_at", { withTimezone: true }),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    fulfilledAt: timestamp("fulfilled_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("deals_board_idx").on(table.tenantId, table.stage, table.updatedAt),
+    index("deals_thread_idx").on(table.socialThreadId),
+    index("deals_customer_idx").on(table.tenantId, table.customerId),
+    index("deals_order_idx").on(table.orderId),
+    uniqueIndex("deals_one_active_per_thread_idx")
+      .on(table.socialThreadId)
+      .where(sql`${table.stage} in ('NEW_LEAD', 'INTERESTED', 'QUOTED', 'PAYMENT_PENDING')`),
+  ]
 );
 
 export type MarketplacePlatform = "shopee" | "lazada";

@@ -108,7 +108,7 @@ describe("Phase 4 BayanGo review loop", () => {
     const loop = await lib.runReviewLoop();
     assert.ok(loop.sent >= 1, JSON.stringify(loop));
     const msgs = await d.select().from(db.socialMessages).where(eq(db.socialMessages.threadId, t.threadId));
-    assert.match(msgs.find((m) => m.sentByName === "Guma AI review")!.body, /^Hi Gina! Na-deliver na po ang Ube Jam from P45 Integration/);
+    assert.match(msgs.find((m) => m.sentByName === "GumaChat review")!.body, /^Hi Gina! Na-deliver na po ang Ube Jam from P45 Integration/);
 
     assert.equal(await lib.handleReviewReply({ tenantId: ids.tenant, threadId: t.threadId, accountId: ids.whatsapp, platform: "whatsapp", recipientId: `63${phone(7).slice(-10)}`, text: "nasan na po yung isa ko pang order?" }), false, "not a rating → the closer handles it");
     assert.equal(await lib.handleReviewReply({ tenantId: ids.tenant, threadId: t.threadId, accountId: ids.whatsapp, platform: "whatsapp", recipientId: `63${phone(7).slice(-10)}`, text: "5 sobrang sarap!" }), true);
@@ -117,7 +117,7 @@ describe("Phase 4 BayanGo review loop", () => {
     const [review] = await d.select().from(db.productReviews).where(eq(db.productReviews.orderId, oid));
     assert.equal(review!.status, "published");
     const after = await d.select().from(db.socialMessages).where(eq(db.socialMessages.threadId, t.threadId));
-    const thanks = after.filter((m) => m.sentByName === "Guma AI review").at(-1)!;
+    const thanks = after.filter((m) => m.sentByName === "GumaChat review").at(-1)!;
     assert.match(thanks.body, /thank-you voucher mo: \*[A-Z0-9-]+\* — ₱50 off/);
     assert.equal(await lib.handleReviewReply({ tenantId: ids.tenant, threadId: t.threadId, accountId: ids.whatsapp, platform: "whatsapp", recipientId: "x", text: "4" }), false, "prompt answered — back to normal chat");
   });

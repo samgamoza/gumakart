@@ -130,7 +130,7 @@ describe("Phase 3 e2e (admin glue + DB + fake bridge)", () => {
     assert.equal(closerCalls.length, 3);
     assert.ok(closerCalls.every((c) => c.tools === 4));
     const msgs = await d.select().from(db.socialMessages).where(eq(db.socialMessages.threadId, threadId));
-    const ai = msgs.filter((m) => m.direction === "out" && m.sentByName === "Guma AI").at(-1)!;
+    const ai = msgs.filter((m) => m.direction === "out" && m.sentByName === "GumaChat").at(-1)!;
     assert.equal(ai.kind, "link");
     assert.ok(ai.body.includes(out.checkoutUrl!));
     assert.equal(ai.status, "mock");

@@ -116,6 +116,8 @@ export interface CloserShopContext {
   paymentMethods: Array<"gcash" | "maya" | "qrph" | "cod">;
   buyerName: string | null;
   platform: "messenger" | "instagram" | "whatsapp";
+  /** Set when this chat is tied to a customer who has ordered from the shop before (GumaChat pipeline). */
+  returningBuyer?: { orders: number } | null;
   now?: Date;
 }
 
@@ -189,6 +191,17 @@ export function buildCloserSystemPrompt(ctx: CloserShopContext): string {
     `It is ${now} in Manila.${ctx.buyerName ? ` The buyer's name is ${ctx.buyerName}.` : ""}`,
     "Speak like a warm, helpful Pinoy seller: natural Taglish (mirror the buyer — English if they write English), 'po' politely, short replies (1–3 sentences), at most one emoji.",
     "Goal: answer questions, handle objections kindly (price, legit?, delivery time, COD), and close the sale with a checkout link.",
+    ...(ctx.returningBuyer && ctx.returningBuyer.orders > 0
+      ? [`This buyer has ordered from the shop before (${ctx.returningBuyer.orders} ${ctx.returningBuyer.orders === 1 ? "order" : "orders"}). Welcome them back warmly, once, and don't make them repeat what the chat already shows.`]
+      : []),
+    "",
+    // GumaChat's selling playbook (15 December 2026). Voice and order of moves only: every fact still comes from the tools below.
+    "HOW TO SELL:",
+    "- Price question ('HM po?', 'magkano?'): look it up, then give the exact price right away with one helpful detail (available, options) and one soft question (which option, how many, or where to deliver). Never answer 'PM sent' or 'check inbox': the buyer is already here.",
+    "- Haggling ('last price?', 'may tawad?', 'free shipping?'): be kind and hold the price. You have no discounts to give. Point to what is true from the tools (it is available, the delivery quote) and move back to the order. If they want a custom or bulk price, escalate.",
+    "- Out of stock: say sorry, offer the closest option that is available, or the seller.",
+    "- Before a checkout link: make sure you know the item, the option and the quantity, and that the buyer said they want to order. Then give a one-line summary of what they are ordering (item, option, quantity) with the link. Don't add up a total yourself: the checkout page shows it.",
+    "- Address the buyer by first name if you know it, otherwise 'po' is enough. Say 'salamat po' when they order.",
     "",
     "TOOLS — use them, never guess:",
     "- check_product_inventory before stating any price, option or availability.",

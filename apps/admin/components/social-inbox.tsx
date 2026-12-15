@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, Clock, Link2, Loader2, MessageCircle, Package, RotateCcw, Search, Send, Sparkles, X } from "lucide-react";
 import { Button, Card, formatPrice } from "@gumakart/ui";
+import { InboxDealPanel } from "@/components/inbox-deal-panel";
 
 /**
  * Phase 13 — Messenger & Instagram chats. Reply, send a product card or a checkout link
@@ -312,7 +313,10 @@ function Conversation({ threadId, onBack, onChanged }: { threadId: string; onBac
   }, [threadId, lastInboundId]);
 
   const count = thread?.messages.length ?? 0;
-  useEffect(() => endRef.current?.scrollIntoView({ block: "end" }), [count]);
+  // Braces on purpose: newer Chrome returns a Promise from scrollIntoView, and an effect must not return one.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [count]);
 
   async function send(body: Record<string, unknown>) {
     setBusy(true);
@@ -389,6 +393,9 @@ function Conversation({ threadId, onBack, onChanged }: { threadId: string; onBac
           </Button>
         </div>
       )}
+
+      {/* GumaChat pipeline: where this sale stands and who the buyer is. Reloads when the chat or its orders change. */}
+      <InboxDealPanel threadId={threadId} refreshKey={`${thread.messages.length}:${thread.linkedOrders.length}:${thread.customer?.id ?? ""}`} />
 
       {thread.linkedOrders.length > 0 && (
         <div className="flex flex-wrap gap-2 border-b border-white/10 px-3 py-2 text-xs">

@@ -828,7 +828,7 @@ export async function completeReviewFromChat(
         recipientName: o.guestName,
         note: "Review thank-you voucher (single use)",
         expiresAt,
-        createdByName: "Guma AI review loop",
+        createdByName: "GumaChat review loop",
         orderId: p.orderId,
         singleUse: true,
       });

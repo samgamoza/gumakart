@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { withCronLock } from "@gumakart/db";
+import { syncDealsFromOrders, withCronLock } from "@gumakart/db";
 import { isCronAuthorized } from "@/lib/cron-auth";
 import { runCartRecovery, sweepUnansweredChats } from "@/lib/social-automation";
 
@@ -7,7 +7,9 @@ import { runCartRecovery, sweepUnansweredChats } from "@/lib/social-automation";
  * AI suite Phase 3, every 2 minutes:
  *  1. abandoned-cart & ghost-buyer recovery — one nudge per chat + link, 30 minutes after an unpaid
  *     checkout link, only while Meta's 24-hour window is still open (30-minute margin);
- *  2. safety net for the AI closer — chats whose last buyer message is still unanswered.
+ *  2. safety net for the AI closer — chats whose last buyer message is still unanswered;
+ *  3. GumaChat pipeline — each chat's deal follows its checkout link and order (sent, placed,
+ *     delivered, cancelled).
  */
 export async function GET(request: Request) {
   if (!isCronAuthorized(request)) {
@@ -19,7 +21,13 @@ export async function GET(request: Request) {
       async () => {
         const recovery = await runCartRecovery({ deadlineMs: 35_000 });
         const sweep = await sweepUnansweredChats({ deadlineMs: 30_000 });
-        return { ...recovery, unanswered: sweep.checked, answered: sweep.sent };
+        // GumaChat pipeline (0055): move each chat's deal to where its link and order say it is.
+        // Last and on its own short budget, and a failure here never fails the recovery run.
+        const deals = await syncDealsFromOrders({ deadlineMs: 10_000 }).catch((error) => {
+          console.error("[cron social-ai] deal sync failed", error);
+          return null;
+        });
+        return { ...recovery, unanswered: sweep.checked, answered: sweep.sent, deals };
       },
       300
     );

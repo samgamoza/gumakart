@@ -212,7 +212,7 @@ export async function recordAutomatedMessage(input: {
       externalMessageId: input.externalMessageId ?? null,
       status: input.status,
       error: input.error?.slice(0, 300) ?? null,
-      sentByName: (input.sentByName ?? "Guma AI").slice(0, 80),
+      sentByName: (input.sentByName ?? "GumaChat").slice(0, 80),
       aiOrigin: "auto",
     })
     .returning({ id: socialMessages.id });
