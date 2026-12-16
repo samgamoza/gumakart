@@ -6,14 +6,11 @@ import { buildTenantV0Catalog } from "@/lib/tenant-v0-catalog";
 import { FeaturedProducts } from "@/components/v0-store/featured-products";
 import { TodaysDeals } from "@/components/v0-store/todays-deals";
 import { NewArrivals } from "@/components/v0-store/new-arrivals";
-import { LiveSelling } from "@/components/v0-store/live-selling";
 import { PopularProducts } from "@/components/v0-store/popular-products";
 import { CustomerReviews } from "@/components/v0-store/customer-reviews";
 import { SiteFooter } from "@/components/v0-store/site-footer";
 import { MessengerWidget } from "@/components/v0-store/messenger-widget";
-import { upgradeUrl } from "@/lib/storefront-plans";
 import { ShopAssistant } from "@/components/storefront/shop-assistant";
-import { FeatureGate } from "@/components/storefront/premium/feature-gate";
 import { TenantCartProvider, useTenantV0Cart } from "./tenant-cart-provider";
 import { TenantCheckoutDrawer } from "./tenant-checkout-drawer";
 import { TenantV0Header } from "./tenant-v0-header";
@@ -82,25 +79,7 @@ function TenantV0StoreBody({ tenant }: { tenant: DemoTenant }) {
         />
         <TodaysDeals items={catalog.deals} onAdd={add} />
         <NewArrivals items={catalog.newArrivals} onAdd={add} />
-        <FeatureGate
-          required="growth"
-          plan={tenant.subscriptionPlan}
-          theme={theme}
-          upgradeHref={upgradeUrl("growth")}
-          teaser={
-            <LiveSelling
-              product={catalog.liveProduct}
-              shopName={tenant.name}
-              onAdd={add}
-            />
-          }
-        >
-          <LiveSelling
-            product={catalog.liveProduct}
-            shopName={tenant.name}
-            onAdd={add}
-          />
-        </FeatureGate>
+        {/* No "live selling" block: it showed a stream, viewers and hosts that weren't real. */}
         <PopularProducts items={catalog.popular} onAdd={add} />
         <CustomerReviews items={catalog.reviews} />
       </main>

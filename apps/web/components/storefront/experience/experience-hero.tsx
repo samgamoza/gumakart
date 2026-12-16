@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Play, ShoppingBag, Sparkles } from "lucide-react";
+import { ShoppingBag, Sparkles } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { useStorefrontExperience } from "./storefront-experience-context";
 
@@ -39,26 +39,20 @@ export function ExperienceHero() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a
-                href="#live"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-transform active:scale-95"
-              >
-                <Play className="size-4 fill-current" /> Watch live
-              </a>
-              <a
                 href="#featured"
-                className="inline-flex items-center gap-2 rounded-full bg-background/15 px-5 py-2.5 text-sm font-semibold text-background backdrop-blur transition-colors hover:bg-background/25"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-transform active:scale-95"
               >
                 <ShoppingBag className="size-4" /> Shop now
               </a>
             </div>
             <div className="mt-7 flex gap-6 text-sm">
               <div>
-                <p className="font-display text-2xl font-bold">{tenant.products.length}+</p>
+                <p className="font-display text-2xl font-bold">{tenant.products.length}</p>
                 <p className="text-background/60">Products</p>
               </div>
               <div>
-                <p className="font-display text-2xl font-bold">2 min</p>
-                <p className="text-background/60">Avg. checkout</p>
+                <p className="font-display text-2xl font-bold">No app</p>
+                <p className="text-background/60">needed to order</p>
               </div>
               <div>
                 <p className="font-display text-2xl font-bold">GCash</p>

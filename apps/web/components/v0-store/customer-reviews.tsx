@@ -1,6 +1,5 @@
 import { Star } from "lucide-react"
 import type { Review } from "@/lib/store-data"
-import { reviews as defaultReviews } from "@/lib/store-data"
 import { SectionHeading } from "@/components/v0-store/section-heading"
 import { cn } from "@/lib/utils"
 
@@ -18,7 +17,7 @@ function initials(name: string) {
     .slice(0, 2)
 }
 
-export function CustomerReviews({ items = defaultReviews }: { items?: Review[] }) {
+export function CustomerReviews({ items = [] }: { items?: Review[] }) {
   if (items.length === 0) return null
 
   return (

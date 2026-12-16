@@ -9,7 +9,6 @@ import { MellowHeader } from "./mellow-header";
 import { MellowHero } from "./mellow-hero";
 import { MellowRooms } from "./mellow-rooms";
 import { MellowServices } from "./mellow-services";
-import { MellowStats } from "./mellow-stats";
 import "./mellow-theme.css";
 
 export function MellowStorefront({ tenant }: { tenant: DemoTenant }) {
@@ -28,7 +27,6 @@ export function MellowStorefront({ tenant }: { tenant: DemoTenant }) {
       <main>
         <MellowHero tenant={tenant} />
         <MellowAbout tenant={tenant} />
-        <MellowStats />
         <MellowRooms tenant={tenant} />
         <MellowGallery />
         <MellowServices />

@@ -8,7 +8,6 @@ import {
   hasGrowthFeatures,
   upgradeUrl,
 } from "@/lib/storefront-plans";
-import { STOREFRONT_REVIEW_SEEDS } from "@/lib/storefront-review-seeds";
 import { useCart } from "@/lib/cart";
 import { FeatureGate } from "./feature-gate";
 import { PremiumSectionHead } from "./section-head";
@@ -49,14 +48,6 @@ function matchesQuery(product: DemoProduct, query: string): boolean {
   );
 }
 
-function Stars({ rating }: { rating: number }) {
-  return (
-    <span aria-label={`${rating} out of 5 stars`}>
-      {"★".repeat(rating)}
-      {"☆".repeat(5 - rating)}
-    </span>
-  );
-}
 
 function ProductMiniCard({
   tenant,
@@ -221,13 +212,13 @@ export function PremiumStorefrontSections({
 
       <section id="live" className={`mx-auto ${maxWidth} ${sectionPad} py-3`}>
         <PremiumSectionHead
-          title="Live Selling"
+          title="Quick buy"
           theme={theme}
           tier="growth"
           subtitle={
             hasGrowthFeatures(plan)
-              ? "Join the live stream and shop in real time"
-              : "TikTok-style live selling on your storefront —"
+              ? "Tap Buy Now to add straight to your cart"
+              : "One-tap buying on your storefront —"
           }
           upgradeHref={hasGrowthFeatures(plan) ? undefined : growthUrl}
         />
@@ -247,22 +238,6 @@ export function PremiumStorefrontSections({
       {popular.length > 0 && (
         <section className={`mx-auto ${maxWidth} ${sectionPad} py-3`} id="popular">
           <PremiumSectionHead title="Popular Products" theme={theme} />
-          <div className="mb-3 flex flex-wrap gap-2">
-            {["Trending", "Best Seller", "Top Rated"].map((label, i) => (
-              <span
-                key={label}
-                className="rounded-full px-3 py-1 text-xs font-medium"
-                style={{
-                  borderRadius: theme.radius,
-                  backgroundColor: i === 0 ? theme.primaryColor : "transparent",
-                  color: i === 0 ? (theme.mode === "dark" ? theme.foreground : "#fff") : theme.muted,
-                  border: i === 0 ? "none" : `1px solid ${theme.border}`,
-                }}
-              >
-                {label}
-              </span>
-            ))}
-          </div>
           <div className="space-y-2">
             {popular.map((product, index) => (
               <Link
@@ -298,28 +273,7 @@ export function PremiumStorefrontSections({
         </section>
       )}
 
-      <section className={`mx-auto ${maxWidth} ${sectionPad} py-3`}>
-        <PremiumSectionHead
-          title="Customer Reviews"
-          theme={theme}
-          tier="growth"
-          subtitle={
-            hasGrowthFeatures(plan)
-              ? "What shoppers are saying"
-              : "Build trust with verified reviews —"
-          }
-          upgradeHref={hasGrowthFeatures(plan) ? undefined : growthUrl}
-        />
-        <FeatureGate
-          required="growth"
-          plan={plan}
-          theme={theme}
-          upgradeHref={growthUrl}
-          teaser={<ReviewsContent theme={theme} shopName={tenant.name} />}
-        >
-          <ReviewsContent theme={theme} shopName={tenant.name} />
-        </FeatureGate>
-      </section>
+      {/* No sample reviews: real, verified reviews show in the shop trust bar and on /reviews. */}
     </>
   );
 }
@@ -457,18 +411,9 @@ function LiveSellingContent({
           background: `linear-gradient(135deg, ${theme.primaryColor}88, ${theme.accentColor}66)`,
         }}
       >
-        <span
-          className="absolute left-3 top-3 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
-          style={{ backgroundColor: "#ef4444" }}
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
-          </span>
-          LIVE
-        </span>
+        {/* No always-on "LIVE" badge: it claimed a stream that wasn't happening. */}
         {/* Phase 20: removed a random "N watching" count — buyers shouldn't see invented numbers. */}
-        <p className="text-sm font-semibold text-white">{tenant.name} Live</p>
+        <p className="text-sm font-semibold text-white">{tenant.name} picks</p>
       </div>
       <div className="divide-y" style={{ borderColor: theme.border }}>
         {products.map((product) => (
@@ -515,79 +460,3 @@ function LiveSellingContent({
   );
 }
 
-function ReviewsContent({
-  theme,
-  shopName,
-}: {
-  theme: DemoTenant["shopTheme"];
-  shopName: string;
-}) {
-  const reviews = STOREFRONT_REVIEW_SEEDS;
-  const avg =
-    reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-
-  return (
-    <div
-      className="p-4"
-      style={{
-        borderRadius: theme.radius,
-        border: `1px solid ${theme.border}`,
-        backgroundColor: theme.cardBackground,
-      }}
-    >
-      <div className="mb-4 flex items-center gap-4">
-        <div className="text-center">
-          <p className="text-3xl font-bold" style={{ color: theme.primaryColor }}>
-            {avg.toFixed(1)}
-          </p>
-          <Stars rating={Math.round(avg)} />
-          <p className="mt-1 text-[10px]" style={{ color: theme.muted }}>
-            {reviews.length} reviews
-          </p>
-        </div>
-        <div className="flex-1 space-y-1">
-          {[5, 4, 3, 2, 1].map((star) => {
-            const count = reviews.filter((r) => r.rating === star).length;
-            const pct = (count / reviews.length) * 100;
-            return (
-              <div key={star} className="flex items-center gap-2 text-[10px]">
-                <span style={{ color: theme.muted }}>{star}★</span>
-                <div
-                  className="h-1.5 flex-1 overflow-hidden"
-                  style={{ borderRadius: theme.radius, backgroundColor: theme.border }}
-                >
-                  <div
-                    className="h-full"
-                    style={{ width: `${pct}%`, backgroundColor: theme.primaryColor }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <div className="-mx-1 flex gap-3 overflow-x-auto px-1 snap-x">
-        {reviews.map((review) => (
-          <article
-            key={review.id}
-            className="w-[220px] shrink-0 snap-start p-3"
-            style={{
-              borderRadius: theme.radius,
-              border: `1px solid ${theme.border}`,
-              backgroundColor: theme.background,
-            }}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold">{review.name}</p>
-              <Stars rating={review.rating} />
-            </div>
-            <p className="mt-0.5 text-[10px]" style={{ color: theme.muted }}>
-              {review.location} · {shopName}
-            </p>
-            <p className="mt-2 line-clamp-3 text-xs leading-relaxed">{review.text}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  );
-}

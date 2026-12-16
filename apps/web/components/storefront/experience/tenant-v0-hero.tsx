@@ -3,7 +3,7 @@
 import type { Product } from "@/lib/store-data";
 import { formatPrice } from "@/lib/store-data";
 import Image from "next/image";
-import { Play, ShoppingBag, Sparkles } from "lucide-react";
+import { ShoppingBag, Sparkles } from "lucide-react";
 
 export function TenantV0Hero({
   eyebrow,
@@ -34,14 +34,8 @@ export function TenantV0Hero({
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a
-                href="#live"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-transform active:scale-95"
-              >
-                <Play className="size-4 fill-current" /> Watch live
-              </a>
-              <a
                 href="#featured"
-                className="inline-flex items-center gap-2 rounded-full bg-background/15 px-5 py-2.5 text-sm font-semibold text-background backdrop-blur transition-colors hover:bg-background/25"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-transform active:scale-95"
               >
                 <ShoppingBag className="size-4" /> Shop now
               </a>
@@ -52,12 +46,8 @@ export function TenantV0Hero({
                 <p className="text-background/60">Pay online</p>
               </div>
               <div>
-                <p className="font-display text-2xl font-bold">2 min</p>
-                <p className="text-background/60">Avg. checkout</p>
-              </div>
-              <div>
-                <p className="font-display text-2xl font-bold">4.9★</p>
-                <p className="text-background/60">Seller rating</p>
+                <p className="font-display text-2xl font-bold">No app</p>
+                <p className="text-background/60">needed to order</p>
               </div>
             </div>
           </div>
@@ -67,7 +57,7 @@ export function TenantV0Hero({
         {spotlight && (
           <div className="relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card p-5">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              🔥 Trending now
+              Featured
             </span>
             <div className="relative my-4 aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
               <Image

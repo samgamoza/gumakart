@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Play, ShoppingBag, Sparkles } from "lucide-react";
+import { ShoppingBag, Sparkles } from "lucide-react";
 import type { DemoTenant } from "@/lib/demo-data";
 
 function formatPrice(amount: number): string {
@@ -44,19 +44,12 @@ export function StorefrontHero({ tenant }: { tenant: DemoTenant }) {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a
-                href="#live"
+                href="#featured"
                 className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform active:scale-95"
                 style={{
                   backgroundColor: theme.primaryColor,
                   color: theme.mode === "dark" ? theme.foreground : "#fff",
                 }}
-              >
-                <Play className="size-4 fill-current" /> Watch live
-              </a>
-              <a
-                href="#featured"
-                className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold backdrop-blur transition-colors"
-                style={{ backgroundColor: `${theme.background}26` }}
               >
                 <ShoppingBag className="size-4" /> Shop now
               </a>

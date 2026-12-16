@@ -61,12 +61,18 @@ export function ProductCard({
       </div>
 
       <div className="flex flex-1 flex-col gap-1.5 p-3">
-        <div className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Star className="size-3.5 fill-chart-3 text-chart-3" />
-          <span className="font-medium text-foreground">{product.rating}</span>
-          <span>·</span>
-          <span>{(product.sold / 1000).toFixed(1)}k sold</span>
-        </div>
+        {(product.rating > 0 || product.sold > 0) && (
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            {product.rating > 0 && (
+              <>
+                <Star className="size-3.5 fill-chart-3 text-chart-3" />
+                <span className="font-medium text-foreground">{product.rating}</span>
+              </>
+            )}
+            {product.rating > 0 && product.sold > 0 && <span>·</span>}
+            {product.sold > 0 && <span>{product.sold >= 1000 ? `${(product.sold / 1000).toFixed(1)}k` : product.sold} sold</span>}
+          </div>
+        )}
         <h3 className="line-clamp-2 text-sm font-medium leading-snug text-card-foreground">
           {product.name}
         </h3>

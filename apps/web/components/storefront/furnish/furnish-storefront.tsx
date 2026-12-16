@@ -2,7 +2,7 @@
 
 import type { DemoTenant } from "@/lib/demo-data";
 import { ShopAssistant } from "@/components/storefront/shop-assistant";
-import { FurnishNewsletter, FurnishTestimonial } from "./furnish-extras";
+import { FurnishNewsletter } from "./furnish-extras";
 import { FurnishFooter } from "./furnish-footer";
 import { FurnishHeader } from "./furnish-header";
 import { FurnishHero } from "./furnish-hero";
@@ -25,7 +25,6 @@ export function FurnishStorefront({ tenant }: { tenant: DemoTenant }) {
       <main>
         <FurnishHero tenant={tenant} />
         <FurnishProductGrid tenant={tenant} />
-        <FurnishTestimonial />
         <FurnishNewsletter tenant={tenant} />
       </main>
       <FurnishFooter tenant={tenant} />

@@ -26,20 +26,14 @@ export function OrganicHero({ tenant }: { tenant: DemoTenant }) {
             </a>
           </div>
 
-          <div className="organic-hero-stats">
-            <div>
-              <p className="organic-stat-value">200+</p>
-              <p className="organic-stat-label">Farm Products</p>
+          {tenant.products.length > 0 && (
+            <div className="organic-hero-stats">
+              <div>
+                <p className="organic-stat-value">{tenant.products.length}</p>
+                <p className="organic-stat-label">{tenant.products.length === 1 ? "Product" : "Products"}</p>
+              </div>
             </div>
-            <div>
-              <p className="organic-stat-value">15k+</p>
-              <p className="organic-stat-label">Happy Customers</p>
-            </div>
-            <div>
-              <p className="organic-stat-value">5+</p>
-              <p className="organic-stat-label">Partner Farms</p>
-            </div>
-          </div>
+          )}
         </div>
 
         <div className="organic-feature-strip">

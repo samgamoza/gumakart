@@ -1,19 +1,10 @@
 import type { Product, Review } from "@/lib/store-data";
 import type { DemoProduct, DemoTenant } from "@/lib/demo-data";
-import { STOREFRONT_REVIEW_SEEDS } from "@/lib/storefront-review-seeds";
 
-function pseudoRating(id: string): number {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) hash = (hash + id.charCodeAt(i) * 7) % 97;
-  return 4.5 + (hash % 5) / 10;
-}
-
-function pseudoSold(id: string): number {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) hash = (hash + id.charCodeAt(i) * 11) % 997;
-  return 400 + hash * 13;
-}
-
+/**
+ * Real shops never get invented numbers: rating, review count and "sold" stay 0 (hidden by the card)
+ * until real data is wired in.
+ */
 export function toV0Product(product: DemoProduct): Product {
   const hasDeal =
     product.compareAtPrice !== undefined && product.compareAtPrice > product.price;
@@ -30,9 +21,9 @@ export function toV0Product(product: DemoProduct): Product {
     originalPrice: product.compareAtPrice,
     image: product.image,
     category: product.categorySlug ?? product.category.toLowerCase(),
-    rating: pseudoRating(product.id),
-    reviews: Math.floor(pseudoSold(product.id) / 4),
-    sold: pseudoSold(product.id),
+    rating: 0,
+    reviews: 0,
+    sold: 0,
     badge,
   };
 }
@@ -54,7 +45,8 @@ export function buildTenantV0Catalog(tenant: DemoTenant): TenantV0Catalog {
   const newArrivals = all.filter((p) => p.badge === "New").length
     ? all.filter((p) => p.badge === "New")
     : [...all].reverse().slice(0, 4);
-  const popular = [...all].sort((a, b) => b.sold - a.sold).slice(0, 6);
+  // No sales data here yet, so "popular" is simply the shop's own order.
+  const popular = all.slice(0, 6);
   const featured = all.slice(0, 6);
 
   const categories =
@@ -71,16 +63,8 @@ export function buildTenantV0Catalog(tenant: DemoTenant): TenantV0Catalog {
           })),
         ];
 
-  const platforms: Review["platform"][] = ["Facebook", "Instagram", "TikTok", "Facebook"];
-  const reviews: Review[] = STOREFRONT_REVIEW_SEEDS.map((seed, i) => ({
-    id: seed.id,
-    name: seed.name.replace(".", ""),
-    handle: `@${seed.name.toLowerCase().replace(/[^a-z]/g, "")}`,
-    platform: platforms[i % platforms.length]!,
-    rating: seed.rating,
-    text: seed.text.replace("seller", tenant.name),
-    product: seed.product,
-  }));
+  // Only real, verified reviews may show; they live in the shop trust bar and /reviews.
+  const reviews: Review[] = [];
 
   return {
     all,

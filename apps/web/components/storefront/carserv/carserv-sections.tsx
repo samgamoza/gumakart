@@ -406,7 +406,7 @@ export function CarservServices() {
             <div className="cs-service-panel" role="tabpanel">
               <Image src={current.image} alt={current.label} width={500} height={350} />
               <div>
-                <h3>15 Years Of Experience In Auto Servicing</h3>
+                <h3>{current.label}</h3>
                 <p className="text-[var(--cs-muted)]">
                   From diagnostics to full engine rebuilds, our certified technicians deliver reliable
                   repairs with transparent pricing and fast turnaround.

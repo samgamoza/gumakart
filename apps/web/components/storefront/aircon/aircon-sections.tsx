@@ -31,7 +31,6 @@ import {
   AIRCON_HERO_SLIDES,
   AIRCON_REASONS,
   AIRCON_SERVICE_CATEGORIES,
-  AIRCON_STATS,
   airconBrandName,
   formatPhpPrice,
 } from "./aircon-utils";
@@ -312,18 +311,6 @@ export function AirconAbout({ tenant }: { tenant: DemoTenant }) {
         </div>
       </section>
 
-      <section className="ac-stats" aria-label="Company statistics">
-        <div className="ac-container">
-          <div className="ac-stats-grid">
-            {AIRCON_STATS.map((stat) => (
-              <div key={stat.label}>
-                <div className="ac-stat-value">{stat.value}</div>
-                <div className="ac-stat-label">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className="ac-section">
         <div className="ac-container">
@@ -331,8 +318,8 @@ export function AirconAbout({ tenant }: { tenant: DemoTenant }) {
             <div>
               <h2 className="ac-section-title">Few Reasons Why People Choosing Us!</h2>
               <p className="ac-text-muted mb-5">
-                Trusted by thousands of homeowners and facility managers for reliable cooling, heating, and air quality
-                solutions — backed by certified technicians and honest pricing.
+                Reliable cooling, heating and air quality service for homes and businesses, with clear pricing
+                before we start.
               </p>
               {AIRCON_REASONS.map((reason, index) => {
                 const Icon = REASON_ICONS[index] ?? ShieldCheck;

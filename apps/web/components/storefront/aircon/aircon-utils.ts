@@ -34,13 +34,6 @@ export const AIRCON_ABOUT_IMAGES = [
   "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=500&q=80",
 ] as const;
 
-export const AIRCON_STATS = [
-  { value: "2,500+", label: "Happy Clients" },
-  { value: "4,800+", label: "Projects Succeed" },
-  { value: "18+", label: "Awards Achieved" },
-  { value: "45+", label: "Team Members" },
-] as const;
-
 export const AIRCON_REASONS = [
   {
     title: "Trusted Service Center",
