@@ -459,7 +459,7 @@ export function LinkCheckout({ data }: { data: LinkCheckoutData }) {
           </p>
         )}
         <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-[11px] text-[color:var(--kart-muted)]">
-          <ShieldCheck className="h-3.5 w-3.5" /> Secure checkout ng Guma Kart
+          <ShieldCheck className="h-3.5 w-3.5" /> Secure checkout ng GumaKart
         </p>
       </section>
 

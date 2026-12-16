@@ -16,13 +16,13 @@ const bricolage = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "Guma One — Turn Social Posts Into Sales",
+  title: "GumaKart — Turn Social Posts Into Sales",
   description:
-    "The all-in-one social commerce platform for Philippine sellers. AI content, GCash checkout, Lalamove delivery — no more Messenger chaos.",
+    "The all-in-one social commerce platform for Philippine sellers. Checkout links, GCash, Maya and COD payments, and rider booking. No more Messenger chaos.",
   manifest: "/manifest.json",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Guma One" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "GumaKart" },
   openGraph: {
-    title: "Guma One — Social Commerce for PH Sellers",
+    title: "GumaKart — Social Commerce for PH Sellers",
     description: "Post on FB, TikTok, IG. Customers order in seconds.",
     type: "website",
   },

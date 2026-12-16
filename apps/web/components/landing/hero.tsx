@@ -7,21 +7,12 @@ import {
   Play,
   ShoppingBag,
   Sparkles,
-  Star,
   UserCheck,
   Wallet,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { adminUrl } from "@/lib/utils";
-
-const avatarSeeds = [
-  { initials: "MS", from: "from-emerald-500", to: "to-teal-600" },
-  { initials: "JD", from: "from-amber-500", to: "to-orange-600" },
-  { initials: "AL", from: "from-pink-500", to: "to-rose-600" },
-  { initials: "RC", from: "from-violet-500", to: "to-purple-600" },
-  { initials: "KB", from: "from-sky-500", to: "to-blue-600" },
-];
 
 function PhoneMockup() {
   return (
@@ -122,9 +113,9 @@ export function LandingHero() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground lg:mx-0">
-            Guma turns your FB, TikTok, and IG posts into a branded mobile store with
-            AI-generated content, GCash &amp; Maya checkout, and Lalamove delivery — no more
-            &ldquo;HM po?&rdquo; PMs, no more lost sales.
+            GumaKart turns your Facebook, TikTok and Instagram posts into a mobile store with a
+            checkout link, GCash, Maya and COD payments, and rider booking. No more chasing
+            &ldquo;HM po?&rdquo; messages one by one.
           </p>
 
           <p className="mx-auto mt-5 flex max-w-xl items-start justify-center gap-2.5 text-left lg:mx-0 lg:justify-start">
@@ -151,37 +142,13 @@ export function LandingHero() {
           </div>
 
           <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground lg:justify-start">
-            {["Free to start", "No credit card", "Live in 5 minutes"].map((item) => (
+            {["Free to start", "No credit card", "Works on your phone"].map((item) => (
               <li key={item} className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-primary" />
                 {item}
               </li>
             ))}
           </ul>
-
-          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
-            <div className="flex -space-x-2.5">
-              {avatarSeeds.map((a) => (
-                <span
-                  key={a.initials}
-                  className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-background bg-gradient-to-br ${a.from} ${a.to} text-[10px] font-bold text-white`}
-                >
-                  {a.initials}
-                </span>
-              ))}
-            </div>
-            <div className="text-center sm:text-left">
-              <div className="flex items-center justify-center gap-0.5 sm:justify-start">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                ))}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Trusted by <span className="font-semibold text-foreground">2,000+</span>{" "}
-                sellers from Aparri to Zamboanga
-              </p>
-            </div>
-          </div>
         </div>
 
         {/* Phone + floating proof cards */}
@@ -195,7 +162,7 @@ export function LandingHero() {
                 <Wallet className="h-4 w-4 text-sky-600" />
               </div>
               <div>
-                <p className="text-xs font-bold">₱1,247 received</p>
+                <p className="text-xs font-bold">₱1,247 paid</p>
                 <p className="text-[10px] text-muted-foreground">GCash · Order #1042</p>
               </div>
             </div>
@@ -220,7 +187,7 @@ export function LandingHero() {
               </div>
               <div>
                 <p className="text-xs font-bold">Rider on the way</p>
-                <p className="text-[10px] text-muted-foreground">Lalamove · 12 min ETA</p>
+                <p className="text-[10px] text-muted-foreground">Sample · rider booked from the order</p>
               </div>
             </div>
           </div>
@@ -238,6 +205,7 @@ export function LandingMarquee() {
     "Cards",
     "COD",
     "Lalamove",
+    "Grab",
     "Facebook",
     "Instagram",
     "TikTok",

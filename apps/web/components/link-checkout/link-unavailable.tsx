@@ -9,7 +9,7 @@ export function LinkUnavailable({ title, message, shopName }: { title: string; m
       {shopName && <p className="mt-5 text-sm font-semibold text-[color:var(--kart-muted)]">{shopName}</p>}
       <h1 className="mt-1 text-xl font-extrabold tracking-tight">{title}</h1>
       <p className="mt-2 text-sm text-[color:var(--kart-muted)]">{message}</p>
-      <p className="mt-10 text-[11px] text-[color:var(--kart-muted)]">Checkout ng Guma Kart</p>
+      <p className="mt-10 text-[11px] text-[color:var(--kart-muted)]">Checkout ng GumaKart</p>
     </main>
   );
 }

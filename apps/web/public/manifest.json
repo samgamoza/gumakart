@@ -1,6 +1,6 @@
 {
-  "name": "Guma Kart Shop",
-  "short_name": "Guma Kart",
+  "name": "GumaKart Shop",
+  "short_name": "GumaKart",
   "description": "Order from your favorite PH social sellers",
   "start_url": "/",
   "display": "standalone",

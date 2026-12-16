@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
-import { GumaLogo } from "@gumakart/ui";
+import { GumaKartLogo } from "@/components/landing/gumakart-logo";
 import { Button } from "@/components/ui/button";
 import { adminUrl } from "@/lib/utils";
 
@@ -50,8 +50,8 @@ export function LandingNav() {
   return (
     <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href={home} className="group flex items-center gap-2.5">
-          <GumaLogo className="h-8 transition-transform group-hover:scale-[1.02] sm:h-9" />
+        <Link href={home} className="group flex min-h-11 items-center gap-2.5" aria-label="GumaKart home">
+          <GumaKartLogo className="h-9 transition-transform group-hover:scale-[1.02] sm:h-10" />
         </Link>
 
         <nav className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">
@@ -74,7 +74,7 @@ export function LandingNav() {
             </Button>
           </Link>
           <Link href={`${adminUrl}/signup`}>
-            <Button size="sm" className="gap-1.5">
+            <Button size="sm" className="h-11 gap-1.5 px-4">
               Start free
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
@@ -83,7 +83,7 @@ export function LandingNav() {
             type="button"
             variant="ghost"
             size="icon"
-            className="md:hidden"
+            className="h-11 w-11 md:hidden"
             aria-expanded={open}
             aria-controls="landing-mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -104,7 +104,7 @@ export function LandingNav() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="rounded-lg px-3 py-2.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                className="flex min-h-12 items-center rounded-lg px-3 text-base text-muted-foreground transition hover:bg-muted hover:text-foreground"
                 onClick={() => setOpen(false)}
               >
                 {link.label}
@@ -112,14 +112,14 @@ export function LandingNav() {
             ))}
             <Link
               href={`${adminUrl}/login`}
-              className="rounded-lg px-3 py-2.5 text-muted-foreground transition hover:bg-muted hover:text-foreground sm:hidden"
+              className="flex min-h-12 items-center rounded-lg px-3 text-base text-muted-foreground transition hover:bg-muted hover:text-foreground sm:hidden"
               onClick={() => setOpen(false)}
             >
               Seller login
             </Link>
             <Link
               href={`${adminUrl}/signup`}
-              className="mt-2 rounded-lg bg-primary px-3 py-2.5 text-center font-semibold text-primary-foreground"
+              className="mt-2 flex min-h-12 items-center justify-center rounded-lg bg-primary px-3 text-base font-semibold text-primary-foreground"
               onClick={() => setOpen(false)}
             >
               Start free

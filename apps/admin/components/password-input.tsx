@@ -35,16 +35,16 @@ export function PasswordInput({
         minLength={minLength}
         value={value}
         onChange={onChange}
-        className={`${authInputClassName} pr-10`}
+        className={`${authInputClassName} pr-12`}
         placeholder={placeholder}
       />
       <button
         type="button"
         onClick={() => setVisible((current) => !current)}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition hover:text-muted-foreground"
+        className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
         aria-label={visible ? "Hide password" : "Show password"}
       >
-        {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+        {visible ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
       </button>
     </div>
   );

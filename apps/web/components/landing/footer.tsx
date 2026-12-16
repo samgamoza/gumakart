@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Mail, MapPin } from "lucide-react";
-import { GumaLogo } from "@gumakart/ui";
+import { GumaKartLogo } from "@/components/landing/gumakart-logo";
 import { Button } from "@/components/ui/button";
 import { company, footerLinks } from "@/lib/site-content";
 import { adminUrl } from "@/lib/utils";
@@ -25,7 +25,7 @@ function FooterColumn({
           <li key={`${link.label}-${link.href}`}>
             <Link
               href={link.href}
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               {link.label}
             </Link>
@@ -67,19 +67,19 @@ export function LandingFooter() {
 
       <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 sm:pt-16">
         {/* Brand + CTA band */}
-        <div className="flex flex-col gap-8 border-b border-border/50 pb-12 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-6 border-b border-border/50 pb-10 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-md">
             <Link href={home} className="group inline-flex items-center gap-2.5">
-              <GumaLogo className="h-10 transition-transform group-hover:scale-[1.02]" />
+              <GumaKartLogo className="h-11 transition-transform group-hover:scale-[1.02]" />
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Branded storefronts for Philippine social sellers — guest checkout, seller inbox,
-              and Book / Assign courier when you&apos;re ready to ship.
+              GumaKart is the shop and order home for Philippine social sellers: checkout links,
+              one order list and rider booking. Made by Guma One in Pampanga.
             </p>
             <div className="mt-5 flex flex-col gap-2.5 text-sm text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
               <a
                 href={`mailto:${company.email}`}
-                className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+                className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-foreground"
               >
                 <Mail className="h-4 w-4 shrink-0 text-primary" aria-hidden />
                 {company.email}
@@ -107,7 +107,7 @@ export function LandingFooter() {
         </div>
 
         {/* Link columns */}
-        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-10 lg:grid-cols-3">
           <FooterColumn title="Product" links={productLinks} />
           <FooterColumn title="For sellers" links={footerLinks.sellers} />
           <FooterColumn title="Company" links={footerLinks.company} />
@@ -128,13 +128,13 @@ export function LandingFooter() {
 
             <nav
               aria-label="Legal"
-              className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground lg:justify-end"
+              className="flex flex-wrap items-center justify-center gap-x-4 text-xs text-muted-foreground lg:justify-end"
             >
               {footerLinks.legal.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {link.label}
                 </Link>

@@ -305,7 +305,7 @@ export function SignupWizard() {
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {t("Already have an account?")}{" "}
-        <Link href="/login" className="font-medium text-emerald-700 hover:underline">
+        <Link href="/login" className="inline-flex min-h-11 items-center px-1 font-medium text-emerald-700 hover:underline">
           {t("Sign in")}
         </Link>
       </p>

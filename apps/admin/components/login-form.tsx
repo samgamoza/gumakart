@@ -199,7 +199,7 @@ export function LoginForm() {
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {t("New to GumaKart?")}{" "}
-        <Link href="/signup" className="font-medium text-emerald-700 hover:underline">
+        <Link href="/signup" className="inline-flex min-h-11 items-center px-1 font-medium text-emerald-700 hover:underline">
           {t("Start free")}
         </Link>
       </p>
