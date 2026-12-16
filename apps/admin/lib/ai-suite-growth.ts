@@ -270,7 +270,7 @@ export async function sendReviewPrompt(p: DueReviewPrompt, now = new Date()): Pr
     return "skipped";
   }
   if (!p.thread) {
-    // No chat with this buyer — the shop's SMS review-request recipe (if on) covers them.
+    // No chat with this buyer — the review email (day after) or text (day 2) covers them.
     await markReviewPrompt(p.id, { status: "skipped", skipReason: "no_chat" });
     return "skipped";
   }

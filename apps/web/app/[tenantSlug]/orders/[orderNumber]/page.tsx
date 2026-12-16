@@ -143,6 +143,8 @@ export default async function OrderTrackingPage({ params, searchParams }: PagePr
     order && (order.fulfillmentState === "delivered" || order.orderState === "completed")
       ? await getReviewableItems(order.orderId).catch(() => null)
       : null;
+  // Asks (email, text, chat) link here with #review; the top of the page points to it too.
+  const reviewPending = Boolean(reviewable?.eligible && reviewable.items.some((i) => !i.review));
 
   const storeSettings = tenant
     ? resolveStorefrontSettings(
@@ -253,6 +255,15 @@ export default async function OrderTrackingPage({ params, searchParams }: PagePr
                       ? tx("Order complete — salamat!", "Kumpleto na ang order — salamat!")
                       : tx("Order confirmed!", "Natanggap ang order mo!")}
           </h1>
+          {reviewPending && (
+            <a
+              href="#review"
+              className="mx-auto mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-amber-500 px-5 text-sm font-semibold text-white shadow-sm"
+              data-testid="rate-order-cta"
+            >
+              ★ {tx("Rate your order", "I-rate ang order mo")}
+            </a>
+          )}
           {checkingPayment && (
             <p className="mx-auto mt-2 max-w-xs text-sm text-gray-600">
               {tx(

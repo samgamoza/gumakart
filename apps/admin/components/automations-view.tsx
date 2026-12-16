@@ -40,6 +40,7 @@ interface Data {
   seller: { smsOnNewOrder: boolean; mobile: string | null };
   smsLive: boolean;
   email?: { enabled: boolean; live: boolean };
+  reviewEmail?: boolean;
   summary: { sent30d: number; failed30d: number; byRecipe: Record<string, number>; recovered: { orders: number; sales: number } };
   messages: MessageRow[];
 }
@@ -53,6 +54,7 @@ const RECIPE_NAMES: Record<string, string> = {
   abandoned_checkout: "Unfinished checkout",
   unpaid_reminder: "Unpaid reminder",
   review_request: "Review request",
+  email_review_request: "Email: rate your order",
   thank_you: "Thank-you note",
   seller_new_order: "Alert to you: new order",
   seller_payment_proof: "Alert to you: payment proof",
@@ -322,6 +324,23 @@ export function AutomationsView() {
               onChange={(v) =>
                 void patch("email", { automations: { email_copies: v } }, (d) => ({ ...d, email: { ...(d.email ?? { live: false }), enabled: v } }))
               }
+            />
+          </div>
+        )}
+        {data.email && (
+          <div className="mt-3 flex items-start gap-3 border-t border-white/10 pt-3" data-testid="review-email">
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">Ask for a review by email</p>
+              <p className="text-sm text-muted-foreground">
+                The day after an order is delivered, the buyer gets one email with a &ldquo;Rate your order&rdquo; button. Never twice, and
+                never after they review. Real reviews from real buyers help new buyers trust your shop. Free, every plan.
+              </p>
+            </div>
+            <Toggle
+              on={data.reviewEmail !== false && data.email.enabled}
+              label="Ask for a review by email"
+              disabled={saving === "review-email" || !data.email.enabled}
+              onChange={(v) => void patch("review-email", { automations: { review_email: v } }, (d) => ({ ...d, reviewEmail: v }))}
             />
           </div>
         )}

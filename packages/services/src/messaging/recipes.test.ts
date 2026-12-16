@@ -121,13 +121,13 @@ test("Phase 14 campaign texts", async (t0) => {
   });
 });
 
-test("Phase 23: review request is ASCII, carries the order link, and is opt-in", () => {
+test("Phase 23: review request is ASCII, carries the order link, and is on unless the shop turns it off", () => {
   const body = reviewRequestSms(base);
   assert.ok(ascii(body), body);
   assert.ok(body.startsWith("Tess Lifestyle PH:"));
   assert.ok(body.includes(base.orderUrl));
-  assert.equal(isRecipeEnabled({}, "review_request"), false);
-  assert.equal(isRecipeEnabled({ review_request: true }, "review_request"), true);
+  assert.equal(isRecipeEnabled({}, "review_request"), true, "on by default since Dec 2026");
+  assert.equal(isRecipeEnabled({ review_request: false }, "review_request"), false);
   assert.equal(isRecipeEnabled({}, "delivered"), true, "others stay on by default");
 });
 
@@ -157,6 +157,19 @@ test("Pro funnel: thank-you note is ASCII, opt-in, fits one SMS and the funnel s
   assert.match(thankYouSms({ ...base, buyerName: null, shopUrl: "x" }), /: Salamat! /);
   assert.equal(isRecipeEnabled({}, "thank_you"), false);
   assert.equal(isRecipeEnabled({ thank_you: true }, "thank_you"), true);
-  for (const r of ["abandoned_checkout", "unpaid_reminder", "review_request", "thank_you"] as const) assert.ok(FUNNEL_RECIPES.has(r), r);
-  for (const r of ["order_created", "payment_confirmed", "shipped", "out_for_delivery", "delivered"] as const) assert.ok(!FUNNEL_RECIPES.has(r), r);
+  for (const r of ["abandoned_checkout", "unpaid_reminder", "thank_you"] as const) assert.ok(FUNNEL_RECIPES.has(r), r);
+  for (const r of ["order_created", "payment_confirmed", "shipped", "out_for_delivery", "delivered", "review_request"] as const) assert.ok(!FUNNEL_RECIPES.has(r), r);
+});
+
+test("Review ask email: one button to the review card, Taglish, no made-up claims", async () => {
+  const { reviewRequestEmail } = await import("./email-templates");
+  const mail = reviewRequestEmail({ shopName: "Tess Lifestyle PH", orderNumber: "TES-0001", buyerName: "Ana Reyes", firstItem: "Pina Tote", reviewUrl: "https://kart.guma.one/tess/orders/TES-0001?t=abc#review" });
+  assert.match(mail.subject, /Pina Tote/);
+  assert.ok(mail.text.includes("https://kart.guma.one/tess/orders/TES-0001?t=abc#review"));
+  assert.ok(mail.html.includes("I-rate ang order"));
+  assert.ok(mail.html.includes("Hi Ana!"));
+  assert.ok(!mail.html.includes("<script"));
+  const noName = reviewRequestEmail({ shopName: "<b>Shop</b>", orderNumber: "X-1", reviewUrl: "https://x.test/o?t=1#review" });
+  assert.ok(noName.html.includes("&lt;b&gt;Shop&lt;/b&gt;"), "shop name is escaped");
+  assert.match(noName.subject, /ang order mo/);
 });

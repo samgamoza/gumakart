@@ -48,7 +48,7 @@ export const BUYER_RECIPES: Array<{
   {
     id: "review_request",
     label: "Ask for a review",
-    when: "2 days after delivery, once — only if they ticked SMS reminders. Off until you turn it on.",
+    when: "2 days after delivery, once — only if they ticked SMS reminders and weren't already asked by email.",
     kind: "marketing",
   },
   {
@@ -60,16 +60,16 @@ export const BUYER_RECIPES: Array<{
 ];
 
 /** Recipes that stay off until the seller turns them on (new texts shouldn't start costing credits by themselves). */
-export const OPT_IN_RECIPES: ReadonlySet<BuyerRecipe> = new Set<BuyerRecipe>(["review_request", "thank_you"]);
+/** Off until the seller turns them on. The review ask is on by default since Dec 2026 (every plan). */
+export const OPT_IN_RECIPES: ReadonlySet<BuyerRecipe> = new Set<BuyerRecipe>(["thank_you"]);
 
 /**
- * The follow-up funnel (reminders, review request, thank-you): a Pro (growth) plan feature.
- * Order-update texts stay on every plan, Free included.
+ * The follow-up funnel (reminders, thank-you): a Pro (growth) plan feature. Order-update texts and
+ * the review ask stay on every plan, Free included (reviews make small sellers known).
  */
 export const FUNNEL_RECIPES: ReadonlySet<BuyerRecipe> = new Set<BuyerRecipe>([
   "abandoned_checkout",
   "unpaid_reminder",
-  "review_request",
   "thank_you",
 ]);
 

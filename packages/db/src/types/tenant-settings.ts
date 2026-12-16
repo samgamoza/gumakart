@@ -106,8 +106,10 @@ export type AutomationRecipeId =
   | "delivered"
   | "abandoned_checkout"
   | "unpaid_reminder"
-  /** Phase 23: "rate your order" text 2 days after delivery. Opt-in: missing = OFF. */
+  /** Phase 23: "rate your order" text 2 days after delivery, buyers who said yes to texts. Missing = on (Dec 2026). */
   | "review_request"
+  /** "Rate your order" email the day after delivery, buyers who gave an email. Missing = on. */
+  | "review_email"
   /** Pro funnel: thank-you text 1 day after delivery. Opt-in: missing = OFF. */
   | "thank_you"
   /** Phase 13: email copies of the order texts when the buyer gave an email (missing = on). */

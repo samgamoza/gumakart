@@ -8,6 +8,7 @@ import {
   paymentTransactions,
   productVariants,
   products,
+  reviewPrompts,
   stockMovements,
   tenants,
 } from "../schema/index";
@@ -479,6 +480,16 @@ export async function applyOrderActionInTx(
       actorName: input.source === "seller" ? "Seller" : "Guma One",
       note: input.action.type === "refund" ? "Order refunded — balance put back" : "Order cancelled — balance put back",
     });
+  }
+
+  // Every delivered order gets a review ask, whatever the courier (seller, Lalamove, BayanGo…).
+  // The chat ask goes 2 hours later where the shop has a chat with the buyer; otherwise the review
+  // email (day after) or text covers it. One row per order (unique on order_id).
+  if (becameDelivered) {
+    await tx
+      .insert(reviewPrompts)
+      .values({ tenantId: order.tenantId, orderId: order.id, dueAt: new Date(now.getTime() + 2 * 3_600_000) })
+      .onConflictDoNothing();
   }
 
   let note = input.note ?? defaultNote(input.action, input.source, plan.codCollected);

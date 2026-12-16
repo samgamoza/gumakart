@@ -71,6 +71,8 @@ export async function GET() {
       smsLive: Boolean(process.env.SEMAPHORE_API_KEY?.trim()),
       // Phase 13: email copies of the order texts (free; only when the buyer typed an email).
       email: { enabled: settings.automations?.email_copies !== false, live: Boolean(process.env.RESEND_API_KEY?.trim()) },
+      // The review ask by email, the day after delivery (every plan; missing = on).
+      reviewEmail: settings.automations?.review_email !== false,
       summary,
       messages,
     });

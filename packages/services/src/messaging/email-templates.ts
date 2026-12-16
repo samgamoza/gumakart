@@ -155,6 +155,30 @@ function totalsRows(ctx: { subtotal: number; deliveryFee: number; discount: numb
 }
 
 /** Buyer order emails (mirror the SMS recipes, with the full item list). */
+/**
+ * "Kumusta ang order mo?" — the review ask the day after delivery. One button to the order page's
+ * review card (verified purchase, no login). Sent once per order, never after a review exists.
+ */
+export function reviewRequestEmail(ctx: { shopName: string; orderNumber: string; buyerName?: string | null; firstItem?: string | null; reviewUrl: string }): RenderedEmail {
+  const first = (ctx.buyerName ?? "").trim().split(/\s+/)[0];
+  const hi = first ? `Hi ${first}! ` : "Hi! ";
+  const what = ctx.firstItem?.trim() ? `ang ${ctx.firstItem.trim()}` : `ang order mo`;
+  const subject = `Kumusta ${what}? Rate ${ctx.shopName}`;
+  const title = "Kumusta ang order mo?";
+  const intro = `${hi}Sana nagustuhan mo ${what} mula sa ${ctx.shopName}. Isang tap lang para mag-rate — malaking tulong ito sa maliit na negosyo.`;
+  const footer = `Order ${ctx.orderNumber}. Isang beses lang namin ito itatanong. Makikita ng ibang buyers ang review mo sa shop, kasama ang first name mo lang.`;
+  const html = shell({
+    shopName: ctx.shopName,
+    title,
+    intro,
+    body: `<p style="margin:0;font-size:28px;letter-spacing:6px;color:#f59e0b">★★★★★</p>`,
+    button: { label: "I-rate ang order", url: ctx.reviewUrl },
+    footer,
+  });
+  const text = `${title}\n\n${intro}\n\nI-rate dito: ${ctx.reviewUrl}\n\n${footer}`;
+  return { subject: subject.slice(0, 120), text, html };
+}
+
 export function orderEmail(kind: BuyerEmailKind, ctx: OrderEmailContext): RenderedEmail {
   const h = headline(kind, ctx);
   const rows = totalsRows(ctx);

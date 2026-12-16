@@ -404,14 +404,15 @@ export async function resolveReviewReport(id: string, decision: "kept" | "remove
 // ─── Review request (timed automation) ──────────────────────────────────────────────────────────
 
 /**
- * Orders delivered/completed 2–14 days ago at shops that turned the recipe on, whose buyer said yes
- * to texts, with no review yet and no review request sent. The caller sends at most one text per order (message_log key).
+ * Orders delivered/completed 2–14 days ago whose buyer said yes to texts, with no review yet and no
+ * review ask yet by text, email or chat. On by default (the shop can turn the recipe off); needs the
+ * SMS key to actually send. The caller sends at most one text per order (message_log key).
  */
 export async function listReviewRequestCandidates(now = new Date(), limit = 50): Promise<string[]> {
   const rows = (await getDb().execute(sql`
     select o.id from orders o
     join tenants t on t.id = o.tenant_id
-    where (t.settings_json -> 'automations' ->> 'review_request') = 'true'
+    where coalesce(t.settings_json -> 'automations' ->> 'review_request', 'true') <> 'false'
       and coalesce(o.order_state::text, 'open') <> 'cancelled' and o.voided_at is null
       and (o.fulfillment_state::text = 'delivered' or o.order_state::text = 'completed')
       and o.guest_phone is not null
@@ -422,6 +423,34 @@ export async function listReviewRequestCandidates(now = new Date(), limit = 50):
       and exists (select 1 from customers c where c.tenant_id = o.tenant_id and c.sms_marketing_opt_in = true
                   and right(regexp_replace(c.phone, '\\D', '', 'g'), 10) = right(regexp_replace(o.guest_phone, '\\D', '', 'g'), 10))
       and not exists (select 1 from message_log m where m.idempotency_key = 'review_request:' || o.id::text || ':1')
+      and not exists (select 1 from message_log m where m.idempotency_key = 'email_review_request:' || o.id::text || ':0')
+      and not exists (select 1 from review_prompts p where p.order_id = o.id and p.status in ('sent', 'reviewed'))
+    order by o.created_at
+    limit ${limit}`)) as unknown as Array<{ id: string }>;
+  return rows.map((r) => r.id);
+}
+
+/**
+ * The review ask by email, on every plan: orders delivered/completed 1–14 days ago whose buyer typed an
+ * email at checkout, with no review yet. Skipped when the shop turned review asks or email copies off,
+ * when the chat review loop already asked (review_prompts sent/reviewed), or when it was already emailed
+ * (message_log key email_review_request:<order>:0). The caller sends at most one email per order.
+ */
+export async function listReviewEmailCandidates(now = new Date(), limit = 50): Promise<string[]> {
+  const rows = (await getDb().execute(sql`
+    select o.id from orders o
+    join tenants t on t.id = o.tenant_id
+    where coalesce(t.settings_json -> 'automations' ->> 'review_email', 'true') <> 'false'
+      and coalesce(t.settings_json -> 'automations' ->> 'email_copies', 'true') <> 'false'
+      and coalesce(o.order_state::text, 'open') <> 'cancelled' and o.voided_at is null
+      and (o.fulfillment_state::text = 'delivered' or o.order_state::text = 'completed')
+      and nullif(trim(o.guest_email), '') is not null
+      and coalesce(o.completed_at, o.created_at) between ${new Date(now.getTime() - 14 * 86_400_000).toISOString()}::timestamptz
+                                                     and ${new Date(now.getTime() - 86_400_000).toISOString()}::timestamptz
+      and exists (select 1 from order_items i where i.order_id = o.id and i.product_id is not null)
+      and not exists (select 1 from product_reviews r where r.order_id = o.id)
+      and not exists (select 1 from review_prompts p where p.order_id = o.id and p.status in ('sent', 'reviewed'))
+      and not exists (select 1 from message_log m where m.idempotency_key = 'email_review_request:' || o.id::text || ':0')
     order by o.created_at
     limit ${limit}`)) as unknown as Array<{ id: string }>;
   return rows.map((r) => r.id);

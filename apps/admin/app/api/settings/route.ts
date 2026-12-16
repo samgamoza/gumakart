@@ -203,6 +203,7 @@ const patchSchema = z.object({
           review_request: z.boolean().optional(),
           thank_you: z.boolean().optional(),
           email_copies: z.boolean().optional(),
+          review_email: z.boolean().optional(),
         })
         .strict()
         .optional(),

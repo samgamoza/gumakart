@@ -5,13 +5,15 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, describe, it } from "node:test";
 import { eq, inArray } from "drizzle-orm";
-import { closeDb, customers, getDb, orderItems, orders, productReviews, products, productVariants, tenants } from "./index";
+import { closeDb, customers, domainEvents, getDb, messageLog, orderItems, orders, orderStatusHistory, productReviews, products, productVariants, reviewPrompts, tenants } from "./index";
+import { applyOrderAction } from "./queries/order-lifecycle";
 import {
   getProductRatingSummaries,
   getReviewableItems,
   getShopReviewHighlights,
   getTenantReviewStats,
   listProductReviews,
+  listReviewEmailCandidates,
   listReviewRequestCandidates,
   listReportedReviews,
   listTenantReviews,
@@ -78,8 +80,12 @@ after(async () => {
   for (const t of [tenantId, otherTenant]) {
     await db.delete(customers).where(eq(customers.tenantId, t));
     await db.delete(productReviews).where(eq(productReviews.tenantId, t));
+    await db.delete(messageLog).where(eq(messageLog.tenantId, t));
+    await db.delete(reviewPrompts).where(eq(reviewPrompts.tenantId, t));
     const ids = (await db.select({ id: orders.id }).from(orders).where(eq(orders.tenantId, t))).map((r) => r.id);
     if (ids.length) await db.delete(orderItems).where(inArray(orderItems.orderId, ids));
+    if (ids.length) await db.delete(orderStatusHistory).where(inArray(orderStatusHistory.orderId, ids));
+    await db.delete(domainEvents).where(eq(domainEvents.tenantId, t));
     await db.delete(orders).where(eq(orders.tenantId, t));
   }
   await db.delete(productVariants).where(inArray(productVariants.productId, Object.values(productId)));
@@ -169,18 +175,62 @@ describe("reviews (database)", () => {
 });
 
 describe("review request candidates", () => {
-  it("only shops that turned it on, buyers who said yes, 2–14 days after, no review yet", async () => {
+  it("on by default (shop can turn it off), buyers who said yes, 2–14 days after, no review yet", async () => {
     const phone = `0917${String(Date.now()).slice(-7)}`;
     const o = await order({ orderState: "completed", daysAgo: 3 }, ["mug"]);
     await db.update(orders).set({ guestPhone: phone, completedAt: new Date(Date.now() - 3 * 86_400_000) } as never).where(eq(orders.id, o.orderId));
     await db.insert(customers).values({ tenantId, phone: `+63${phone.slice(1)}`, name: "Ana", smsMarketingOptIn: true });
     let ids = await listReviewRequestCandidates();
-    assert.ok(!ids.includes(o.orderId), "off by default");
-    await db.update(tenants).set({ settingsJson: { automations: { review_request: true } } } as never).where(eq(tenants.id, tenantId));
+    assert.ok(ids.includes(o.orderId), "on by default since Dec 2026");
+    await db.update(tenants).set({ settingsJson: { automations: { review_request: false } } } as never).where(eq(tenants.id, tenantId));
     ids = await listReviewRequestCandidates();
-    assert.ok(ids.includes(o.orderId));
+    assert.ok(!ids.includes(o.orderId), "the shop turned it off");
+    await db.update(tenants).set({ settingsJson: {} } as never).where(eq(tenants.id, tenantId));
     await submitReview({ orderId: o.orderId, orderItemId: o.items[0]!, rating: 4 });
     ids = await listReviewRequestCandidates();
     assert.ok(!ids.includes(o.orderId), "already reviewed");
+  });
+});
+
+describe("review asks on every delivery (Dec 2026)", () => {
+  it("delivering an order, by any source, schedules exactly one review ask", async () => {
+    const o = await order({ orderState: "open", fulfillmentState: "out_for_delivery", daysAgo: 0 }, ["mug"]);
+    await applyOrderAction({ orderId: o.orderId, tenantId, action: { type: "fulfillment_update", to: "delivered" }, source: "seller" });
+    const rows = await db.select().from(reviewPrompts).where(eq(reviewPrompts.orderId, o.orderId));
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]!.status, "scheduled");
+    const waitMs = rows[0]!.dueAt.getTime() - Date.now();
+    assert.ok(waitMs > 100 * 60_000 && waitMs <= 2 * 3_600_000 + 60_000, `asks about 2 h later (${Math.round(waitMs / 60_000)} min)`);
+  });
+
+  it("emails buyers who gave an email, any plan, 1–14 days after, once, never after a review or chat ask", async () => {
+    const o = await order({ orderState: "completed", daysAgo: 2 }, ["tote"]);
+    const set = (v: Record<string, unknown>) => db.update(orders).set(v as never).where(eq(orders.id, o.orderId));
+    await set({ guestEmail: "ana@example.test", completedAt: new Date(Date.now() - 2 * 86_400_000) });
+    assert.ok((await listReviewEmailCandidates()).includes(o.orderId), "free plan, delivered 2 days ago");
+
+    await set({ completedAt: new Date(Date.now() - 3 * 3_600_000) });
+    assert.ok(!(await listReviewEmailCandidates()).includes(o.orderId), "not on the same day");
+    await set({ completedAt: new Date(Date.now() - 20 * 86_400_000) });
+    assert.ok(!(await listReviewEmailCandidates()).includes(o.orderId), "not after 14 days");
+    await set({ completedAt: new Date(Date.now() - 2 * 86_400_000), guestEmail: null });
+    assert.ok(!(await listReviewEmailCandidates()).includes(o.orderId), "no email, no ask");
+    await set({ guestEmail: "ana@example.test" });
+
+    await db.update(tenants).set({ settingsJson: { automations: { review_email: false } } } as never).where(eq(tenants.id, tenantId));
+    assert.ok(!(await listReviewEmailCandidates()).includes(o.orderId), "the shop turned review emails off");
+    await db.update(tenants).set({ settingsJson: { automations: { email_copies: false } } } as never).where(eq(tenants.id, tenantId));
+    assert.ok(!(await listReviewEmailCandidates()).includes(o.orderId), "the shop turned all buyer emails off");
+    await db.update(tenants).set({ settingsJson: {} } as never).where(eq(tenants.id, tenantId));
+
+    await db.insert(reviewPrompts).values({ tenantId, orderId: o.orderId, dueAt: new Date(), status: "sent" }).onConflictDoNothing();
+    await db.update(reviewPrompts).set({ status: "sent" }).where(eq(reviewPrompts.orderId, o.orderId));
+    assert.ok(!(await listReviewEmailCandidates()).includes(o.orderId), "already asked in chat");
+    await db.update(reviewPrompts).set({ status: "skipped", skipReason: "no_chat" }).where(eq(reviewPrompts.orderId, o.orderId));
+    assert.ok((await listReviewEmailCandidates()).includes(o.orderId), "a skipped chat ask doesn't block the email");
+
+    await db.insert(messageLog).values({ tenantId, orderId: o.orderId, channel: "email", recipient: "ana@example.test", recipe: "email_review_request", entityId: o.orderId, step: 0, idempotencyKey: `email_review_request:${o.orderId}:0`, status: "sent", body: "x" } as never);
+    assert.ok(!(await listReviewEmailCandidates()).includes(o.orderId), "emailed once already");
+    assert.ok(!(await listReviewRequestCandidates()).includes(o.orderId), "and no text after an email ask");
   });
 });

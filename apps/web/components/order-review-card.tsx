@@ -31,7 +31,7 @@ export function OrderReviewCard({
   const [items, setItems] = useState(initial);
   const pending = items.filter((i) => !i.review).length;
   return (
-    <div data-testid="order-review-card" className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
+    <div id="review" data-testid="order-review-card" className="scroll-mt-4 rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
       <h2 className="font-semibold">Kumusta ang order mo?</h2>
       <p className="mt-1 text-sm text-slate-600">
         {pending > 0
@@ -63,12 +63,12 @@ export function OrderReviewCard({
 
 function Stars({ value, onChange, size = 28 }: { value: number; onChange?: (v: number) => void; size?: number }) {
   return (
-    <div className="flex gap-1" role={onChange ? "radiogroup" : undefined} aria-label="Rating">
+    <div className={onChange ? "-ml-2.5 flex" : "flex gap-1"} role={onChange ? "radiogroup" : undefined} aria-label="Rating">
       {[1, 2, 3, 4, 5].map((n) => {
         const on = n <= value;
         const icon = <Star style={{ width: size, height: size }} className={on ? "fill-amber-400 text-amber-400" : "text-slate-300"} />;
         return onChange ? (
-          <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} star${n > 1 ? "s" : ""}`} onClick={() => onChange(n)} className="p-0.5">
+          <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} star${n > 1 ? "s" : ""}`} onClick={() => onChange(n)} className="grid min-h-11 min-w-11 place-items-center">
             {icon}
           </button>
         ) : (

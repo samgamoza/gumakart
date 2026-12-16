@@ -1081,6 +1081,7 @@ export {
   countOpenReviewReports,
   resolveReviewReport,
   listReviewRequestCandidates,
+  listReviewEmailCandidates,
   type ReviewableItem,
   type ReviewFilter,
   type SellerReviewRow,

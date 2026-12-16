@@ -9,6 +9,7 @@ import {
   listRecoveryCandidates,
   listUnpaidReminderCandidates,
   listReviewRequestCandidates,
+  listReviewEmailCandidates,
   listThankYouCandidates,
   sendWithLog,
   type OrderMessagingContext,
@@ -37,6 +38,7 @@ import {
   sendPushNotifications,
   unpaidReminderSms,
   reviewRequestSms,
+  reviewRequestEmail,
   thankYouSms,
   withOptOutFooter,
   type BuyerRecipe,
@@ -158,6 +160,32 @@ async function emailBuyer(ctx: OrderMessagingContext, kind: BuyerEmailKind, extr
       provider: "resend",
       kind: "transactional",
     },
+    async () => {
+      const sent = await sendTransactionalEmail({ to, subject: mail.subject, text: mail.text, html: mail.html, tags: [{ name: "recipe", value: recipe }] });
+      return { success: sent.sent || Boolean(sent.mock), messageId: sent.id, error: sent.error, mock: sent.mock };
+    }
+  );
+  return { recipe, status: result.status };
+}
+
+/** The review ask by email: one button to the order page's review card. Own message_log key, once per order. */
+async function emailReviewAsk(orderId: string): Promise<Outcome> {
+  const recipe = "email_review_request";
+  const ctx = await getOrderMessagingContext(orderId);
+  if (!ctx) return null;
+  if (!isEmailAddress(ctx.email)) return { recipe, status: "no_email" };
+  if (ctx.settings.automations?.email_copies === false || ctx.settings.automations?.review_email === false) return { recipe, status: "off" };
+  const details = await getOrderEmailDetails(ctx.orderId);
+  const mail = reviewRequestEmail({
+    shopName: ctx.tenantName,
+    orderNumber: ctx.orderNumber,
+    buyerName: ctx.buyerName,
+    firstItem: details?.items[0]?.title ?? null,
+    reviewUrl: `${orderUrl(ctx)}#review`,
+  });
+  const to = ctx.email.trim();
+  const result = await sendWithLog(
+    { tenantId: ctx.tenantId, orderId: ctx.orderId, channel: "email", recipient: to, recipe, entityId: ctx.orderId, body: mail.text, provider: "resend", kind: "transactional" },
     async () => {
       const sent = await sendTransactionalEmail({ to, subject: mail.subject, text: mail.text, html: mail.html, tags: [{ name: "recipe", value: recipe }] });
       return { success: sent.sent || Boolean(sent.mock), messageId: sent.id, error: sent.error, mock: sent.mock };
@@ -305,6 +333,8 @@ export interface TimedRunResult {
   unpaid: { considered: number; sent: number; skipped: number };
   /** Phase 23: "rate your order" texts. */
   reviews: { considered: number; sent: number; skipped: number };
+  /** The review ask by email the day after delivery, every plan (Dec 2026). */
+  reviewEmails: { considered: number; sent: number; skipped: number };
   /** Pro funnel: thank-you notes 1 day after delivery. */
   thanks: { considered: number; sent: number; skipped: number };
   /** Phase 22: back-in-stock alerts. */
@@ -318,6 +348,7 @@ export async function runTimedAutomations(now = new Date()): Promise<TimedRunRes
     recovery: { considered: 0, sent: 0, skipped: 0 },
     unpaid: { considered: 0, sent: 0, skipped: 0 },
     reviews: { considered: 0, sent: 0, skipped: 0 },
+    reviewEmails: { considered: 0, sent: 0, skipped: 0 },
     thanks: { considered: 0, sent: 0, skipped: 0 },
     backInStock: { considered: 0, sent: 0, waiting: 0 },
   };
@@ -412,11 +443,23 @@ export async function runTimedAutomations(now = new Date()): Promise<TimedRunRes
     return result.backInStock;
   });
 
-  // Phase 23 — ask for a review 2 days after delivery (opt-in recipe; consent; once per order).
+  // Ask every buyer who gave an email for a review, the day after delivery (any plan, once per order).
+  // Runs before the text ask, which then skips orders already asked by email.
+  for (const orderId of await listReviewEmailCandidates(now, 50)) {
+    result.reviewEmails.considered += 1;
+    const outcome = await emailReviewAsk(orderId).catch((error) => {
+      console.error("[automations] review email", error);
+      return null;
+    });
+    if (outcome?.status === "sent") result.reviewEmails.sent += 1;
+    else result.reviewEmails.skipped += 1;
+  }
+
+  // Phase 23 — text ask 2 days after delivery, for buyers who said yes to texts (on by default; once per order).
   for (const orderId of await listReviewRequestCandidates(now, 50)) {
     result.reviews.considered += 1;
     const ctx = await getOrderMessagingContext(orderId);
-    if (!ctx || !ctx.phone || !planHasFunnel(ctx.subscriptionPlan) || !isRecipeEnabled(ctx.settings.automations, "review_request")) {
+    if (!ctx || !ctx.phone || !isRecipeEnabled(ctx.settings.automations, "review_request")) {
       result.reviews.skipped += 1;
       continue;
     }
