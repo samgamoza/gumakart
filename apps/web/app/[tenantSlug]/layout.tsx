@@ -6,6 +6,7 @@ import { StorefrontJsonLd } from "@/components/storefront/storefront-json-ld";
 import { VariantProductRegistry } from "@/components/storefront/variant-product-registry";
 import { AttributionCapture } from "@/components/storefront/attribution-capture";
 import { ReferralCapture } from "@/components/referral-capture";
+import { shopPreviewMetadata } from "@/lib/link-preview";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -57,41 +58,6 @@ export async function generateMetadata({
   const { tenantSlug } = await params;
   const tenant = await getStorefrontTenant(tenantSlug);
   if (!tenant) return {};
-
-  const seo = tenant.seo;
-  const title = seo?.siteTitle?.trim() || `${tenant.name} — Shop`;
-  const description = seo?.metaDescription?.trim() || tenant.tagline;
-  const canonical = seo?.canonicalUrl?.trim() || undefined;
-  const ogTitle = seo?.openGraph?.title?.trim() || title;
-  const ogDescription = seo?.openGraph?.description?.trim() || description;
-  const ogImage = seo?.openGraph?.imageUrl?.trim();
-  const twTitle = seo?.twitter?.title?.trim() || ogTitle;
-  const twDescription = seo?.twitter?.description?.trim() || ogDescription;
-  const twImage = seo?.twitter?.imageUrl?.trim() || ogImage;
-  const index = seo?.robots?.index !== false;
-  const follow = seo?.robots?.follow !== false;
-
-  return {
-    title,
-    description,
-    keywords: seo?.keywords?.length ? seo.keywords : undefined,
-    alternates: canonical ? { canonical } : undefined,
-    robots: {
-      index,
-      follow,
-    },
-    openGraph: {
-      title: ogTitle,
-      description: ogDescription,
-      type: (seo?.openGraph?.type as "website") || "website",
-      url: canonical,
-      images: ogImage ? [{ url: ogImage }] : undefined,
-    },
-    twitter: {
-      card: seo?.twitter?.card === "summary" ? "summary" : "summary_large_image",
-      title: twTitle,
-      description: twDescription,
-      images: twImage ? [twImage] : undefined,
-    },
-  };
+  // Title, line and a real photo for link cards in Messenger / Facebook (seller SEO fields win).
+  return shopPreviewMetadata(tenant);
 }

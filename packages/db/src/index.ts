@@ -2,6 +2,8 @@ export { db, getDb, closeDb, type Database } from "./client";
 export { getDatabaseUrl, isNeonDatabase } from "./env";
 export {
   getTenantStorefrontBySlug,
+  listSitemapShops,
+  type SitemapShop,
   getTenantStorefrontPreviewBySlug,
   getPendingTenantBySlug,
   getTenantAvailabilityBySlug,

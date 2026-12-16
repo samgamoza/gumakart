@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "../client";
 import { getProductRatingSummaries, type RatingSummary } from "./reviews";
 import { activePreorder } from "../types/demand";
@@ -289,4 +289,27 @@ async function mapStorefrontTenant(
     shopCategories,
     rating: ratingCount > 0 ? { average: Math.round((ratingSum / ratingCount) * 10) / 10, count: ratingCount } : null,
   };
+}
+
+export interface SitemapShop {
+  slug: string;
+  /** Newest change to any of the shop's live products (the shop itself has no updated_at). */
+  lastModified: Date | null;
+}
+
+/**
+ * Shops Google may list: live (status active), with at least one active product, and not marked
+ * "hide from search" in their SEO settings (seo_published_json.robots.index = false). Newest first.
+ */
+export async function listSitemapShops(limit = 5000): Promise<SitemapShop[]> {
+  const rows = (await getDb().execute(sql`
+    select t.slug, max(p.updated_at) as last_modified
+    from tenants t
+    join products p on p.tenant_id = t.id and p.status = 'active'
+    where t.status = 'active'
+      and coalesce(t.seo_published_json -> 'robots' ->> 'index', 'true') <> 'false'
+    group by t.slug
+    order by max(p.updated_at) desc nulls last
+    limit ${Math.min(Math.max(1, limit), 50000)}`)) as unknown as Array<{ slug: string; last_modified: string | Date | null }>;
+  return rows.map((r) => ({ slug: r.slug, lastModified: r.last_modified ? new Date(r.last_modified) : null }));
 }

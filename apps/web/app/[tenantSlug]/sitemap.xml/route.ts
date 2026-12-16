@@ -7,7 +7,8 @@ export async function GET(
 ) {
   const { tenantSlug } = await params;
   const tenant = await getStorefrontTenant(tenantSlug);
-  if (!tenant) {
+  // Hidden from search in the shop's SEO settings: no sitemap either.
+  if (!tenant || tenant.seo?.robots?.index === false) {
     return new NextResponse("Not found", { status: 404 });
   }
 

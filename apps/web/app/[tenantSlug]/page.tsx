@@ -9,6 +9,8 @@ import { verifyStorefrontPreviewToken } from "@gumakart/services";
 import { adminUrl } from "@/lib/utils";
 import { TenantStorefrontHome } from "@/components/storefront/tenant-storefront-home";
 import { ShopTrustBar } from "@/components/shop-trust-bar";
+import { StorefrontJsonLd } from "@/components/storefront/storefront-json-ld";
+import { shopJsonLd } from "@/lib/structured-data";
 import { getShopReviewHighlights, getTenantIdBySlug } from "@gumakart/db";
 
 /** Seller catalog changes must show up immediately after publish/add. */
@@ -115,6 +117,8 @@ export default async function StorefrontPage({ params, searchParams }: PageProps
           </span>
         </div>
       )}
+      {/* Shop details for Google; not on previews (draft content). */}
+      {!isPreview ? <StorefrontJsonLd blocks={[shopJsonLd(tenant)]} /> : null}
       {highlights?.rating ? <ShopTrustBar slug={tenant.slug} rating={highlights.rating} photoReviews={highlights.photoReviews} /> : null}
       <TenantStorefrontHome
         tenant={tenant}
@@ -129,12 +133,8 @@ export default async function StorefrontPage({ params, searchParams }: PageProps
 export async function generateMetadata({ params }: PageProps) {
   const { tenantSlug } = await params;
   const tenant = await getStorefrontTenant(tenantSlug);
-  if (tenant) {
-    return {
-      title: `${tenant.name} — Shop`,
-      description: tenant.tagline,
-    };
-  }
+  // A live shop's title, line and preview photo come from the layout (seller SEO fields win there).
+  if (tenant) return {};
 
   const unavailable = await getUnavailableStorefrontTenant(tenantSlug);
   if (unavailable?.kind === "pending") {

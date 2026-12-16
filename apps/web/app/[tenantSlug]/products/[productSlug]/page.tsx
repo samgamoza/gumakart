@@ -5,6 +5,9 @@ import { ShopifyProductStage } from "@/components/storefront/shopify-product-sta
 import { DealsBanner } from "@/components/storefront/deals-banner";
 import { getPublishedCheckoutForSlug, getTenantIdBySlug, listProductReviews } from "@gumakart/db";
 import { ProductReviews } from "@/components/product-reviews";
+import { productPreviewMetadata } from "@/lib/link-preview";
+import { StorefrontJsonLd } from "@/components/storefront/storefront-json-ld";
+import { productJsonLd } from "@/lib/structured-data";
 
 interface PageProps {
   params: Promise<{ tenantSlug: string; productSlug: string }>;
@@ -26,6 +29,8 @@ export default async function ProductPage({ params }: PageProps) {
 
   return (
     <ShopShell tenant={tenant}>
+      {/* Product details for Google: real price, stock and verified-review rating only. */}
+      <StorefrontJsonLd blocks={[productJsonLd(tenant, product)]} />
       <DealsBanner checkout={checkout} productId={product.id} />
       <ShopifyProductStage tenant={tenant} product={product} />
       <ProductReviews reviews={reviews} rating={product.rating} shopName={tenant.name} />
@@ -38,8 +43,6 @@ export async function generateMetadata({ params }: PageProps) {
   const result = await getStorefrontProduct(tenantSlug, productSlug);
   if (!result) return {};
 
-  return {
-    title: `${result.product.title} — ${result.tenant.name}`,
-    description: result.product.shortDescription,
-  };
+  // The product's own name, price and photo in link cards (not the shop's).
+  return productPreviewMetadata(result.tenant, result.product);
 }
