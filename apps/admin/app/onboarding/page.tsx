@@ -12,8 +12,8 @@ import { formatPhPhone, isValidPhMobile, normalizePhMobile } from "@/lib/format-
 import { T } from "@/lib/i18n/client";
 
 /**
- * Plan §9 — steps 2–4 after "Your business" (step 1 is part of signup):
- *   2 First product   3 How you get paid   4 Your checkout link is ready
+ * Plan §9 — steps 3–5 after signup (1 Your account, 2 Your business):
+ *   3 First product   4 How you get paid   5 Your checkout link is ready
  * Every step can be left for later; the dashboard is always one tap away.
  */
 
@@ -74,21 +74,21 @@ export default function OnboardingPage() {
 
   if (!state || !step || step === "done") {
     return (
-      <AuthLayout title="Setting up your shop" subtitle="One moment…">
+      <AuthLayout brand="gumakart" title="Setting up your shop" subtitle="One moment…">
         {error ? <AuthError message={error} /> : <p className="text-center text-sm text-slate-400"><T>Loading…</T></p>}
       </AuthLayout>
     );
   }
 
   const laterLink = (
-    <button type="button" onClick={() => void later()} className="mt-5 w-full text-center text-xs text-slate-400 hover:text-white">
+    <button type="button" onClick={() => void later()} className="mt-3 min-h-11 w-full text-center text-sm text-slate-400 hover:text-white">
       <T>I'll finish this later</T>
     </button>
   );
 
   if (step === "product") {
     return (
-      <AuthLayout wide step={2} title="Your first product" subtitle="What do you want to sell first?">
+      <AuthLayout wide brand="gumakart" step={3} title="Your first product" subtitle="What do you want to sell first?">
         <ProductStep
           existing={state.products}
           onDone={(id) => {
@@ -103,7 +103,7 @@ export default function OnboardingPage() {
 
   if (step === "payments") {
     return (
-      <AuthLayout wide step={3} title="How you get paid" subtitle="Buyers pay you directly. Guma never holds your money.">
+      <AuthLayout wide brand="gumakart" step={4} title="How you get paid" subtitle="Buyers pay you directly. Guma never holds your money.">
         <PaymentsStep initial={state.payments} onDone={() => setStep("link")} />
         {laterLink}
       </AuthLayout>
@@ -111,7 +111,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <AuthLayout wide step={4} title="Your checkout link is ready" subtitle="Share it where your buyers already are">
+    <AuthLayout wide brand="gumakart" step={5} title="Your checkout link is ready" subtitle="Share it where your buyers already are">
       <LinkStep
         productId={productId}
         sellChannels={state.sellChannels}

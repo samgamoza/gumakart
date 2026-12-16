@@ -6,18 +6,39 @@ import { GumaLogo } from "@gumakart/ui";
 import { LanguageToggle } from "@/components/language-toggle";
 import { useT } from "@/lib/i18n/client";
 
-const ONBOARDING_STEPS = ["Your business", "First product", "How you get paid", "Share your link"] as const;
+/** Every screen a new seller passes, counted from the first one (email sign-up's code screen is part of "Your account"). */
+const ONBOARDING_STEPS = ["Your account", "Your business", "First product", "How you get paid", "Share your link"] as const;
+export type OnboardingStep = 1 | 2 | 3 | 4 | 5;
 
 const POINTS = [
   { title: "One link for every channel", body: "Share the same checkout link in Facebook, Messenger, Instagram, TikTok, Shopee or Lazada chats." },
   { title: "You get paid directly", body: "Buyers pay by GCash, Maya or cash on delivery. Guma never holds your money." },
-  { title: "Four short steps", body: "Your business, first product, payments, then your link is ready to share." },
+  { title: "Five short steps", body: "Your account, your business, first product, payments, then your link is ready to share." },
 ] as const;
+
+/** Compact "Step 2 of 5 · Your business" header with a bar, shown on phones (and on the narrow card). */
+function StepHeader({ step, className }: { step: OnboardingStep; className: string }) {
+  const t = useT();
+  return (
+    <div className={className}>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        {t("Step {step} of {total}", { step, total: ONBOARDING_STEPS.length })} · {t(ONBOARDING_STEPS[step - 1]!)}
+      </p>
+      <div className="flex gap-1.5" aria-hidden>
+        {ONBOARDING_STEPS.map((label, i) => (
+          <div key={label} className={`h-1.5 flex-1 rounded-full ${i + 1 <= step ? "bg-emerald-600" : "bg-white/10"}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /**
  * Auth / onboarding shell. Default is the narrow centred card (login, forgot password…).
  * `wide` is for onboarding: on desktop a brand + progress column sits beside a roomier form card;
- * on phones it collapses to one column with a compact progress header. `step` is 1–4.
+ * on phones it collapses to one column with a compact progress header. `step` is 1–5.
+ * `brand="gumakart"` shows the GumaKart logo, for the seller sign-up and setup screens a visitor reaches from
+ * kart.guma.one. Login and "Sign in with Guma One" keep the Guma One logo, since that account is shared.
  */
 export function AuthLayout({
   title,
@@ -25,18 +46,34 @@ export function AuthLayout({
   children,
   wide = false,
   step,
+  brand = "guma",
 }: {
   title: string;
   subtitle: string;
   children: React.ReactNode;
   wide?: boolean;
-  step?: 1 | 2 | 3 | 4;
+  step?: OnboardingStep;
+  brand?: "guma" | "gumakart";
 }) {
   const t = useT();
+  const mark = (size: string) =>
+    brand === "gumakart" ? (
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/gumakart-logo.png" alt="GumaKart" width={1000} height={246} draggable={false} className={`w-auto dark:hidden ${size}`} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/gumakart-logo-white.png" alt="GumaKart" width={1000} height={246} draggable={false} className={`hidden w-auto dark:block ${size}`} />
+      </>
+    ) : (
+      <>
+        <GumaLogo on="light" className={`dark:hidden ${size}`} />
+        <GumaLogo on="dark" className={`hidden dark:block ${size}`} />
+      </>
+    );
+  const homeLabel = brand === "gumakart" ? "GumaKart home" : "Guma One home";
   const logo = (cls: string) => (
-    <Link href="/" className={cls} aria-label="Guma One home">
-      <GumaLogo on="light" className="h-10 dark:hidden lg:h-11" />
-      <GumaLogo on="dark" className="hidden h-10 dark:block lg:h-11" />
+    <Link href="/" className={cls} aria-label={homeLabel}>
+      {mark("h-10 lg:h-11")}
     </Link>
   );
 
@@ -53,7 +90,7 @@ export function AuthLayout({
       {wide ? (
         <div className="relative mx-auto grid min-h-screen w-full max-w-6xl items-center gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10">
           <aside className="hidden lg:block">
-            {logo("inline-flex")}
+            {logo("inline-flex min-h-11 items-center")}
             <h2 className="mt-10 font-display text-4xl font-bold leading-[1.1] tracking-tight text-white">
               {t("Turn every “MINE” into a paid order.")}
             </h2>
@@ -95,20 +132,9 @@ export function AuthLayout({
           </aside>
 
           <div className="mx-auto w-full max-w-xl lg:max-w-none">
-            {logo("mb-6 flex justify-center lg:hidden")}
+            {logo("mb-6 flex min-h-11 items-center justify-center lg:hidden")}
             <div className="rounded-3xl glass-strong p-6 shadow-2xl shadow-black/40 sm:p-10">
-              {step && (
-                <div className="mb-6 lg:hidden">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    {t("Step {step} of 4", { step })} · {t(ONBOARDING_STEPS[step - 1]!)}
-                  </p>
-                  <div className="flex gap-1.5" aria-hidden>
-                    {[1, 2, 3, 4].map((n) => (
-                      <div key={n} className={`h-1.5 flex-1 rounded-full ${n <= step ? "bg-emerald-600" : "bg-white/10"}`} />
-                    ))}
-                  </div>
-                </div>
-              )}
+              {step && <StepHeader step={step} className="mb-6 lg:hidden" />}
               <div className="mb-8">
                 <h1 className="font-display text-3xl font-bold tracking-tight text-white">{t(title)}</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-slate-400">{t(subtitle)}</p>
@@ -119,12 +145,12 @@ export function AuthLayout({
         </div>
       ) : (
         <div className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12">
-          <Link href="/" className="mb-8 flex items-center justify-center">
-            <GumaLogo on="light" className="h-11 dark:hidden" />
-            <GumaLogo on="dark" className="hidden h-11 dark:block" />
+          <Link href="/" className="mb-8 flex min-h-11 items-center justify-center" aria-label={homeLabel}>
+            {mark("h-11")}
           </Link>
 
           <div className="rounded-2xl glass-strong p-6 shadow-2xl shadow-black/40 sm:p-8">
+            {step && <StepHeader step={step} className="mb-6" />}
             <div className="mb-6 text-center">
               <h1 className="font-display text-2xl font-bold text-white">{t(title)}</h1>
               <p className="mt-2 text-sm text-slate-400">{t(subtitle)}</p>

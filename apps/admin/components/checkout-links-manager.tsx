@@ -127,6 +127,9 @@ const chipOn = "border-primary/60 bg-primary/15 text-foreground";
 const chipOff = "border-white/10 text-slate-300 hover:bg-white/[0.05]";
 const ghostBtn =
   "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/10 px-3 py-1.5 text-sm text-slate-200 transition hover:bg-white/[0.06] disabled:opacity-50";
+/** Share buttons are tapped on phones, so they get the full 44 px target. */
+const shareBtn =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/10 px-4 text-sm text-slate-200 transition hover:bg-white/[0.06] disabled:opacity-50";
 
 function useCopy() {
   const [copied, setCopied] = useState<string | null>(null);
@@ -875,11 +878,12 @@ export function SharePanelBody({ link, url, onShowQr }: { link: CheckoutLink; ur
   const [canNativeShare, setCanNativeShare] = useState(false);
   useEffect(() => setCanNativeShare(typeof navigator !== "undefined" && typeof navigator.share === "function"), []);
 
+  // The three apps most sellers share in. Messenger opens the app, so it only shows on phones; on a computer
+  // the phone's share sheet (Share…) stands in when the browser has one.
   const targets = [
-    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
     { label: "Messenger", href: `fb-messenger://share/?link=${encodeURIComponent(url)}`, mobileOnly: true },
+    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
     { label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(caption)}` },
-    { label: "Viber", href: `viber://forward?text=${encodeURIComponent(caption)}`, mobileOnly: true },
   ];
 
   return (
@@ -892,39 +896,19 @@ export function SharePanelBody({ link, url, onShowQr }: { link: CheckoutLink; ur
         <button
           type="button"
           onClick={() => void copy("url", url)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
         >
           {copied === "url" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied === "url" ? "Copied" : "Copy link"}
         </button>
       </div>
       <p className="text-sm text-emerald-300">{tip}</p>
-      {/* Phase 13: the same link tagged per channel, so Channels can tell TikTok from Facebook sales. */}
-      <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="link-channel-copies">
-        <span className="text-muted-foreground">Copy for:</span>
-        {(["tiktok", "facebook", "instagram", "messenger"] as const).map((ch) => {
-          let tagged = url;
-          try {
-            const u = new URL(url);
-            u.searchParams.set("ref", ch);
-            tagged = u.toString();
-          } catch {
-            tagged = `${url}${url.includes("?") ? "&" : "?"}ref=${ch}`;
-          }
-          return (
-            <button key={ch} type="button" className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1" onClick={() => void copy(`ref-${ch}`, tagged)}>
-              {copied === `ref-${ch}` ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              {ch === "tiktok" ? "TikTok" : ch === "facebook" ? "Facebook" : ch === "instagram" ? "Instagram" : "Messenger"}
-            </button>
-          );
-        })}
-      </div>
 
       <div className="flex flex-wrap gap-2">
         {canNativeShare && (
           <button
             type="button"
-            className={ghostBtn}
+            className={shareBtn}
             onClick={() => void navigator.share({ title: link.title, text: caption, url }).catch(() => undefined)}
           >
             <Share2 className="h-4 w-4" /> Share…
@@ -936,26 +920,62 @@ export function SharePanelBody({ link, url, onShowQr }: { link: CheckoutLink; ur
             href={t.href}
             target="_blank"
             rel="noreferrer"
-            className={`${ghostBtn} ${t.mobileOnly ? "sm:hidden" : ""}`}
+            className={`${shareBtn} ${t.mobileOnly ? "sm:hidden" : ""}`}
           >
             {t.label}
           </a>
         ))}
-        <button type="button" className={ghostBtn} onClick={onShowQr}>
-          <QrCode className="h-4 w-4" /> QR code
-        </button>
-        <SharePostImageButton code={link.code} items={link.items} url={url} className={ghostBtn} />
-        {canMarket && <CaptionsButton linkId={link.id} title={link.title} className={ghostBtn} />}
       </div>
-      <p className="text-xs text-muted-foreground">
-        Post image: a square photo with the price, link and QR — ready for your Facebook or IG post.
-      </p>
+
+      <details className="group rounded-xl border border-white/10" data-testid="more-share">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-medium text-slate-200 [&::-webkit-details-marker]:hidden">
+          More ways to share
+          <ChevronDown aria-hidden className="h-4 w-4 text-slate-400 transition group-open:rotate-180" />
+        </summary>
+        <div className="space-y-4 border-t border-white/10 p-4">
+          <div className="flex flex-wrap gap-2">
+            <a href={`viber://forward?text=${encodeURIComponent(caption)}`} target="_blank" rel="noreferrer" className={`${shareBtn} sm:hidden`}>
+              Viber
+            </a>
+            <button type="button" className={shareBtn} onClick={onShowQr}>
+              <QrCode className="h-4 w-4" /> QR code
+            </button>
+            <SharePostImageButton code={link.code} items={link.items} url={url} className={shareBtn} />
+            {canMarket && <CaptionsButton linkId={link.id} title={link.title} className={shareBtn} />}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Post image: a square photo with the price, link and QR — ready for your Facebook or IG post.
+          </p>
+          {/* Phase 13: the same link tagged per channel, so Channels can tell TikTok from Facebook sales. */}
+          <div data-testid="link-channel-copies">
+            <p className="text-xs text-muted-foreground">Copy a link that tracks which app the sale came from:</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {(["tiktok", "facebook", "instagram", "messenger"] as const).map((ch) => {
+                let tagged = url;
+                try {
+                  const u = new URL(url);
+                  u.searchParams.set("ref", ch);
+                  tagged = u.toString();
+                } catch {
+                  tagged = `${url}${url.includes("?") ? "&" : "?"}ref=${ch}`;
+                }
+                return (
+                  <button key={ch} type="button" className={shareBtn} onClick={() => void copy(`ref-${ch}`, tagged)}>
+                    {copied === `ref-${ch}` ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                    {ch === "tiktok" ? "TikTok" : ch === "facebook" ? "Facebook" : ch === "instagram" ? "Instagram" : "Messenger"}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </details>
 
       <div>
         <p className="text-xs text-muted-foreground">Ready-made caption</p>
         <div className="mt-1 flex items-start gap-2 rounded-xl border border-white/10 bg-black/20 p-3">
           <p className="min-w-0 flex-1 whitespace-pre-line break-all text-sm">{caption}</p>
-          <button type="button" className={ghostBtn} onClick={() => void copy("caption", caption)}>
+          <button type="button" className={shareBtn} onClick={() => void copy("caption", caption)}>
             {copied === "caption" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             {copied === "caption" ? "Copied" : "Copy"}
           </button>

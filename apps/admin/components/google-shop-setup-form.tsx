@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { AuthError, AuthLayout, AuthSubmitButton } from "@/components/auth-layout";
 import { BusinessFields, EMPTY_BUSINESS, validateBusiness, type BusinessForm } from "@/components/business-step";
 
-/** Google sign-up, step 1 of 4 — "Your business" (plan §9). */
+/** Google sign-up, step 2 of 5 — "Your business" (plan §9). */
 export function GoogleShopSetupForm() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -72,9 +72,10 @@ export function GoogleShopSetupForm() {
   return (
     <AuthLayout
       wide
-      step={1}
+      brand="gumakart"
+      step={2}
       title="Your business"
-      subtitle={email ? `Step 1 of 4 · Signed in as ${email}` : "Step 1 of 4"}
+      subtitle={email ? `Signed in as ${email}` : "Tell us about your shop"}
     >
       <form onSubmit={handleSubmit} className="space-y-6">
         <AuthError message={error} />

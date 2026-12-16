@@ -172,11 +172,12 @@ export function SignupWizard() {
   return (
     <AuthLayout
       wide={step === 3}
-      step={step === 3 ? 1 : undefined}
+      brand="gumakart"
+      step={step === 3 ? 2 : 1}
       title={step === 3 ? "Your business" : "Start your shop free"}
       subtitle={
         step === 1
-          ? "Create your account with Google or email"
+          ? "Create your Guma One account with Google or email"
           : step === 2
             ? "Confirm your email"
             : "Tell us about your shop"
@@ -257,7 +258,7 @@ export function SignupWizard() {
                 placeholder="••••••"
               />
             </AuthField>
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-sm text-slate-400">
               <button
                 type="button"
                 onClick={() => {
@@ -265,7 +266,7 @@ export function SignupWizard() {
                   setCode("");
                   setNotice(null);
                 }}
-                className="hover:text-white"
+                className="min-h-11 hover:text-white"
               >
                 {t("Wrong email? Change it")}
               </button>
@@ -273,7 +274,7 @@ export function SignupWizard() {
                 type="button"
                 disabled={resendIn > 0 || loading}
                 onClick={handleResend}
-                className="font-medium text-emerald-400 hover:underline disabled:cursor-not-allowed disabled:text-slate-500 disabled:no-underline"
+                className="min-h-11 font-medium text-emerald-400 hover:underline disabled:cursor-not-allowed disabled:text-slate-500 disabled:no-underline"
               >
                 {resendIn > 0 ? t("Resend code in {seconds}s", { seconds: resendIn }) : t("Resend code")}
               </button>

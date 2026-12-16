@@ -71,7 +71,7 @@ export function BusinessCategoryPicker({
                 key={label}
                 type="button"
                 onClick={() => onChange(label)}
-                className={`rounded-full border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
                   active
                     ? "border-emerald-700 bg-emerald-700 text-white"
                     : "border-border bg-card text-foreground hover:border-emerald-400"

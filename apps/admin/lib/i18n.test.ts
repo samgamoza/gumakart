@@ -25,8 +25,8 @@ describe("Taglish dictionary", () => {
   it("falls back to English and fills in values", () => {
     assert.equal(translate("tl", "A sentence nobody translated"), "A sentence nobody translated");
     assert.equal(translate("en", "Orders"), "Orders");
-    assert.equal(translate("tl", "Step {step} of 4", { step: 2 }), "Step 2 ng 4");
-    assert.equal(translate("en", "Step {step} of 4", { step: 2 }), "Step 2 of 4");
+    assert.equal(translate("tl", "Step {step} of {total}", { step: 2, total: 5 }), "Step 2 ng 5");
+    assert.equal(translate("en", "Step {step} of {total}", { step: 2, total: 5 }), "Step 2 of 5");
   });
 
   it("keeps every {value} from the English line", () => {

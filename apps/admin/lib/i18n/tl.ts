@@ -211,7 +211,7 @@ export const TL: Record<string, string> = {
 
   /* ── Sign up ── */
   "Start your shop free": "Simulan ang shop mo nang libre",
-  "Create your account with Google or email": "Gumawa ng account gamit ang Google o email",
+  "Create your Guma One account with Google or email": "Gumawa ng Guma One account gamit ang Google o email",
   "Confirm your email": "I-confirm ang email mo",
   "Tell us about your shop": "Ikuwento ang shop mo",
   "Sign up with Google": "Mag-sign up gamit ang Google",
@@ -239,7 +239,8 @@ export const TL: Record<string, string> = {
   "Set up your shop once. Then send one checkout link and let buyers finish on their own.":
     "I-set up ang shop mo nang isang beses. Tapos magpadala ng isang checkout link at hayaang tapusin ng buyers ang order nila.",
   "Setup progress": "Progress ng setup",
-  "Step {step} of 4": "Step {step} ng 4",
+  "Step {step} of {total}": "Step {step} ng {total}",
+  "Your account": "Ang account mo",
   "Your business": "Ang negosyo mo",
   "First product": "Unang product",
   "How you get paid": "Paano ka babayaran",
@@ -250,9 +251,9 @@ export const TL: Record<string, string> = {
   "You get paid directly": "Direkta kang binabayaran",
   "Buyers pay by GCash, Maya or cash on delivery. Guma never holds your money.":
     "Nagbabayad ang buyers gamit ang GCash, Maya o cash on delivery. Hindi kailanman hinahawakan ng Guma ang pera mo.",
-  "Four short steps": "Apat na maiikling step",
-  "Your business, first product, payments, then your link is ready to share.":
-    "Ang negosyo mo, unang product, bayad, tapos handa nang i-share ang link mo.",
+  "Five short steps": "Limang maiikling step",
+  "Your account, your business, first product, payments, then your link is ready to share.":
+    "Ang account mo, ang negosyo mo, unang product, bayad, tapos handa nang i-share ang link mo.",
   "Shop or business name": "Pangalan ng shop o negosyo",
   "Mobile number": "Mobile number",
   "Your page or chat link (optional)": "Link ng page o chat mo (optional)",
