@@ -12,9 +12,10 @@ revocation.
 Live since 16 December 2026 on `https://admin.guma.one`: `OIDC_ISSUER` and `OIDC_SIGNING_KEY`
 are stored as secrets on the `gumakart-admin` Worker only (key id `gk-2026-12-16-55c5b09b`; the
 private key exists nowhere else, so replacing it means generating a new one). `OIDC_CLIENTS`
-(also a secret there) registers one app: `gumaads`, callback
-`https://guma-ai-studio.vercel.app/auth/callback`. GumaAds itself is not switched over yet: its
-Vercel project still needs the three settings under "Connecting GumaAds".
+(also a secret there) registers one app, `gumaads`, with two callbacks:
+`https://gumaads.vercel.app/auth/callback` and the older
+`https://guma-ai-studio.vercel.app/auth/callback`. GumaAds signs in with Guma One since
+16 December 2026; its demo sign-in is off in production.
 
 ## How it works
 
