@@ -6,7 +6,7 @@ export const company = {
   privacy: "privacy@guma.one",
   /** Placeholder phone — replace with the real business line when available. */
   phone: "",
-  address: "Metro Manila, Philippines",
+  address: "Porac, Pampanga, Philippines",
   /** Explicit pending state — do not invent SEC/TIN numbers. */
   registry: "SEC & BIR registration pending — legal entity details will be published here when issued.",
 };
