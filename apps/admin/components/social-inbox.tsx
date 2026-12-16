@@ -379,7 +379,7 @@ function Conversation({ threadId, onBack, onChanged }: { threadId: string; onBac
       {thread.aiPaused && (
         <div data-testid="inbox-ai-paused" className="flex flex-wrap items-center gap-2 border-b border-amber-400/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
           <Sparkles className="h-3.5 w-3.5" />
-          <span className="min-w-0 flex-1">AI sales closer is paused here{thread.escalationReason ? ` — ${thread.escalationReason}` : ""}. You're handling this chat.</span>
+          <span className="min-w-0 flex-1">GumaChat is paused here{thread.escalationReason ? ` — ${thread.escalationReason}` : ""}. You're handling this chat.</span>
           <Button
             type="button"
             size="sm"
@@ -389,7 +389,7 @@ function Conversation({ threadId, onBack, onChanged }: { threadId: string; onBac
               await load();
             }}
           >
-            Let AI continue
+            Let GumaChat continue
           </Button>
         </div>
       )}

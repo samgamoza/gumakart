@@ -2063,8 +2063,11 @@ export const socialAccounts = pgTable(
     wabaId: varchar("waba_id", { length: 64 }),
     /** AI suite (0047): per-account webhook verify token (WhatsApp / TikTok bridge), sealed. */
     webhookTokenSealed: text("webhook_token_sealed"),
-    /** AI suite (0049): 'auto' = the AI closer answers DMs (Pro Live+), 'off' = seller only. */
-    aiCloserMode: varchar("ai_closer_mode", { length: 8 }).$type<"auto" | "off">().default("auto").notNull(),
+    /**
+     * 'auto' = GumaChat answers DMs on its own (Pro Live+); 'off' = it only drafts, the seller sends.
+     * 0056: a newly connected Page or number starts 'off'. The seller turns auto-replies on in Channels.
+     */
+    aiCloserMode: varchar("ai_closer_mode", { length: 8 }).$type<"auto" | "off">().default("off").notNull(),
     status: varchar("status", { length: 16 }).$type<ChannelAccountStatus>().default("connected").notNull(),
     lastError: varchar("last_error", { length: 300 }),
     connectedAt: timestamp("connected_at", { withTimezone: true }).defaultNow().notNull(),

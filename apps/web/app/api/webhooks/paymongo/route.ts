@@ -102,7 +102,8 @@ export async function POST(request: Request) {
   try {
     const isPaid = eventType === "payment.paid" || eventType === "checkout_session.payment.paid";
     if (isPaid && intentId) {
-      const paidFacts = { amountCentavos: parsed?.amountCentavos, currency: parsed?.currency };
+      // requireAmount: a "paid" event with no readable amount is flagged for the seller, never confirmed.
+      const paidFacts = { amountCentavos: parsed?.amountCentavos, currency: parsed?.currency, requireAmount: true };
       let result = await markOrderPaidByIntent(intentId, paymentId, event, paidFacts);
       if (!result.ok && parsed?.sessionId && parsed.sessionId !== intentId) {
         // Session created before PayMongo assigned an intent — we stored the session id.

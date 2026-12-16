@@ -762,7 +762,8 @@ export async function markOrderPaidByIntent(
   gatewayIntentId: string,
   gatewayPaymentId?: string,
   rawWebhookJson?: unknown,
-  paid?: { amountCentavos?: number; currency?: string }
+  /** requireAmount: refuse to confirm when the event has no readable amount (set by the gateway webhook). */
+  paid?: { amountCentavos?: number; currency?: string; requireAmount?: boolean }
 ): Promise<MarkOrderPaidResult> {
   const db = getDb();
   let applied: Awaited<ReturnType<typeof applyOrderActionInTx>> | null = null;
@@ -790,16 +791,22 @@ export async function markOrderPaidByIntent(
     // a second charge on an order that is already paid is never confirmed —
     // it is kept as a flagged row for the seller to refund.
     const expectedCentavos = Math.round(Number(txn.amount) * 100);
-    if (!wasPaid && paid?.amountCentavos !== undefined && paid.amountCentavos !== expectedCentavos) {
+    // Fail closed (GumaChat review, 16 December 2026): a caller that must prove the amount (the
+    // gateway webhook) is never confirmed on a "paid" event that carries no readable amount.
+    const amountMissing = paid?.requireAmount === true && paid.amountCentavos === undefined;
+    if (!wasPaid && paid && (amountMissing || (paid.amountCentavos !== undefined && paid.amountCentavos !== expectedCentavos))) {
+      const reason = amountMissing
+        ? `amount missing from the gateway event; expected ${expectedCentavos}`
+        : `amount mismatch: gateway ${paid.amountCentavos} vs expected ${expectedCentavos}`;
       await tx
         .update(paymentTransactions)
-        .set({ status: "failed", gatewayPaymentId: gatewayPaymentId ?? txn.gatewayPaymentId, failureReason: `amount mismatch: gateway ${paid.amountCentavos} vs expected ${expectedCentavos}`.slice(0, 255), ...(rawWebhookJson !== undefined ? { rawWebhookJson } : {}) })
+        .set({ status: "failed", gatewayPaymentId: gatewayPaymentId ?? txn.gatewayPaymentId, failureReason: reason.slice(0, 255), ...(rawWebhookJson !== undefined ? { rawWebhookJson } : {}) })
         .where(eq(paymentTransactions.id, txn.id));
       await insertOutboxEvent(tx, {
         name: "Order.PaymentMismatch.V1",
         tenantId: order.tenantId,
         idempotencyKey: `Order.PaymentMismatch.V1:${txn.id}:${gatewayPaymentId ?? "none"}`,
-        data: { tenantId: order.tenantId, orderId: order.id, orderNumber: order.orderNumber, expectedCentavos, gotCentavos: paid.amountCentavos, currency: paid.currency ?? null },
+        data: { tenantId: order.tenantId, orderId: order.id, orderNumber: order.orderNumber, expectedCentavos, gotCentavos: paid.amountCentavos ?? null, currency: paid.currency ?? null },
       });
       return { ok: true, orderId: order.id, orderNumber: order.orderNumber, tenantId: order.tenantId, total: order.total, transitioned: false, amountMismatch: true } as MarkOrderPaidResult;
     }

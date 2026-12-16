@@ -393,6 +393,13 @@
       "when": 1788600000000,
       "tag": "0055_deal_pipeline",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1788700000000,
+      "tag": "0056_gumachat_drafts_by_default",
+      "breakpoints": true
     }
   ]
 }

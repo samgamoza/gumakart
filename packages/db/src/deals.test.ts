@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { after, before, describe, it } from "node:test";
 import { eq, inArray } from "drizzle-orm";
 import { closeDb, getDb } from "./client";
-import { getActiveDealForThread, getOrCreateActiveDeal, linkThreadToCustomerByPhone, listCustomerChatIdentities, listDealsForBoard, moveDeal, syncDealsFromOrders } from "./queries/deals";
+import { getActiveDealForThread, getOrCreateActiveDeal, linkThreadToCustomerByPhone, listCustomerChatIdentities, listDealsForBoard, moveDeal, noteDealProgress, syncDealsFromOrders } from "./queries/deals";
 import { createOrderForTenant } from "./queries/orders";
 import { createPrefilledChatCheckoutLink } from "./queries/social-automation";
 import { recordSocialMessage, upsertSocialAccount } from "./queries/social-inbox";
@@ -308,5 +308,21 @@ describe("order orchestrator: deals follow the shop's links and orders", () => {
 
     await syncDealsFromOrders();
     assert.equal((await db.select().from(deals).where(eq(deals.socialThreadId, threadId))).length, 1, "a cancelled order does not start a new deal");
+  });
+});
+
+describe("qualify and quote as the chat gets there", () => {
+  it("moves a deal forward only, and never pulls back one that is waiting for payment", async () => {
+    const thread = await chat(shop.id, accounts.messenger, "messenger", `psid-q-${run}`);
+    assert.equal(await noteDealProgress(shop.id, thread, "INTERESTED"), "INTERESTED", "the chat's deal is made and qualified");
+    assert.equal(await noteDealProgress(shop.id, thread, "INTERESTED"), "INTERESTED", "asking again changes nothing");
+    assert.equal(await noteDealProgress(shop.id, thread, "QUOTED"), "QUOTED");
+    assert.equal(await noteDealProgress(shop.id, thread, "INTERESTED"), "QUOTED", "a later product question does not undo the quote");
+
+    const deal = (await getActiveDealForThread(shop.id, thread))!;
+    await moveDeal(shop.id, deal.id, "PAYMENT_PENDING");
+    assert.equal(await noteDealProgress(shop.id, thread, "QUOTED"), "PAYMENT_PENDING");
+    assert.equal(await noteDealProgress(other.id, thread, "INTERESTED"), null, "another shop cannot touch this chat");
+    assert.equal((await db.select().from(deals).where(eq(deals.socialThreadId, thread))).length, 1);
   });
 });

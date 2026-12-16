@@ -4,6 +4,8 @@
 **Date:** 2026-07-12  
 **Authority:** Highest priority for all product and engineering decisions
 
+> **Naming, as decided on 15 December 2026.** The product this constitution governs is **GumaKart**, the one entry point to **Guma OS**. Guma OS is the umbrella name on guma.one and is not a separate product. "GUMA ai-Commerce" below is this product's earlier name: read it as GumaKart. Two AIs work inside GumaKart under the rule on this page: **GumaChat**, the buyer-facing AI (messenger, Taglish closer, order orchestrator), and **GUMA Workspace**, the back-office AI (marketing, SEO, pricing). The principles here are unchanged. Map of GumaChat: `docs/GUMACHAT-LAYER-2026-12.md`.
+
 ---
 
 ## Core identity

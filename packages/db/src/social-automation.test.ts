@@ -70,6 +70,8 @@ before(async () => {
   const [bv] = await db.insert(productVariants).values({ productId: b!.id, title: "Default", price: "180.00", stockQty: 0, sku: `FLAN-${run}` }).returning();
   const acc = await upsertSocialAccount({ tenantId: shop.id, platform: "messenger", externalId: `page-${run}`, name: "Ube Page", pageId: `page-${run}`, accessTokenSealed: null, status: "mock" });
   const acc2 = await upsertSocialAccount({ tenantId: starter.id, platform: "messenger", externalId: `page-s-${run}`, name: "Starter Page", pageId: `page-s-${run}`, accessTokenSealed: null, status: "mock" });
+  // 0056: a new Page starts with auto-replies off; these tests are about the closer running.
+  await setSocialAccountCloserMode(shop.id, acc.id, "auto");
   Object.assign(ids, { tracked: a!.id, trackedVar: av!.id, untracked: b!.id, untrackedVar: bv!.id, account: acc.id, starterAccount: acc2.id });
 });
 

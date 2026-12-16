@@ -22,6 +22,7 @@ import {
   deletePushSubscriptions,
   ensureSocialThread,
   getThreadBuyerOrderCount,
+  noteDealProgress,
   findChatInventory,
   findCommentRule,
   findSocialAccountByExternal,
@@ -313,6 +314,8 @@ export function buildCloserTools(input: {
       const text = typeof args.product_query === "string" ? args.product_query.slice(0, 120) : undefined;
       const found = await findChatInventory(tenantId, id ? { productId: id } : { text });
       if (!found.length) return { found: false, note: "No matching active product. Ask the buyer to describe it or escalate." };
+      // GumaChat pipeline, step 2 (Qualify): the buyer asked about a product the shop really sells.
+      await noteDealProgress(tenantId, threadId, "INTERESTED").catch(() => undefined);
       return {
         found: true,
         products: found.map((p) => ({
@@ -341,6 +344,8 @@ export function buildCloserTools(input: {
         freeDeliveryMin: shop.freeDeliveryMin,
       });
       await mergeThreadAiContext(tenantId, threadId, { buyerArea: dropoff });
+      // GumaChat pipeline, step 3 (Quote): the buyer now has a price and a delivery fee.
+      await noteDealProgress(tenantId, threadId, "QUOTED").catch(() => undefined);
       return { ok: true, provider: q.provider, fee: q.fee, eta_minutes: q.etaMinutes, live_quote: q.isLive, free: q.free, free_delivery_min: q.freeDeliveryMin };
     },
     async create_prefilled_checkout_link(args) {

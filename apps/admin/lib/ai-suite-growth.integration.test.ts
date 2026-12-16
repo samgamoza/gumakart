@@ -42,6 +42,9 @@ before(async () => {
   await d.insert(db.productVariants).values({ productId: p!.id, title: "Default", price: "180.00", stockQty: 0, sku: `P45I-${run}` });
   const m = await db.upsertSocialAccount({ tenantId: t!.id, platform: "messenger", externalId: `pgi-${run}`, name: "Page", pageId: `pgi-${run}`, accessTokenSealed: null, status: "mock" });
   const w = await db.upsertSocialAccount({ tenantId: t!.id, platform: "whatsapp", externalId: `wai-${run}`, name: "WA", pageId: null, accessTokenSealed: null, status: "mock" });
+  // 0056: a new Page or number starts with auto-replies off; keep these tests on the mode they were written for.
+  await db.setSocialAccountCloserMode(t!.id, m.id, "auto");
+  await db.setSocialAccountCloserMode(t!.id, w.id, "auto");
   Object.assign(ids, { tenant: t!.id, product: p!.id, messenger: m.id, whatsapp: w.id });
 });
 

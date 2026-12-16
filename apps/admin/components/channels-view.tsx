@@ -239,7 +239,7 @@ export function ChannelsView() {
                     await load();
                   }}
                 >
-                  AI closer: {a.aiCloserMode === "off" ? "off" : "on"}
+                  GumaChat auto-replies: {a.aiCloserMode === "off" ? "off" : "on"}
                 </button>
                 <button
                   type="button"

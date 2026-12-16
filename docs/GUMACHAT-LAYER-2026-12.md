@@ -25,8 +25,8 @@ the only place that knows the order and which moves are legal; every change goes
 | Step | Stage | Set when |
 | --- | --- | --- |
 | 1 Capture | `NEW_LEAD` | The chat's first deal is made |
-| 2 Qualify | `INTERESTED` | Not set automatically yet |
-| 3 Quote | `QUOTED` | Not set automatically yet |
+| 2 Qualify | `INTERESTED` | The buyer asks about a product the shop sells (AI looks it up), or the seller sends a product card |
+| 3 Quote | `QUOTED` | The AI gives the buyer a delivery quote |
 | 4 Collect | `PAYMENT_PENDING` | A checkout link is sent in the chat, by the AI or by hand |
 | 5 Fulfil | `CLOSED_WON` | The buyer places or pays the order |
 | 6 Retain | `FULFILLED` | The order is delivered or completed |
@@ -35,6 +35,16 @@ the only place that knows the order and which moves are legal; every change goes
 The two-minute chat job (`/api/cron/social-ai`) runs the sync, so a deal moves within two
 minutes of the event. The older `social_threads.conversion_status` is kept in step for
 existing screens.
+
+## Drafts by default
+
+A newly connected Page, Instagram account or WhatsApp number starts with auto-replies off
+(migration `0056_gumachat_drafts_by_default`): GumaChat drafts through "Suggest replies" and the
+seller sends. The seller turns auto-replies on per channel in Channels, on plans that include the
+closer. Channels connected before 16 December 2026 keep the setting they had.
+
+Not covered by that switch: the 30-minute reminder for an unpaid checkout link and the review
+request after delivery still send on their own.
 
 ## One buyer, one record
 

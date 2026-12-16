@@ -1,4 +1,4 @@
-# GUMA ai-Commerce Architecture
+# GumaKart Architecture
 
 **Status:** Living document (Phase 0–4 breadth in progress)  
 **Stack of record:** Next.js 15 · React 19 · **Drizzle ORM** · Neon Postgres · pnpm + Turbo · **Inngest** (events) · **change_requests** (draft→approve→publish)  

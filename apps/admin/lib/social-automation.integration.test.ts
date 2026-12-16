@@ -69,6 +69,8 @@ before(async () => {
   const [p] = await d.insert(db.products).values({ tenantId: t!.id, title: "Ube Cheese Pandesal", slug: `ube-${run}`, status: "active", basePrice: "240.00", trackInventory: true }).returning();
   const [v] = await d.insert(db.productVariants).values({ productId: p!.id, title: "Box of 12", price: "240.00", stockQty: 20, sku: `P3-${run}` }).returning();
   const acc = await db.upsertSocialAccount({ tenantId: t!.id, platform: "messenger", externalId: `page-p3-${run}`, name: "P3 Page", pageId: `page-p3-${run}`, accessTokenSealed: null, status: "mock" });
+  // 0056: a new Page starts with auto-replies off; these tests are about the closer running.
+  await db.setSocialAccountCloserMode(t!.id, acc.id, "auto");
   await d.insert(db.socialAutomationRules).values({ tenantId: t!.id, productId: p!.id, triggerKeywords: ["HM", "MINE"], publicReplyTemplates: ["Check inbox po {name}!"] });
   Object.assign(ids, { tenant: t!.id, product: p!.id, variant: v!.id, account: acc.id });
 });

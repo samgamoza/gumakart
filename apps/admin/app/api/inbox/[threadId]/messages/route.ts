@@ -9,6 +9,7 @@ import {
   getSocialAccountForSend,
   getTenantSettings,
   InboxError,
+  noteDealProgress,
   setSocialMessageContent,
   type SalesChannel,
 } from "@gumakart/db";
@@ -120,6 +121,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ thr
     // Store what was actually sent (the draft body was a placeholder for cards/links).
     await setSocialMessageContent(session.tenantId, draft.messageId, { kind, body: preview, payload });
     if (!result.success) return NextResponse.json({ ok: false, error: result.error ?? "Meta didn't accept the message." }, { status: 502 });
+    // GumaChat pipeline, step 2 (Qualify): the seller showed the buyer a product. Links move the
+    // deal to "waiting for payment" in the two-minute chat job. Never fails the send.
+    if (kind === "product") await noteDealProgress(session.tenantId, threadId, "INTERESTED").catch(() => undefined);
     return NextResponse.json({ ok: true, mock: "mock" in result ? Boolean(result.mock) : false });
   } catch (error) {
     return channelFail(error, "inbox send");

@@ -584,3 +584,18 @@ export async function getThreadBuyerOrderCount(tenantId: string, threadId: strin
   `)) as unknown as Array<{ orders: number }>;
   return Number(rows[0]?.orders ?? 0);
 }
+
+/**
+ * Move a chat's deal forward to Qualify or Quote as the conversation gets there: the buyer
+ * asked about a real product (INTERESTED), or was given a delivery quote (QUOTED). Only ever
+ * moves forward, never touches a deal already waiting for payment or beyond, and makes the
+ * chat's deal if it has none. Returns the stage the deal is in afterwards, or null if the chat
+ * is gone.
+ */
+export async function noteDealProgress(tenantId: string, threadId: string, to: "INTERESTED" | "QUOTED"): Promise<DealStage | null> {
+  const deal = await getOrCreateActiveDeal(tenantId, threadId);
+  if (!deal) return null;
+  if (!canTransition(deal.stage, to) || deal.stage === to) return deal.stage;
+  const moved = await moveDeal(tenantId, deal.id, to);
+  return moved.ok ? moved.deal.stage : deal.stage;
+}
