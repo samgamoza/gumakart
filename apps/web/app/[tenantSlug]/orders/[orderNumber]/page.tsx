@@ -499,8 +499,8 @@ export default async function OrderTrackingPage({ params, searchParams }: PagePr
             <ul className="mt-3 space-y-2 text-sm">
               {[...order.history].reverse().map((entry, index) => (
                 <li key={index} className="flex justify-between gap-3">
-                  <span className="capitalize text-gray-700">
-                    {String(entry.status).replace(/_/g, " ")}
+                  <span className="text-gray-700">
+                    <span className="capitalize">{String(entry.status).replace(/_/g, " ")}</span>
                     {entry.note ? (
                       <span className="block text-xs text-gray-400">{entry.note}</span>
                     ) : null}

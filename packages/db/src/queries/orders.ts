@@ -545,7 +545,10 @@ export async function createOrderForTenant(input: CreateOrderInput): Promise<Cre
         status: initialStatus,
         event: "create",
         toState: describeStates(initialFacts),
-        note: isCod ? "Order placed (Cash on Delivery)" : "Order placed, awaiting payment",
+        // Cash on a pickup order is paid at the counter, not to a rider.
+        note: isCod
+          ? input.deliveryType === "pickup" ? "Order placed (cash on pickup)" : "Order placed (cash on delivery)"
+          : "Order placed, awaiting payment",
       })
       .returning({ id: orderStatusHistory.id });
 
