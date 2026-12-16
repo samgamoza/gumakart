@@ -46,6 +46,7 @@ interface SessionUser {
   displayName: string;
   email: string;
   emailVerified: boolean;
+  phoneVerified?: boolean;
   tenantStatus?: string;
   supportAccess?: boolean;
   partnerAccess?: { partnerName: string; shopName: string } | null;
@@ -571,7 +572,7 @@ export function AdminShell({
           </div>
         </header>
 
-        {user && !user.emailVerified && pathname !== "/onboarding" ? (
+        {user && !user.emailVerified && !user.phoneVerified && pathname !== "/onboarding" ? (
           <div className="border-b border-white/[0.08] bg-white/[0.03] px-4 py-2 text-sm text-slate-300 lg:px-6">
             {t("Verify your email to unlock all features.")}{" "}
             <Link href="/onboarding" className="font-medium text-slate-100 underline underline-offset-2">

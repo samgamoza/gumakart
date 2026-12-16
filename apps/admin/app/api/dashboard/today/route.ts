@@ -7,7 +7,7 @@ export async function GET() {
   try {
     const session = await requireTenantSession({ allowSuspended: true });
     const [today, lowStock] = await Promise.all([
-      getSellerToday(session.tenantId, { emailVerified: Boolean(session.emailVerified) }),
+      getSellerToday(session.tenantId, { emailVerified: Boolean(session.emailVerified || session.phoneVerified) }),
       getLowStockSummary(session.tenantId).catch((error) => {
         console.error("[dashboard/today] low stock", error);
         return null;

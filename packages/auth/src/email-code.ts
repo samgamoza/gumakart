@@ -1,7 +1,7 @@
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { and, desc, eq, gt, isNull, lt, sql } from "drizzle-orm";
 import { SignJWT, jwtVerify } from "jose";
-import { emailVerificationCodes, getDb } from "@gumakart/db";
+import { emailVerificationCodes, getDb, normalizePhMobile } from "@gumakart/db";
 import { AuthError } from "./types";
 
 /**
@@ -16,7 +16,21 @@ import { AuthError } from "./types";
  * (proof the email is verified) that /api/auth/signup requires.
  */
 
-export type EmailCodePurpose = "signup" | "verify" | "reset" | "enroll";
+export type EmailCodePurpose = "signup" | "verify" | "reset" | "enroll" | "login";
+
+/**
+ * Texted codes use the same table, keyed "tel:09XXXXXXXXX" in the email column, so they get the same
+ * hashing, expiry, cooldown, attempt cap and single use. Returns null for anything that isn't a PH mobile.
+ */
+export function phoneCodeKey(rawPhone: string): string | null {
+  const phone = normalizePhMobile(rawPhone);
+  return phone ? `tel:${phone}` : null;
+}
+
+/** "tel:09171234567" → "09171234567"; null when the key is an email. */
+export function phoneFromCodeKey(key: string): string | null {
+  return key.startsWith("tel:") ? key.slice(4) : null;
+}
 
 export const EMAIL_CODE_TTL_SECONDS = 10 * 60;
 export const EMAIL_CODE_RESEND_SECONDS = 60;
@@ -173,7 +187,7 @@ function ticketKey(): Uint8Array {
   return new TextEncoder().encode(secretString());
 }
 
-/** Proof (30 min) that this email passed the signup code. */
+/** Proof (30 min) that this email, or this phone (its "tel:" key), passed the signup code. */
 export async function createSignupTicket(rawEmail: string): Promise<string> {
   return new SignJWT({ purpose: "signup_ticket", email: normalizeCodeEmail(rawEmail) })
     .setProtectedHeader({ alg: "HS256" })
@@ -203,6 +217,8 @@ export function verificationCodeEmail(code: string, purpose: EmailCodePurpose): 
       ? "Use this code to confirm you are setting up two-factor sign-in for your Guma ops account:"
       : purpose === "signup"
       ? "Use this code to finish creating your Guma One shop:"
+      : purpose === "login"
+      ? "Use this code to sign in to your Guma One shop:"
       : purpose === "reset"
         ? "Use this code to reset your Guma One password:"
         : "Use this code to verify your Guma One email:";

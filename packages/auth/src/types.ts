@@ -18,6 +18,8 @@ export interface SessionUser {
   tenantName: string | null;
   displayName: string;
   emailVerified: boolean;
+  /** Mobile-number accounts: the phone passed a texted code. Counts as a confirmed contact, like emailVerified. */
+  phoneVerified?: boolean;
   needsShopSetup: boolean;
   /** Mirrors users.session_version; tokens with an older value are revoked. */
   sessionVersion: number;
@@ -47,9 +49,16 @@ export interface SessionPayload extends SessionUser {
 }
 
 export interface RegisterSellerInput {
-  email: string;
-  password: string;
-  displayName: string;
+  /** Email or phone (or both): sign-up starts with one of them, proven by a one-time code. */
+  email?: string | null;
+  /** PH mobile, any common format; stored as 09XXXXXXXXX. */
+  phone?: string | null;
+  /** Optional: code-only accounts sign in with a one-time code instead. */
+  password?: string | null;
+  /** Optional: defaults to the shop name; the seller can change it in settings. */
+  displayName?: string | null;
+  /** Set when the phone was already proven (texted signup code); stamps phone_verified_at. */
+  phoneVerified?: boolean;
   shopName: string;
   /** Optional: generated from the shop name when left out (plan §9). */
   shopSlug?: string;
@@ -96,6 +105,10 @@ export class AuthError extends Error {
       | "INVALID_TOKEN"
       | "VALIDATION"
       | "USE_GOOGLE"
+      | "USE_CODE"
+      | "PHONE_TAKEN"
+      | "INVALID_PHONE"
+      | "SMS_UNAVAILABLE"
       | "SHOP_ALREADY_SETUP"
       | "ACCOUNT_SUSPENDED"
       | "ACCOUNT_REMOVED"

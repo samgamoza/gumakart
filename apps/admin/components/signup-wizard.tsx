@@ -10,20 +10,31 @@ import {
   AuthSubmitButton,
   authInputClassName,
 } from "@/components/auth-layout";
-import { PasswordInput } from "@/components/password-input";
 import { AuthDivider, GoogleSignInButton } from "@/components/google-sign-in-button";
 import { BusinessFields, EMPTY_BUSINESS, validateBusiness, type BusinessForm } from "@/components/business-step";
+import { PhMobileInput, TermsNote, toLocalPhMobile } from "@/components/code-sign-in-fields";
 import { useT } from "@/lib/i18n/client";
 import { capturePartnerRef, clearPartnerRef } from "@/lib/partner-ref";
 
-export function SignupWizard() {
+type Method = "phone" | "email";
+
+/**
+ * Sign-up in three screens: (1) one field — mobile number, or email — or Google; (2) the 6-digit code;
+ * (3) your business. No password and no name up front: the name defaults to the shop name, and
+ * code-only sellers sign in with a fresh code. `smsEnabled` is false until texts can be sent
+ * (SEMAPHORE_API_KEY); then email leads.
+ */
+export function SignupWizard({ smsEnabled }: { smsEnabled: boolean }) {
   const router = useRouter();
   const t = useT();
   const [step, setStep] = useState(1);
+  const [method, setMethod] = useState<Method>(smsEnabled ? "phone" : "email");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [business, setBusiness] = useState<BusinessForm>(EMPTY_BUSINESS);
-  // Email confirmation (step 2)
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  // Code (step 2)
   const [code, setCode] = useState("");
   const [ticket, setTicket] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -40,29 +51,26 @@ export function SignupWizard() {
       .catch(() => null);
   }, []);
 
-  const [form, setForm] = useState({
-    displayName: "",
-    email: "",
-    password: "",
-  });
-
   useEffect(() => {
     if (resendIn <= 0) return;
     const timer = setTimeout(() => setResendIn((s) => s - 1), 1000);
     return () => clearTimeout(timer);
   }, [resendIn]);
 
-  function updateField<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
-    setForm((current) => ({ ...current, [key]: value }));
-    // A different email needs a fresh code.
-    if (key === "email") setTicket(null);
+  const identity = method === "phone" ? { phone } : { email };
+  const shownTo = method === "phone" ? phone : email;
+
+  function switchMethod(next: Method) {
+    setMethod(next);
+    setTicket(null);
+    setError(null);
   }
 
   async function sendCode(): Promise<boolean> {
     const res = await fetch("/api/auth/signup/start", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: form.email, password: form.password, displayName: form.displayName }),
+      body: JSON.stringify(identity),
     });
     const data = await res.json();
     if (!data.ok) {
@@ -72,8 +80,10 @@ export function SignupWizard() {
     setCode(data.devCode ?? "");
     setNotice(
       data.devCode
-        ? t("Dev mode: email isn't set up, so your code is {code}.", { code: data.devCode })
-        : t("We sent a 6-digit code to {email}. It expires in 10 minutes.", { email: form.email })
+        ? t("Dev mode: nothing was sent, so your code is {code}.", { code: data.devCode })
+        : method === "phone"
+          ? t("We texted a 6-digit code to {to}. It expires in 10 minutes.", { to: shownTo })
+          : t("We sent a 6-digit code to {email}. It expires in 10 minutes.", { email: shownTo })
     );
     setResendIn(60);
     return true;
@@ -117,7 +127,7 @@ export function SignupWizard() {
         const res = await fetch("/api/auth/signup/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: form.email, code }),
+          body: JSON.stringify({ ...identity, code }),
         });
         const data = await res.json();
         if (!data.ok) {
@@ -126,6 +136,8 @@ export function SignupWizard() {
         }
         setTicket(data.ticket);
         setNotice(null);
+        // The number they just proved is the one new-order alerts go to; they can change it.
+        if (method === "phone" && !business.mobile) setBusiness((b) => ({ ...b, mobile: toLocalPhMobile(phone) }));
         setStep(3);
       } catch {
         setError("Something went wrong. Please try again.");
@@ -146,7 +158,7 @@ export function SignupWizard() {
       const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, ...business, chatUrl: business.chatUrl || undefined, ticket, partnerCode: partnerRef?.code }),
+        body: JSON.stringify({ ...business, chatUrl: business.chatUrl || undefined, ticket, partnerCode: partnerRef?.code }),
       });
       const data = await res.json();
 
@@ -169,6 +181,8 @@ export function SignupWizard() {
     }
   }
 
+  const linkBtn = "inline-flex min-h-11 items-center hover:text-white";
+
   return (
     <AuthLayout
       wide={step === 3}
@@ -177,9 +191,13 @@ export function SignupWizard() {
       title={step === 3 ? "Your business" : "Start your shop free"}
       subtitle={
         step === 1
-          ? "Create your Guma One account with Google or email"
+          ? smsEnabled
+            ? "Your Guma One account — just your mobile number"
+            : "Create your Guma One account with Google or email"
           : step === 2
-            ? "Confirm your email"
+            ? method === "phone"
+              ? "Enter the code we texted you"
+              : "Confirm your email"
             : "Tell us about your shop"
       }
     >
@@ -188,54 +206,32 @@ export function SignupWizard() {
           {t("Invited by")} <strong>{partnerRef.name}</strong>{t(", a Guma One partner. You can give them access to help with your shop later, in Settings → Team.")}
         </p>
       )}
-      {step === 1 && (
-        <>
-          <GoogleSignInButton intent="signup" label={t("Sign up with Google")} />
-          <AuthDivider />
-        </>
-      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <AuthError message={error} />
 
         {step === 1 ? (
-          <>
-            <AuthField label="Your name" id="displayName">
-              <input
-                id="displayName"
-                required
-                value={form.displayName}
-                onChange={(e) => updateField("displayName", e.target.value)}
-                className={authInputClassName}
-                placeholder="Maria Santos"
-              />
+          method === "phone" ? (
+            <AuthField label="Mobile number" id="signupPhone">
+              <PhMobileInput id="signupPhone" value={phone} onChange={(v) => { setPhone(v); setTicket(null); }} />
             </AuthField>
-
+          ) : (
             <AuthField label="Email" id="email">
               <input
                 id="email"
                 type="email"
                 autoComplete="email"
                 required
-                value={form.email}
-                onChange={(e) => updateField("email", e.target.value)}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setTicket(null);
+                }}
                 className={authInputClassName}
                 placeholder="you@example.com"
               />
             </AuthField>
-
-            <AuthField label="Password" id="password">
-              <PasswordInput
-                id="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                value={form.password}
-                onChange={(e) => updateField("password", e.target.value)}
-                placeholder={t("8+ characters, letters and numbers")}
-              />
-            </AuthField>
-          </>
+          )
         ) : step === 2 ? (
           <>
             {notice && (
@@ -266,9 +262,9 @@ export function SignupWizard() {
                   setCode("");
                   setNotice(null);
                 }}
-                className="min-h-11 hover:text-white"
+                className={linkBtn}
               >
-                {t("Wrong email? Change it")}
+                {method === "phone" ? t("Wrong number? Change it") : t("Wrong email? Change it")}
               </button>
               <button
                 type="button"
@@ -281,9 +277,7 @@ export function SignupWizard() {
             </div>
           </>
         ) : (
-          <>
-            <BusinessFields value={business} onChange={setBusiness} />
-          </>
+          <BusinessFields value={business} onChange={setBusiness} />
         )}
 
         <div className="flex gap-2 pt-2">
@@ -298,11 +292,30 @@ export function SignupWizard() {
           )}
           <div className={step === 3 ? "flex-1" : "w-full"}>
             <AuthSubmitButton loading={loading}>
-              {step === 1 ? (ticket ? t("Continue") : t("Send code")) : step === 2 ? t("Verify email") : t("Continue")}
+              {step === 1 ? (ticket ? t("Continue") : t("Send code")) : step === 2 ? t("Continue") : t("Continue")}
             </AuthSubmitButton>
           </div>
         </div>
       </form>
+
+      {step === 1 && (
+        <>
+          <AuthDivider />
+          <div className="grid gap-2">
+            <GoogleSignInButton intent="signup" label={t("Continue with Google")} />
+            {smsEnabled && (
+              <button
+                type="button"
+                onClick={() => switchMethod(method === "phone" ? "email" : "phone")}
+                className="flex h-12 w-full items-center justify-center rounded-xl border border-white/10 text-[15px] font-medium text-slate-200 transition hover:bg-white/[0.05]"
+              >
+                {method === "phone" ? t("Use email instead") : t("Use mobile number instead")}
+              </button>
+            )}
+          </div>
+          <TermsNote action="creating an account" />
+        </>
+      )}
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {t("Already have an account?")}{" "}

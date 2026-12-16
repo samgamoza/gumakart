@@ -147,7 +147,8 @@ export async function middleware(request: NextRequest) {
   }
 
   // Signed in but email not confirmed yet (older accounts): confirm before anything else.
-  if (session && !session.emailVerified && !session.supportAccess && !isPublic && !isVerifyPath(pathname)) {
+  // Mobile-number accounts proved their phone with a texted code, which counts the same.
+  if (session && !session.emailVerified && !session.phoneVerified && !session.supportAccess && !isPublic && !isVerifyPath(pathname)) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json(
         { ok: false, error: "Confirm your email first.", code: "EMAIL_UNVERIFIED" },

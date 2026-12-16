@@ -12,9 +12,10 @@ import {
 } from "@/components/auth-layout";
 import { PasswordInput } from "@/components/password-input";
 import { AuthDivider, GoogleSignInButton } from "@/components/google-sign-in-button";
+import { PhMobileInput } from "@/components/code-sign-in-fields";
 import { useT } from "@/lib/i18n/client";
 
-export function LoginForm() {
+export function LoginForm({ smsEnabled = false }: { smsEnabled?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useT();
@@ -27,6 +28,12 @@ export function LoginForm() {
   const [codeStep, setCodeStep] = useState(false);
   const [code, setCode] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  // Sign in with a one-time code (accounts made without a password, or anyone who'd rather not type it).
+  const [codeMode, setCodeMode] = useState(false);
+  const [codeBy, setCodeBy] = useState<"phone" | "email">(smsEnabled ? "phone" : "email");
+  const [phone, setPhone] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
+  const [loginCode, setLoginCode] = useState("");
 
   useEffect(() => {
     const oauthError = searchParams.get("error");
@@ -114,6 +121,66 @@ export function LoginForm() {
     }
   }
 
+  const codeIdentity = codeBy === "phone" ? { phone } : { email };
+
+  async function handleLoginCode(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      if (!codeSent) {
+        const res = await fetch("/api/auth/login/code/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(codeIdentity),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          setError(data.error ?? "Could not send the code.");
+          return;
+        }
+        setCodeSent(true);
+        setLoginCode(data.devCode ?? "");
+        setNotice(
+          data.devCode
+            ? t("Dev mode: nothing was sent, so your code is {code}.", { code: data.devCode })
+            : codeBy === "phone"
+              ? t("We texted a 6-digit code to {to}. It expires in 10 minutes.", { to: phone })
+              : t("We sent a 6-digit code to {email}. It expires in 10 minutes.", { email })
+        );
+        return;
+      }
+      const res = await fetch("/api/auth/login/code/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...codeIdentity, code: loginCode }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        setError(data.error ?? "That code didn't work.");
+        return;
+      }
+      if (data.twoFactor) {
+        setNotice(null);
+        setCodeStep(true);
+        return;
+      }
+      goNext(data.redirectTo);
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function leaveCodeMode() {
+    setCodeMode(false);
+    setCodeSent(false);
+    setLoginCode("");
+    setError(null);
+    setNotice(null);
+  }
+
   if (codeStep) {
     return (
       <AuthLayout title="Two-step sign-in" subtitle="Enter the 6-digit code from your authenticator app.">
@@ -153,10 +220,78 @@ export function LoginForm() {
     );
   }
 
+  if (codeMode) {
+    return (
+      <AuthLayout
+        title="Sign in with a code"
+        subtitle={codeBy === "phone" ? "We'll text a code to your mobile number." : "We'll email a code to you."}
+      >
+        <form onSubmit={handleLoginCode} className="space-y-4" data-testid="code-sign-in">
+          {notice && <p className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-sm text-emerald-200">{notice}</p>}
+          <AuthError message={error} />
+          {!codeSent ? (
+            codeBy === "phone" ? (
+              <AuthField label="Mobile number" id="loginPhone">
+                <PhMobileInput id="loginPhone" value={phone} onChange={setPhone} />
+              </AuthField>
+            ) : (
+              <AuthField label="Email" id="loginEmail">
+                <input
+                  id="loginEmail"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  autoFocus
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className={authInputClassName}
+                  placeholder="you@example.com"
+                />
+              </AuthField>
+            )
+          ) : (
+            <AuthField label="6-digit code" id="loginCode">
+              <input
+                id="loginCode"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]*"
+                maxLength={6}
+                required
+                autoFocus
+                value={loginCode}
+                onChange={(e) => setLoginCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                className={`${authInputClassName} text-center text-lg tracking-[0.5em]`}
+                placeholder="••••••"
+              />
+            </AuthField>
+          )}
+          <AuthSubmitButton loading={loading}>{codeSent ? t("Sign in") : t("Send code")}</AuthSubmitButton>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm text-slate-400">
+            {codeSent ? (
+              <button type="button" onClick={() => { setCodeSent(false); setLoginCode(""); setNotice(null); }} className="inline-flex min-h-11 items-center hover:text-white">
+                {codeBy === "phone" ? t("Wrong number? Change it") : t("Wrong email? Change it")}
+              </button>
+            ) : smsEnabled ? (
+              <button type="button" onClick={() => { setCodeBy(codeBy === "phone" ? "email" : "phone"); setError(null); }} className="inline-flex min-h-11 items-center hover:text-white">
+                {codeBy === "phone" ? t("Use email instead") : t("Use mobile number instead")}
+              </button>
+            ) : (
+              <span />
+            )}
+            <button type="button" onClick={leaveCodeMode} className="inline-flex min-h-11 items-center hover:text-white">
+              {t("Use my password")}
+            </button>
+          </div>
+        </form>
+      </AuthLayout>
+    );
+  }
+
   return (
     <AuthLayout
       title="Welcome back"
-      subtitle="Sign in with Google or your email and password."
+      subtitle={smsEnabled ? "Sign in with your mobile number, Google or email." : "Sign in with Google or your email and password."}
     >
       <GoogleSignInButton intent="login" next={searchParams.get("next")} />
       <AuthDivider />
@@ -196,6 +331,19 @@ export function LoginForm() {
 
         <AuthSubmitButton loading={loading}>{t("Sign in")}</AuthSubmitButton>
       </form>
+
+      <button
+        type="button"
+        onClick={() => {
+          setCodeMode(true);
+          setError(null);
+          setNotice(null);
+        }}
+        className="mt-3 flex h-12 w-full items-center justify-center rounded-xl border border-white/10 text-[15px] font-medium text-slate-200 transition hover:bg-white/[0.05]"
+        data-testid="use-code"
+      >
+        {smsEnabled ? t("Sign in with a text code") : t("Sign in with an email code")}
+      </button>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {t("New to GumaKart?")}{" "}

@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { AuthError, normalizeCodeEmail, readSignupTicket, registerSeller, sessionCookieHeader } from "@gumakart/auth";
+import { AuthError, normalizeCodeEmail, phoneFromCodeKey, readSignupTicket, registerSeller, sessionCookieHeader } from "@gumakart/auth";
 import { recordPartnerReferral, saveBusinessProfile } from "@gumakart/db";
 import { clientIpFrom, rateLimit } from "@gumakart/services";
 import { businessProfileFields } from "@/lib/business-profile";
 
 const signupSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
-  displayName: z.string().min(2).max(100),
+  /** Who signs up comes from the ticket (email or "tel:" phone). These are only kept for older clients. */
+  email: z.string().email().optional(),
+  phone: z.string().max(20).optional(),
+  password: z.string().min(8).optional(),
+  displayName: z.string().max(100).optional(),
   shopName: z.string().min(2).max(255),
   shopSlug: z.string().min(3).max(32).optional(),
   category: z.string().optional(),
@@ -33,15 +35,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const { ticket, mobile, sellChannels, chatUrl, partnerCode, ...body } = signupSchema.parse(await request.json());
-    const ticketEmail = await readSignupTicket(ticket);
-    if (!ticketEmail || ticketEmail !== normalizeCodeEmail(body.email)) {
+    const { ticket, mobile, sellChannels, chatUrl, partnerCode, email: _email, phone: _phone, ...body } = signupSchema.parse(await request.json());
+    const ticketKey = await readSignupTicket(ticket);
+    // Older clients also send the email; when they do it must match the ticket.
+    if (!ticketKey || (_email && !phoneFromCodeKey(ticketKey) && ticketKey !== normalizeCodeEmail(_email))) {
       return NextResponse.json(
-        { ok: false, error: "Your email confirmation expired. Go back and enter a new code.", code: "TICKET_INVALID" },
+        { ok: false, error: "Your code confirmation expired. Go back and enter a new code.", code: "TICKET_INVALID" },
         { status: 400 }
       );
     }
-    const { user, sessionToken } = await registerSeller({ ...body, emailVerified: true });
+    const ticketPhone = phoneFromCodeKey(ticketKey);
+    const { user, sessionToken } = await registerSeller(
+      ticketPhone
+        ? { ...body, phone: ticketPhone, phoneVerified: true }
+        : { ...body, email: ticketKey, emailVerified: true }
+    );
     if (user.tenantId) await saveBusinessProfile(user.tenantId, { mobile, sellChannels, chatUrl });
     if (user.tenantId && partnerCode) await recordPartnerReferral(user.tenantId, partnerCode).catch(() => false);
 

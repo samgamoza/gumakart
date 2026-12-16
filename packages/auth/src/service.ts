@@ -1,7 +1,8 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import {
   getDb,
   needsGumaLaunch,
+  normalizePhMobile,
   tenants,
   users,
 } from "@gumakart/db";
@@ -79,6 +80,7 @@ function toSessionUser(
     tenantName: tenant?.name ?? null,
     displayName: user.profileJson?.displayName ?? user.email ?? "Seller",
     emailVerified: Boolean(user.emailVerifiedAt),
+    ...(user.phoneVerifiedAt ? { phoneVerified: true } : {}),
     // Phase 18: partners have no shop of their own — never send them to shop setup.
     needsShopSetup: user.role === "partner" ? false : !tenant,
     sessionVersion: user.sessionVersion ?? 0,
@@ -157,13 +159,23 @@ export async function registerSeller(input: RegisterSellerInput): Promise<{
   sessionToken: string;
   verificationToken: string;
 }> {
-  const email = normalizeEmail(input.email);
+  const email = input.email?.trim() ? normalizeEmail(input.email) : null;
+  const phone = input.phone?.trim() ? normalizePhMobile(input.phone) : null;
+  if (input.phone?.trim() && !phone) {
+    throw new AuthError("Enter a PH mobile number like 0917 123 4567.", "INVALID_PHONE");
+  }
+  if (!email && !phone) {
+    throw new AuthError("Sign up with a mobile number or an email.", "VALIDATION");
+  }
   const shopSlug = input.shopSlug?.trim()
     ? normalizeSlug(input.shopSlug)
     : await findAvailableShopSlug(input.shopName);
-  const passwordCheck = validatePasswordStrength(input.password);
-  if (!passwordCheck.ok) {
-    throw new AuthError(passwordCheck.reason, "WEAK_PASSWORD");
+  const password = input.password ?? "";
+  if (password) {
+    const passwordCheck = validatePasswordStrength(password);
+    if (!passwordCheck.ok) {
+      throw new AuthError(passwordCheck.reason, "WEAK_PASSWORD");
+    }
   }
 
   const slugCheck = validateSlug(shopSlug);
@@ -173,13 +185,18 @@ export async function registerSeller(input: RegisterSellerInput): Promise<{
 
   const db = getDb();
 
-  const existingEmail = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.email, email))
-    .limit(1);
-  if (existingEmail.length > 0) {
-    throw new AuthError("An account with this email already exists.", "EMAIL_TAKEN");
+  if (email) {
+    const existingEmail = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    if (existingEmail.length > 0) {
+      throw new AuthError("An account with this email already exists.", "EMAIL_TAKEN");
+    }
+  }
+  if (phone && (await isPhoneRegistered(phone))) {
+    throw new AuthError("An account with this mobile number already exists. Sign in instead.", "PHONE_TAKEN");
   }
 
   const existingSlug = await db
@@ -191,7 +208,8 @@ export async function registerSeller(input: RegisterSellerInput): Promise<{
     throw new AuthError("This shop URL is already taken.", "SLUG_TAKEN");
   }
 
-  const passwordHash = await hashPassword(input.password);
+  const passwordHash = password ? await hashPassword(password) : null;
+  const displayName = input.displayName?.trim() || input.shopName.trim();
 
   const { themeDraft, storeDna } = seedTenantTheme({
     shopName: input.shopName,
@@ -223,11 +241,13 @@ export async function registerSeller(input: RegisterSellerInput): Promise<{
       .insert(users)
       .values({
         email,
+        phone,
         passwordHash,
         role: "seller_owner",
         tenantId: tenant.id,
-        profileJson: { displayName: input.displayName.trim() },
-        emailVerifiedAt: input.emailVerified ? new Date() : null,
+        profileJson: { displayName },
+        emailVerifiedAt: email && input.emailVerified ? new Date() : null,
+        phoneVerifiedAt: phone && input.phoneVerified ? new Date() : null,
       })
       .returning();
 
@@ -240,9 +260,68 @@ export async function registerSeller(input: RegisterSellerInput): Promise<{
 
   const sessionUser = toSessionUser(user, tenant);
   const sessionToken = await createSessionToken(sessionUser);
-  const verificationToken = await createEmailVerificationToken(user.id, email);
+  const verificationToken = email ? await createEmailVerificationToken(user.id, email) : "";
 
   return { user: sessionUser, sessionToken, verificationToken };
+}
+
+/** True when an account already uses this PH mobile number (any role). */
+export async function isPhoneRegistered(rawPhone: string): Promise<boolean> {
+  const phone = normalizePhMobile(rawPhone);
+  if (!phone) return false;
+  const db = getDb();
+  const rows = await db.select({ id: users.id }).from(users).where(eq(users.phone, phone)).limit(1);
+  return rows.length > 0;
+}
+
+/**
+ * Sign-in with a one-time code the caller has already checked (verifyEmailCode with purpose "login").
+ * Same account rules as a password sign-in. A phone only signs in once it was proven at sign-up
+ * (phone_verified_at), so a number typed into a profile can't be used to take over an account.
+ */
+export async function loginWithCode(identity: { email: string } | { phone: string }): Promise<{
+  user: SessionUser;
+  sessionToken: string;
+}> {
+  const db = getDb();
+  const where =
+    "email" in identity
+      ? eq(users.email, normalizeEmail(identity.email))
+      : and(eq(users.phone, normalizePhMobile(identity.phone) ?? "-"), isNotNull(users.phoneVerifiedAt));
+  const [row] = await db
+    .select({ user: users, tenant: tenants })
+    .from(users)
+    .leftJoin(tenants, eq(users.tenantId, tenants.id))
+    .where(where)
+    .limit(1);
+  if (!row || (!row.tenant && row.user.role !== "partner")) {
+    throw new AuthError("That code didn't match an account.", "INVALID_CREDENTIALS");
+  }
+  assertCanSignIn(row.user);
+  // An emailed code proves the inbox, so an unconfirmed email is now confirmed.
+  let user = row.user;
+  if ("email" in identity && !user.emailVerifiedAt) {
+    const [updated] = await db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.id, user.id)).returning();
+    if (updated) user = updated;
+  }
+  const sessionUser = toSessionUser(user, row.tenant);
+  return { user: sessionUser, sessionToken: await createSessionToken(sessionUser) };
+}
+
+/** Role and status checks shared by password and code sign-in. */
+function assertCanSignIn(user: typeof users.$inferSelect): void {
+  if (user.role !== "seller_owner" && user.role !== "seller_staff" && user.role !== "partner") {
+    throw new AuthError("This account cannot access the seller dashboard.", "INVALID_CREDENTIALS");
+  }
+  // User-level suspend blocks login entirely. Tenant-level suspend allows login
+  // so the seller console can show "Your shop is suspended — contact support".
+  if (user.status === "suspended") {
+    throw new AuthError("This account is suspended. Contact support for help.", "ACCOUNT_SUSPENDED");
+  }
+  // Phase 10: a staff member the owner removed keeps their row (activity history) but can't sign in.
+  if (user.status === "removed" || (user.role === "seller_staff" && (!user.tenantId || !user.staffRole))) {
+    throw new AuthError("This staff account was removed from the shop. Ask the owner for a new invite.", "ACCOUNT_REMOVED");
+  }
 }
 
 export async function loginUser(input: LoginInput): Promise<{
@@ -265,7 +344,12 @@ export async function loginUser(input: LoginInput): Promise<{
   }
 
   if (!row.user.passwordHash) {
-    throw new AuthError("Sign in with Google for this account.", "USE_GOOGLE");
+    throw new AuthError(
+      row.user.profileJson?.googleId
+        ? "Sign in with Google for this account."
+        : "This account has no password. Tap “Sign in with a code” instead.",
+      row.user.profileJson?.googleId ? "USE_GOOGLE" : "USE_CODE"
+    );
   }
 
   const valid = await verifyPassword(input.password, row.user.passwordHash);
@@ -273,22 +357,7 @@ export async function loginUser(input: LoginInput): Promise<{
     throw new AuthError("Invalid email or password.", "INVALID_CREDENTIALS");
   }
 
-  if (row.user.role !== "seller_owner" && row.user.role !== "seller_staff" && row.user.role !== "partner") {
-    throw new AuthError("This account cannot access the seller dashboard.", "INVALID_CREDENTIALS");
-  }
-
-  // User-level suspend blocks login entirely. Tenant-level suspend allows login
-  // so the seller console can show "Your shop is suspended — contact support".
-  if (row.user.status === "suspended") {
-    throw new AuthError(
-      "This account is suspended. Contact support for help.",
-      "ACCOUNT_SUSPENDED"
-    );
-  }
-  // Phase 10: a staff member the owner removed keeps their row (activity history) but can't sign in.
-  if (row.user.status === "removed" || (row.user.role === "seller_staff" && (!row.user.tenantId || !row.user.staffRole))) {
-    throw new AuthError("This staff account was removed from the shop. Ask the owner for a new invite.", "ACCOUNT_REMOVED");
-  }
+  assertCanSignIn(row.user);
 
   const sessionUser = toSessionUser(row.user, row.tenant);
   const sessionToken = await createSessionToken(sessionUser);

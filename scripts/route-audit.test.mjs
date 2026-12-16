@@ -119,8 +119,10 @@ const ADMIN_GUARD =
 /** Deliberately public admin routes. Each carries its own credential or is harmless. */
 const ADMIN_PUBLIC = {
   "apps/admin/app/api/auth/login/route.ts": "login (rate limited)",
-  "apps/admin/app/api/auth/signup/route.ts": "signup — needs the emailed-code ticket",
-  "apps/admin/app/api/auth/signup/start/route.ts": "emails a signup code (rate limited)",
+  "apps/admin/app/api/auth/login/code/start/route.ts": "texts or emails a sign-in code to an existing account (rate limited per IP and per number/email)",
+  "apps/admin/app/api/auth/login/code/verify/route.ts": "signs in with a correct one-time code (attempt-limited, single use; two-step accounts still get the 2FA prompt)",
+  "apps/admin/app/api/auth/signup/route.ts": "signup — needs the texted/emailed-code ticket",
+  "apps/admin/app/api/auth/signup/start/route.ts": "texts or emails a signup code (rate limited)",
   "apps/admin/app/api/auth/signup/verify/route.ts": "checks a signup code (attempt-limited)",
   "apps/admin/app/api/auth/verify-email/route.ts": "legacy emailed link — the single-use token is the credential; rate limited, never signs anyone in",
   "apps/admin/app/api/auth/check-slug/route.ts": "is a shop URL free",
