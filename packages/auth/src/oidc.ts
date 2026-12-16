@@ -15,7 +15,7 @@
  * Everything here is pure or takes its database calls as arguments, so the whole protocol is
  * unit tested without a database. The admin app's /oauth/* routes are thin wrappers.
  */
-import { SignJWT, exportJWK, generateKeyPair, importJWK, jwtVerify, type JWK, type KeyLike } from "jose";
+import { SignJWT, jwtVerify, type JWK } from "jose";
 import { z } from "zod";
 import { getAuthSecret } from "./session";
 import type { SessionUser } from "./types";
@@ -130,11 +130,70 @@ export function getOidcIssuer(requestUrl?: string): string {
   throw new Error("OIDC_ISSUER is not set. Set it to the public URL of Guma One sign-in, e.g. https://id.guma.one");
 }
 
+// The key type of whichever Web Crypto this runs on (Workers, Node, a browser test): named
+// from the API itself, because the global type name differs between those typings.
+type EcKey = Awaited<ReturnType<typeof crypto.subtle.importKey>>;
+type Bytes = Parameters<typeof crypto.subtle.sign>[2];
+
 interface SigningKey {
   kid: string;
-  privateKey: KeyLike;
-  publicKey: KeyLike;
+  privateKey: EcKey;
+  publicKey: EcKey;
   publicJwk: JWK;
+}
+
+/*
+ * ES256 is done with Web Crypto directly, not through jose. On Cloudflare Workers the bundle
+ * gets jose's Node build, whose ECDSA signing hands a Node KeyObject to crypto.sign in a form
+ * the Workers runtime rejects ("options.key ... Received an instance of PrivateKeyObject").
+ * crypto.subtle is the same on Workers and Node, and its ECDSA signature is already the
+ * raw r||s form a JWT carries. The HS256 code tokens below still use jose.
+ */
+const ECDSA_P256 = { name: "ECDSA", namedCurve: "P-256" } as const;
+const ECDSA_SHA256 = { name: "ECDSA", hash: "SHA-256" } as const;
+const utf8 = new TextEncoder();
+
+function b64url(bytes: Uint8Array): string {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64urlDecode(text: string): Uint8Array {
+  const bin = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+const b64urlJson = (value: unknown) => b64url(utf8.encode(JSON.stringify(value)));
+
+function importEcKey(jwk: JWK, usage: "sign" | "verify"): Promise<EcKey> {
+  const material = { kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y, ...(usage === "sign" ? { d: jwk.d } : {}) };
+  return crypto.subtle.importKey("jwk", material, ECDSA_P256, false, [usage]);
+}
+
+async function signEs256(header: Record<string, unknown>, payload: Record<string, unknown>, key: EcKey): Promise<string> {
+  const signingInput = `${b64urlJson(header)}.${b64urlJson(payload)}`;
+  const signature = await crypto.subtle.sign(ECDSA_SHA256, key, utf8.encode(signingInput) as Bytes);
+  return `${signingInput}.${b64url(new Uint8Array(signature))}`;
+}
+
+/** The claims of an ES256 token signed by `key`, or null. Checks signature, typ, issuer and expiry. */
+async function verifyEs256(token: string, key: EcKey, expect: { issuer: string; typ: string }): Promise<Record<string, unknown> | null> {
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [h, p, sig] = parts as [string, string, string];
+  let header: Record<string, unknown>, payload: Record<string, unknown>;
+  try {
+    header = JSON.parse(new TextDecoder().decode(b64urlDecode(h))) as Record<string, unknown>;
+    if (header.alg !== SIGNING_ALG || header.typ !== expect.typ) return null;
+    if (!(await crypto.subtle.verify(ECDSA_SHA256, key, b64urlDecode(sig) as Bytes, utf8.encode(`${h}.${p}`) as Bytes))) return null;
+    payload = JSON.parse(new TextDecoder().decode(b64urlDecode(p))) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+  if (payload.iss !== expect.issuer) return null;
+  if (typeof payload.exp !== "number" || payload.exp <= Math.floor(Date.now() / 1000)) return null;
+  return payload;
 }
 
 // Key material for this process, not request state: loaded once, reused by every request.
@@ -155,8 +214,8 @@ async function loadSigningKey(): Promise<SigningKey> {
     const publicJwk: JWK = { kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y, kid: jwk.kid, alg: SIGNING_ALG, use: "sig" };
     return {
       kid: jwk.kid,
-      privateKey: (await importJWK({ ...jwk, alg: SIGNING_ALG }, SIGNING_ALG)) as KeyLike,
-      publicKey: (await importJWK(publicJwk, SIGNING_ALG)) as KeyLike,
+      privateKey: await importEcKey(jwk, "sign"),
+      publicKey: await importEcKey(jwk, "verify"),
       publicJwk,
     };
   }
@@ -168,11 +227,11 @@ async function loadSigningKey(): Promise<SigningKey> {
   // and verify with different keys). Tokens stop verifying when the process restarts.
   const shared = globalThis as typeof globalThis & { __gumaOidcDevKey?: Promise<SigningKey> };
   shared.__gumaOidcDevKey ??= (async () => {
-    const { privateKey, publicKey } = await generateKeyPair(SIGNING_ALG, { extractable: true });
+    const { privateKey, publicKey } = (await crypto.subtle.generateKey(ECDSA_P256, true, ["sign", "verify"])) as { privateKey: EcKey; publicKey: EcKey };
     const kid = `dev-${crypto.randomUUID().slice(0, 8)}`;
-    const exported = await exportJWK(publicKey);
+    const exported = await crypto.subtle.exportKey("jwk", publicKey);
     console.warn("[oidc] OIDC_SIGNING_KEY is not set; using a temporary dev key.");
-    return { kid, privateKey, publicKey, publicJwk: { ...exported, kid, alg: SIGNING_ALG, use: "sig" } };
+    return { kid, privateKey, publicKey, publicJwk: { kty: "EC", crv: "P-256", x: exported.x, y: exported.y, kid, alg: SIGNING_ALG, use: "sig" } };
   })();
   return shared.__gumaOidcDevKey;
 }
@@ -199,10 +258,10 @@ export async function getJwks(): Promise<{ keys: JWK[] }> {
 
 /** A new private signing key as a JWK JSON string, for OIDC_SIGNING_KEY. */
 export async function generateOidcSigningKey(): Promise<string> {
-  const { privateKey } = await generateKeyPair(SIGNING_ALG, { extractable: true });
-  const jwk = await exportJWK(privateKey);
+  const { privateKey } = (await crypto.subtle.generateKey(ECDSA_P256, true, ["sign", "verify"])) as { privateKey: EcKey; publicKey: EcKey };
+  const jwk = await crypto.subtle.exportKey("jwk", privateKey);
   const kid = `gk-${new Date().toISOString().slice(0, 10)}-${crypto.randomUUID().slice(0, 8)}`;
-  return JSON.stringify({ ...jwk, kid, alg: SIGNING_ALG, use: "sig" });
+  return JSON.stringify({ kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y, d: jwk.d, kid, alg: SIGNING_ALG, use: "sig" });
 }
 
 // ============================================================================
@@ -481,28 +540,20 @@ export async function issueTokens(input: {
   const key = await getSigningKey();
   const scope = input.scopes.join(" ");
 
-  const accessToken = await new SignJWT({ client_id: input.clientId, scope, sv: input.user.sessionVersion })
-    .setProtectedHeader({ alg: SIGNING_ALG, kid: key.kid, typ: "at+jwt" })
-    .setIssuer(input.issuer)
-    .setSubject(input.user.userId)
-    .setAudience(input.clientId)
-    .setJti(crypto.randomUUID())
-    .setIssuedAt()
-    .setExpirationTime(`${OIDC_TOKEN_TTL_SECONDS}s`)
-    .sign(key.privateKey);
+  const iat = Math.floor(Date.now() / 1000);
+  const registered = { iss: input.issuer, sub: input.user.userId, aud: input.clientId, iat, exp: iat + OIDC_TOKEN_TTL_SECONDS };
 
-  const idToken = await new SignJWT({
-    ...userClaims(input.user, input.scopes),
-    auth_time: input.authTime,
-    ...(input.nonce ? { nonce: input.nonce } : {}),
-  })
-    .setProtectedHeader({ alg: SIGNING_ALG, kid: key.kid, typ: "JWT" })
-    .setIssuer(input.issuer)
-    .setSubject(input.user.userId)
-    .setAudience(input.clientId)
-    .setIssuedAt()
-    .setExpirationTime(`${OIDC_TOKEN_TTL_SECONDS}s`)
-    .sign(key.privateKey);
+  const accessToken = await signEs256(
+    { alg: SIGNING_ALG, kid: key.kid, typ: "at+jwt" },
+    { client_id: input.clientId, scope, sv: input.user.sessionVersion, ...registered, jti: crypto.randomUUID() },
+    key.privateKey
+  );
+
+  const idToken = await signEs256(
+    { alg: SIGNING_ALG, kid: key.kid, typ: "JWT" },
+    { ...userClaims(input.user, input.scopes), auth_time: input.authTime, ...(input.nonce ? { nonce: input.nonce } : {}), ...registered },
+    key.privateKey
+  );
 
   return { access_token: accessToken, id_token: idToken, token_type: "Bearer", expires_in: OIDC_TOKEN_TTL_SECONDS, scope };
 }
@@ -517,7 +568,8 @@ export interface AccessTokenClaims {
 export async function verifyAccessToken(token: string, issuer: string): Promise<AccessTokenClaims | null> {
   try {
     const key = await getSigningKey();
-    const { payload } = await jwtVerify(token, key.publicKey, { issuer, algorithms: [SIGNING_ALG], typ: "at+jwt" });
+    const payload = await verifyEs256(token, key.publicKey, { issuer, typ: "at+jwt" });
+    if (!payload) return null;
     if (typeof payload.sub !== "string" || typeof payload.client_id !== "string" || typeof payload.sv !== "number") return null;
     const scope = typeof payload.scope === "string" ? payload.scope : "";
     return {

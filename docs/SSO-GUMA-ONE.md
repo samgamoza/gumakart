@@ -7,7 +7,14 @@ BayanGo and Veyron POS keep their own backends, and can use the same login as cl
 Status: built and tested end to end on 15 December 2026, locally against a Neon test project
 (`cold-firefly-34357296`): GumaAds → Guma Kart login → code → tokens → userinfo → GumaAds'
 own API, plus the already-signed-in path, single-use codes and "sign out everywhere"
-revocation. Not yet deployed.
+revocation.
+
+Live since 16 December 2026 on `https://admin.guma.one`: `OIDC_ISSUER` and `OIDC_SIGNING_KEY`
+are stored as secrets on the `gumakart-admin` Worker only (key id `gk-2026-12-16-55c5b09b`; the
+private key exists nowhere else, so replacing it means generating a new one). `OIDC_CLIENTS`
+(also a secret there) registers one app: `gumaads`, callback
+`https://guma-ai-studio.vercel.app/auth/callback`. GumaAds itself is not switched over yet: its
+Vercel project still needs the three settings under "Connecting GumaAds".
 
 ## How it works
 

@@ -31,16 +31,23 @@ export async function POST(request: Request) {
     );
   }
 
-  const form = new URLSearchParams(await request.text());
-  const result = await handleTokenRequest({
-    form,
-    authorization: request.headers.get("authorization"),
-    issuer: getOidcIssuer(request.url),
-    clients,
-    deps: oidcDeps,
-  });
-  if (result.status >= 400) {
-    console.warn(JSON.stringify({ event: "oidc_token_refused", client_id: form.get("client_id"), error: result.body.error }));
+  // A crash here must still answer the calling app with its CORS headers; otherwise the
+  // browser hides the response and the app can only report "Failed to fetch".
+  try {
+    const form = new URLSearchParams(await request.text());
+    const result = await handleTokenRequest({
+      form,
+      authorization: request.headers.get("authorization"),
+      issuer: getOidcIssuer(request.url),
+      clients,
+      deps: oidcDeps,
+    });
+    if (result.status >= 400) {
+      console.warn(JSON.stringify({ event: "oidc_token_refused", client_id: form.get("client_id"), error: result.body.error }));
+    }
+    return endpointResponse(result, cors);
+  } catch (error) {
+    console.error("[oidc] token request failed:", error);
+    return endpointResponse({ status: 500, body: { error: "server_error", error_description: "Sign-in could not be completed. Try again." } }, cors);
   }
-  return endpointResponse(result, cors);
 }
