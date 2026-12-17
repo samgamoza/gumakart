@@ -6,11 +6,13 @@ import BeforeAfter from "@/components/marketing/guma/BeforeAfter";
 import HowItWorks from "@/components/marketing/guma/HowItWorks";
 import BentoGrid from "@/components/marketing/guma/BentoGrid";
 import Pricing from "@/components/marketing/guma/Pricing";
-import SocialProof from "@/components/marketing/guma/SocialProof";
 import ClosingCTA from "@/components/marketing/guma/ClosingCTA";
 import Footer from "@/components/marketing/guma/Footer";
 
-/** frontend2 — the Guma One.ai landing. Dark theme scoped to `.guma-landing`. */
+/**
+ * frontend2 — the older dark GumaKart landing. Dark theme scoped to `.guma-landing`.
+ * The made-up testimonial section (SocialProof) was removed: no invented quotes or counts.
+ */
 export function Frontend2Landing() {
   return (
     <div className="guma-landing relative min-h-screen">
@@ -22,7 +24,6 @@ export function Frontend2Landing() {
         <BeforeAfter />
         <HowItWorks />
         <BentoGrid />
-        <SocialProof />
         <Pricing />
         <ClosingCTA />
       </main>

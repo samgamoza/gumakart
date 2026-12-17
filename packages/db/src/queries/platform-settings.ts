@@ -8,7 +8,7 @@ export type ActiveLanding = "frontend1" | "frontend2" | "frontend3" | "frontend4
 /** Every public homepage the ops console can make live, with its display name. */
 export const ACTIVE_LANDINGS: Record<ActiveLanding, string> = {
   frontend1: "GumaKart",
-  frontend2: "Guma One.ai",
+  frontend2: "GumaKart (dark)",
   frontend3: "Palenke AI",
   frontend4: "Guma One",
   frontend5: "GumaKart (sellers and buyers)",

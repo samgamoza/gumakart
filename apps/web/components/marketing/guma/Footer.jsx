@@ -9,7 +9,7 @@ export default function Footer() {
           <Logo variant="dark" className="h-5" />
         </div>
         <p className="font-mono text-xs text-slate-500 text-center">
-          © 2026 Guma One.Ai · The Neural Backbone of PH Commerce
+          © 2026 Guma One Technologies · GumaKart
         </p>
         <div className="flex gap-6">
           <a href="#" className="text-sm text-slate-400 hover:text-white transition-colors font-body">Privacy</a>

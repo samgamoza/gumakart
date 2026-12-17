@@ -68,7 +68,7 @@ export default function BeforeAfter() {
               </div>
               <div>
                 <div className="font-mono text-[10px] text-[#34D399]/60 tracking-widest uppercase">AFTER</div>
-                <h3 className="font-display text-lg font-bold text-white">The Guma One Way</h3>
+                <h3 className="font-display text-lg font-bold text-white">The GumaKart Way</h3>
               </div>
             </div>
             <div className="space-y-4">

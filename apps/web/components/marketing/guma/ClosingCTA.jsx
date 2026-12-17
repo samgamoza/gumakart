@@ -35,7 +35,7 @@ export default function ClosingCTA() {
               Ready to scale your Philippine storefront?
             </h2>
             <p className="font-body text-slate-400 mt-4 text-lg max-w-xl mx-auto">
-              Join thousands of high-growth digital merchants using Guma One.Ai.
+              Start with a free shop link. Your buyers order in a few taps.
             </p>
             <form
               onSubmit={(e) => {

@@ -19,8 +19,8 @@ const OPTIONS: {
   },
   {
     id: "frontend2",
-    name: "Guma One.ai",
-    desc: "The Guma One.ai landing — dark, animated, anti-“PM sent” social-commerce story.",
+    name: "GumaKart (dark)",
+    desc: "The older dark GumaKart landing — animated, anti-“PM sent” social-commerce story.",
     previewPath: "/guma-one-ai",
   },
   {
