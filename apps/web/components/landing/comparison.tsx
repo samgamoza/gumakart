@@ -1,4 +1,4 @@
-import { ArrowDown, BadgeCheck, Check, MessageCircle, X } from "lucide-react";
+import { ArrowDown, BadgeCheck, Check, CupSoda, MessageCircle, X } from "lucide-react";
 
 const painPoints = [
   "Buyers ask “HM po?” then disappear",
@@ -118,8 +118,8 @@ export function LandingComparison() {
             <div className="mt-6 space-y-2.5 rounded-2xl border border-border/60 bg-background p-4">
               <div className="flex items-center justify-between rounded-xl border border-border/60 p-2.5">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-50 to-amber-50 text-lg">
-                    🥭
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-50 to-amber-50 text-emerald-700">
+                    <CupSoda className="h-5 w-5" aria-hidden />
                   </span>
                   <div>
                     <p className="text-xs font-semibold">Mango Graham Shake ×2</p>

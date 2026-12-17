@@ -171,7 +171,7 @@ export function LandingFeatures() {
                 <div
                   key={i}
                   style={{ height: `${h}%` }}
-                  className={`flex-1 origin-bottom animate-grow-bar rounded-t-md ${
+                  className={`flex-1 origin-bottom animate-grow-bar motion-reduce:animate-none rounded-t-md ${
                     i === analyticsBars.length - 2
                       ? "bg-gradient-to-t from-emerald-600 to-teal-400"
                       : "bg-primary/20"
