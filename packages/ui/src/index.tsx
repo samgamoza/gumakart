@@ -2,8 +2,8 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export { GumaLogo, GumaMark, GumaWordmark } from "./logo";
 
-// Token-based so each app themes itself from its own CSS variables:
-// admin resolves these to its dark Guma One palette, web/platform to light.
+// Token-based so each app themes itself from its own CSS variables. Buttons are pills and
+// fields are white with an emerald focus ring, as on kart.guma.one.
 const variants = {
   primary: "bg-primary text-primary-foreground hover:opacity-90 shadow-sm",
   secondary:
@@ -32,7 +32,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`inline-flex items-center justify-center rounded-xl font-semibold transition-colors disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-full font-semibold transition-[background-color,opacity,transform] duration-150 active:scale-[0.98] motion-reduce:active:scale-100 disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {children}
@@ -75,14 +75,14 @@ export function formatPrice(amount: number): string {
 }
 
 /**
- * High-contrast form fields for review/testing (warm orange surface + dark ink).
+ * High-contrast form fields: white surface, dark ink, emerald border and focus ring (kart.guma.one look).
  * Use on seller console and storefront checkout so typed text stays readable.
  */
 export const fieldClassName =
-  "h-11 w-full rounded-xl border border-orange-300 bg-orange-50 px-3 text-sm text-stone-900 placeholder:text-stone-500 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-400/30 disabled:cursor-not-allowed disabled:opacity-50";
+  "h-11 w-full rounded-xl border border-emerald-200 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-500 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const textareaFieldClassName =
-  "w-full rounded-xl border border-orange-300 bg-orange-50 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-400/30 disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const selectFieldClassName =
-  "h-11 w-full rounded-xl border border-orange-300 bg-orange-50 px-3 text-sm text-stone-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-400/30 disabled:cursor-not-allowed disabled:opacity-50";
+  "h-11 w-full rounded-xl border border-emerald-200 bg-white px-3 text-sm text-stone-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-50";

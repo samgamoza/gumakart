@@ -329,7 +329,7 @@ export function DashboardView({ displayName }: { displayName: string }) {
       {/* Today + deliveries — the violet hero card is palenkeAi's signature */}
       <section className="grid gap-3 lg:grid-cols-3">
         <div
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#14062b] via-[#3b0f7a] to-[#6d28d9] p-5 text-white shadow-xl shadow-violet-900/20 lg:col-span-2"
+          className="relative overflow-hidden rounded-3xl bg-[linear-gradient(160deg,hsl(160_40%_16%),hsl(160_30%_8%)_60%,hsl(38_60%_22%))] p-5 text-white shadow-xl shadow-emerald-950/20 lg:col-span-2"
           data-testid="today-hero"
         >
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-fuchsia-400/20 blur-3xl dark:bg-fuchsia-400/20" />

@@ -19,7 +19,7 @@ export interface SharePostItem {
 }
 
 const SIZE = 1080;
-const BRAND = "#6d28d9";
+const BRAND = "#047857";
 
 function peso(n: number): string {
   return `₱${n.toLocaleString("en-PH", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;

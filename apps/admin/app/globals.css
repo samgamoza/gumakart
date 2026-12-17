@@ -4,47 +4,47 @@
 
 /*
  * Guma One — Seller Console theme.
- * Phase 34: light "Palenke" theme by default (palenkeAi mood board: light canvas, white rounded cards,
- * violet accent, uppercase micro-labels, Space Grotesk numbers). The original dark console is kept as
+ * Phase 34: light theme by default (light canvas, white rounded cards, uppercase micro-labels).
+ * Now in the GumaKart look of kart.guma.one: emerald accent, Plus Jakarta Sans + Bricolage Grotesque. The original dark console is kept as
  * html[data-theme="dark"] (toggle in the sidebar). Old dark-only utility classes used across screens are
  * remapped for the light theme at the bottom of this file, so every page follows without a rewrite.
  */
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    --background: 150 20% 99%;
+    --foreground: 160 30% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 160 30% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 262 83% 58%;
+    --popover-foreground: 160 30% 8%;
+    --primary: 160 84% 32%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 42%;
-    --accent: 262 100% 97%;
-    --accent-foreground: 263 70% 40%;
+    --secondary: 150 20% 95%;
+    --secondary-foreground: 160 30% 8%;
+    --muted: 150 20% 95%;
+    --muted-foreground: 160 8% 38%;
+    --accent: 152 60% 95%;
+    --accent-foreground: 160 84% 22%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 91%;
-    --input: 214 32% 88%;
-    --ring: 262 83% 58%;
+    --border: 150 14% 89%;
+    --input: 150 14% 85%;
+    --ring: 160 84% 32%;
     --radius: 1rem;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --page-bg: #f8fafc;
-    --page-ink: #0f172a;
+    --page-bg: #fbfdfc;
+    --page-ink: #0e1b16;
     color-scheme: light;
   }
 
   html[data-theme="dark"] {
-    --background: 222 47% 8%;
-    --foreground: 210 40% 96%;
-    --card: 222 45% 11%;
-    --card-foreground: 210 40% 96%;
-    --popover: 222 45% 10%;
-    --popover-foreground: 210 40% 96%;
-    --primary: 258 90% 66%;
+    --background: 160 30% 7%;
+    --foreground: 150 20% 95%;
+    --card: 160 25% 10%;
+    --card-foreground: 150 20% 95%;
+    --popover: 160 25% 9%;
+    --popover-foreground: 150 20% 95%;
+    --primary: 158 64% 52%;
     --primary-foreground: 0 0% 100%;
     --secondary: 222 30% 18%;
     --secondary-foreground: 210 40% 96%;
@@ -57,10 +57,10 @@
     --destructive-foreground: 210 40% 98%;
     --border: 215 20% 30%;
     --input: 215 20% 24%;
-    --ring: 258 90% 66%;
+    --ring: 158 64% 52%;
     --radius: 0.875rem;
-    --page-bg: #0a0f1d;
-    --page-ink: #e2e8f0;
+    --page-bg: #0b1612;
+    --page-ink: #e6efea;
     color-scheme: dark;
   }
 
@@ -89,7 +89,7 @@
   }
 
   ::selection {
-    background: rgba(124, 58, 237, 0.18);
+    background: rgba(16, 185, 129, 0.2);
     color: inherit;
   }
 }
@@ -139,7 +139,7 @@
 @layer components {
   /* Shared utility (also available via @gumakart/ui fieldClassName) */
   .guma-field {
-    @apply h-11 w-full rounded-xl border border-orange-300 bg-orange-50 px-3 text-sm text-stone-900 placeholder:text-stone-500 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-400/30 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply h-11 w-full rounded-xl border border-emerald-200 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-500 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   /* Frosted glass panels */
@@ -158,13 +158,13 @@
 
   /* Holographic gradient text */
   .gradient-text {
-    background: linear-gradient(92deg, #a78bfa 0%, #818cf8 48%, #34d399 100%);
+    background: linear-gradient(92deg, #059669 0%, #10b981 55%, #f59e0b 120%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .gradient-text-purple {
-    background: linear-gradient(92deg, #a78bfa 0%, #818cf8 100%);
+    background: linear-gradient(92deg, #059669 0%, #10b981 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -172,23 +172,23 @@
 
   /* Accent gradient fill */
   .gradient-accent {
-    background: linear-gradient(92deg, #a78bfa 0%, #818cf8 55%, #34d399 120%);
+    background: linear-gradient(92deg, #10b981 0%, #34d399 60%, #fcd34d 120%);
   }
 
-  /* Primary button fill: the same purple→teal as .gradient-accent, deep enough for white text (≥4.5:1) */
+  /* Primary button fill: GumaKart emerald, deep enough for white text (≥4.5:1) */
   .gradient-cta {
-    background: linear-gradient(92deg, #7c3aed 0%, #4f46e5 52%, #0f766e 110%);
+    background: linear-gradient(92deg, #047857 0%, #059669 60%, #0f766e 110%);
   }
 
   /* Soft glows */
   .glow-purple {
-    box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.22), 0 8px 30px -6px rgba(167, 139, 250, 0.45);
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.22), 0 8px 30px -6px rgba(16, 185, 129, 0.45);
   }
   .glow-emerald {
     box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.22), 0 8px 30px -6px rgba(52, 211, 153, 0.4);
   }
   .glow-soft {
-    box-shadow: 0 18px 50px -20px rgba(129, 140, 248, 0.35);
+    box-shadow: 0 18px 50px -20px rgba(16, 185, 129, 0.3);
   }
 
   /* Faint grid backdrop */
@@ -213,7 +213,7 @@
     position: absolute;
     width: 14px;
     height: 14px;
-    border-color: rgba(167, 139, 250, 0.55);
+    border-color: rgba(16, 185, 129, 0.55);
     pointer-events: none;
   }
   .corner-brackets::before {
@@ -258,8 +258,8 @@
   }
 
   .hero-glow {
-    background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(167, 139, 250, 0.22), transparent 70%),
-      radial-gradient(ellipse 50% 40% at 90% 20%, rgba(52, 211, 153, 0.14), transparent 60%);
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(16, 185, 129, 0.2), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 90% 20%, rgba(245, 158, 11, 0.12), transparent 60%);
   }
 }
 
@@ -340,19 +340,19 @@
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="border-white/10"] { border-color: #e2e8f0; }
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="border-white/15"] { border-color: #e2e8f0; }
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="border-white/20"] { border-color: #cbd5e1; }
-  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:border-white/20"]:hover { border-color: #c4b5fd; }
-  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:border-white/25"]:hover { border-color: #c4b5fd; }
+  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:border-white/20"]:hover { border-color: #6ee7b7; }
+  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:border-white/25"]:hover { border-color: #6ee7b7; }
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="divide-white/5"] > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0; }
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="divide-white/10"] > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0; }
   html:not([data-theme="dark"]) .glass, html:not([data-theme="dark"]) .glass-strong { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.10); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  html:not([data-theme="dark"]) .gradient-text { background: linear-gradient(92deg, #7c3aed 0%, #6d28d9 45%, #059669 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  html:not([data-theme="dark"]) .gradient-text-purple { background: linear-gradient(92deg, #7c3aed 0%, #4f46e5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  html:not([data-theme="dark"]) .gradient-text { background: linear-gradient(92deg, #059669 0%, #047857 45%, #059669 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  html:not([data-theme="dark"]) .gradient-text-purple { background: linear-gradient(92deg, #059669 0%, #10b981 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   html:not([data-theme="dark"]) .guma-field { border-color: #cbd5e1; background-color: #ffffff; color: #0f172a; }
-  html:not([data-theme="dark"]) .guma-field:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139,92,246,.18); }
+  html:not([data-theme="dark"]) .guma-field:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.2); }
   html:not([data-theme="dark"]) .guma-console-main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="color"]):not([type="range"]):not([type="submit"]):not([type="button"]):not([type="image"]),
   html:not([data-theme="dark"]) .guma-console-main textarea,
   html:not([data-theme="dark"]) .guma-console-main select { background-color: #ffffff; color: #0f172a; border-color: #cbd5e1; }
-  html:not([data-theme="dark"]) .guma-console-main input:focus, html:not([data-theme="dark"]) .guma-console-main textarea:focus, html:not([data-theme="dark"]) .guma-console-main select:focus { border-color: #8b5cf6; outline: none; box-shadow: 0 0 0 3px rgba(139,92,246,.18); }
+  html:not([data-theme="dark"]) .guma-console-main input:focus, html:not([data-theme="dark"]) .guma-console-main textarea:focus, html:not([data-theme="dark"]) .guma-console-main select:focus { border-color: #10b981; outline: none; box-shadow: 0 0 0 3px rgba(16,185,129,.2); }
   html:not([data-theme="dark"]) .guma-console-main input::placeholder, html:not([data-theme="dark"]) .guma-console-main textarea::placeholder { color: #94a3b8 !important; }
 }
 
@@ -370,8 +370,8 @@
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-violet-100"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]),
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-violet-200"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]),
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-violet-300"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]),
-  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-violet-400"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]) { color: #6d28d9; }
-  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:text-violet-200"]:hover, html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:text-violet-300"]:hover, html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:text-violet-400"]:hover { color: #6d28d9; }
+  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-violet-400"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]) { color: #047857; }
+  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:text-violet-200"]:hover, html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:text-violet-300"]:hover, html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:text-violet-400"]:hover { color: #047857; }
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-purple-100"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]),
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-purple-200"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]),
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-purple-300"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]),
@@ -380,8 +380,8 @@
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-indigo-100"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]),
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-indigo-200"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]),
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-indigo-300"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]),
-  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-indigo-400"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]) { color: #4338ca; }
-  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:text-indigo-200"]:hover, html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:text-indigo-300"]:hover, html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:text-indigo-400"]:hover { color: #4338ca; }
+  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-indigo-400"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]) { color: #047857; }
+  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:text-indigo-200"]:hover, html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:text-indigo-300"]:hover, html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:text-indigo-400"]:hover { color: #047857; }
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-emerald-100"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]),
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-emerald-200"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]),
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-emerald-300"]:not([class*="-600"]):not([class*="-700"]):not([class*="-800"]):not([class*="-900"]):not([class*="bg-slate-9"]),
@@ -480,11 +480,11 @@
  */
 @layer base {
   :where(a, button, [role="button"], [role="switch"], [role="tab"], summary, input, select, textarea):focus-visible {
-    outline: 2px solid #7c3aed;
+    outline: 2px solid #059669;
     outline-offset: 2px;
   }
   html[data-theme="dark"] :where(a, button, [role="button"], [role="switch"], [role="tab"], summary, input, select, textarea):focus-visible {
-    outline-color: #c4b5fd;
+    outline-color: #6ee7b7;
   }
 }
 

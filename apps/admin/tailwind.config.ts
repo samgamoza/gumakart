@@ -1,5 +1,19 @@
 import type { Config } from "tailwindcss";
 
+const emerald = {
+  50: "#ecfdf5",
+  100: "#d1fae5",
+  200: "#a7f3d0",
+  300: "#6ee7b7",
+  400: "#34d399",
+  500: "#10b981",
+  600: "#059669",
+  700: "#047857",
+  800: "#065f46",
+  900: "#064e3b",
+  950: "#022c22",
+};
+
 const config: Config = {
   // Phase 34: `dark:` follows the seller's theme choice (html[data-theme="dark"]); light is the default.
   darkMode: ["selector", '[data-theme="dark"]'],
@@ -36,6 +50,12 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // GumaKart look (kart.guma.one): every violet/purple/indigo class across the console's
+        // screens now draws GumaKart emerald, so the console matches the public site without
+        // rewriting each screen. Fuchsia and the semantic colours (amber, rose, sky…) are unchanged.
+        violet: emerald,
+        purple: emerald,
+        indigo: emerald,
         brand: {
           50: "#ecfdf5",
           500: "#10b981",
@@ -46,8 +66,9 @@ const config: Config = {
           navy: "#0A0F1D",
           ink: "#0E1424",
           panel: "#101A30",
-          purple: "#A78BFA",
-          indigo: "#818CF8",
+          // The console now follows kart.guma.one: the old violet accents are GumaKart emerald.
+          purple: "#059669",
+          indigo: "#10B981",
           emerald: "#34D399",
           amber: "#FBBF24",
           rose: "#FB7185",

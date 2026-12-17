@@ -1,17 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n/client";
 import { getLanguage } from "@/lib/i18n/server";
 
-// Phase 34: Palenke look — Inter for text, Space Grotesk for headings and numbers.
-const inter = Inter({
+// GumaKart look (matches kart.guma.one): Plus Jakarta Sans for text, Bricolage Grotesque for
+// headings and numbers.
+const bodyFont = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
 });
 
-const grotesk = Space_Grotesk({
+const displayFont = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#7c3aed",
+  themeColor: "#059669",
 };
 
 /** Applies the saved theme before first paint (light by default; dark if the seller chose it). */
@@ -41,7 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // The seller's saved language (English or Taglish), read on the server so the first paint matches.
   const language = await getLanguage();
   return (
-    <html lang={language === "tl" ? "fil" : "en"} className={`${inter.variable} ${grotesk.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+    <html lang={language === "tl" ? "fil" : "en"} className={`${bodyFont.variable} ${displayFont.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
