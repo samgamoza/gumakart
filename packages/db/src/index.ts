@@ -1166,6 +1166,8 @@ export {
   getShopDeliveryContext,
   listCartRecoveryCandidates,
   claimCartNudge,
+  listInquiryFollowupCandidates,
+  claimInquiryFollowup,
   finishCartNudge,
   markConvertedThreads,
   listUnansweredCloserThreads,
@@ -1180,6 +1182,7 @@ export {
   type PrefilledLinkResult,
   type ShopDeliveryContext,
   type CartRecoveryCandidate,
+  type InquiryFollowupCandidate,
 } from "./queries/social-automation";
 
 // AI suite Phases 4 + 5: segments, broadcasts, BayanGo review loop, Printair milestones.

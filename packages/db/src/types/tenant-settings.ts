@@ -113,7 +113,9 @@ export type AutomationRecipeId =
   /** Pro funnel: thank-you text 1 day after delivery. Opt-in: missing = OFF. */
   | "thank_you"
   /** Phase 13: email copies of the order texts when the buyer gave an email (missing = on). */
-  | "email_copies";
+  | "email_copies"
+  /** GumaChat: one follow-up message for a chat that asked but never got a link (missing = on). */
+  | "chat_followup";
 
 export type TenantAutomationSettings = Partial<Record<AutomationRecipeId, boolean>>;
 

@@ -41,6 +41,7 @@ interface Data {
   smsLive: boolean;
   email?: { enabled: boolean; live: boolean };
   reviewEmail?: boolean;
+  chatFollowup?: boolean;
   summary: { sent30d: number; failed30d: number; byRecipe: Record<string, number>; recovered: { orders: number; sales: number } };
   messages: MessageRow[];
 }
@@ -344,6 +345,22 @@ export function AutomationsView() {
             />
           </div>
         )}
+        <div className="mt-3 flex items-start gap-3 border-t border-white/10 pt-3" data-testid="chat-followup">
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">Follow up with buyers who only asked</p>
+            <p className="text-sm text-muted-foreground">
+              When a buyer asks about a product in Messenger, Instagram or WhatsApp, then goes quiet before getting a checkout
+              link, the AI closer checks in once, 4 hours later and only inside Meta&apos;s 24-hour reply window. Never twice for
+              the same sale. Needs the AI closer.
+            </p>
+          </div>
+          <Toggle
+            on={data.chatFollowup !== false}
+            label="Follow up with buyers who only asked"
+            disabled={saving === "chat-followup"}
+            onChange={(v) => void patch("chat-followup", { automations: { chat_followup: v } }, (d) => ({ ...d, chatFollowup: v }))}
+          />
+        </div>
       </Card>
 
       <Card className="p-5">

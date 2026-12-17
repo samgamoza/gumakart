@@ -12,6 +12,7 @@ import {
   availableChatPaymentMethods,
   claimCartNudge,
   claimCommentAction,
+  claimInquiryFollowup,
   createPrefilledChatCheckoutLink,
   ensureSocialThread,
   findChatInventory,
@@ -20,6 +21,7 @@ import {
   finishCommentAction,
   getCloserContext,
   listCartRecoveryCandidates,
+  listInquiryFollowupCandidates,
   listUnansweredCloserThreads,
   markConvertedThreads,
   pauseThreadAi,
@@ -27,11 +29,13 @@ import {
   resumeThreadAi,
   setSocialAccountCloserMode,
 } from "./queries/social-automation";
+import { noteDealProgress } from "./queries/deals";
 import {
   abandonedCartNudges,
   checkoutLinkItems,
   checkoutLinks,
   contentQueue,
+  deals,
   orderItems,
   orderStatusHistory,
   orders,
@@ -91,6 +95,7 @@ after(async () => {
   const links = db.select({ id: checkoutLinks.id }).from(checkoutLinks).where(inArray(checkoutLinks.tenantId, tid));
   await db.delete(checkoutLinkItems).where(inArray(checkoutLinkItems.linkId, links)).catch(() => undefined);
   await db.delete(checkoutLinks).where(inArray(checkoutLinks.tenantId, tid)).catch(() => undefined);
+  await db.delete(deals).where(inArray(deals.tenantId, tid)).catch(() => undefined);
   await db.delete(socialMessages).where(inArray(socialMessages.tenantId, tid)).catch(() => undefined);
   await db.delete(socialThreads).where(inArray(socialThreads.tenantId, tid)).catch(() => undefined);
   await db.delete(socialAccounts).where(inArray(socialAccounts.tenantId, tid)).catch(() => undefined);
@@ -302,5 +307,65 @@ describe("abandoned-cart & ghost-buyer recovery", () => {
     if (codDue) assert.equal(t!.s, "converted");
     const [tu] = await db.select({ s: socialThreads.conversionStatus }).from(socialThreads).where(eq(socialThreads.id, unpaid.threadId));
     assert.notEqual(tu!.s, "converted");
+  });
+});
+
+describe("question-askers: one follow-up before a link", () => {
+  /** A chat the AI answered: buyer's last message `inboundMinAgo`, our reply `replyMinAgo`, deal at `stage`. */
+  async function askedThread(tenantId: string, accountId: string, user: string, opts: { inboundMinAgo: number; replyMinAgo: number; stage?: "INTERESTED" | "QUOTED" }) {
+    const threadId = await buyerThread(tenantId, accountId, user, "magkano po yung ube?");
+    await noteDealProgress(tenantId, threadId, opts.stage ?? "INTERESTED");
+    await db
+      .update(socialThreads)
+      .set({ lastInboundAt: new Date(Date.now() - opts.inboundMinAgo * 60_000), lastMessageAt: new Date(Date.now() - opts.replyMinAgo * 60_000) })
+      .where(eq(socialThreads.id, threadId));
+    return threadId;
+  }
+  const due = async () => (await listInquiryFollowupCandidates({ limit: 500 })).filter((c) => c.tenantId === shop.id || c.tenantId === starter.id);
+
+  it("quiet 4 h after the AI's answer, inside the 24 h window, no link yet → due once", async () => {
+    const asked = await askedThread(shop.id, ids.account, `ask-due-${run}`, { inboundMinAgo: 300, replyMinAgo: 299 });
+    const quoted = await askedThread(shop.id, ids.account, `ask-quoted-${run}`, { inboundMinAgo: 300, replyMinAgo: 299, stage: "QUOTED" });
+    const fresh = await askedThread(shop.id, ids.account, `ask-fresh-${run}`, { inboundMinAgo: 60, replyMinAgo: 59 });
+    const late = await askedThread(shop.id, ids.account, `ask-late-${run}`, { inboundMinAgo: 60 * 23 + 45, replyMinAgo: 60 * 23 + 44 });
+    const unanswered = await askedThread(shop.id, ids.account, `ask-open-${run}`, { inboundMinAgo: 300, replyMinAgo: 300 });
+    const sellerTalking = await askedThread(shop.id, ids.account, `ask-seller-${run}`, { inboundMinAgo: 300, replyMinAgo: 30 });
+    let c = await due();
+    const row = c.find((x) => x.threadId === asked);
+    assert.ok(row, "the quiet question-asker is due");
+    assert.equal(row!.stage, "INTERESTED");
+    assert.equal(c.find((x) => x.threadId === quoted)?.stage, "QUOTED");
+    for (const [id, why] of [
+      [fresh, "only an hour quiet"],
+      [late, "Meta's window is about to close"],
+      [unanswered, "the buyer's message is still unanswered (the sweep's job)"],
+      [sellerTalking, "someone wrote in the chat 30 minutes ago"],
+    ] as const) assert.ok(!c.some((x) => x.threadId === id), why);
+
+    assert.equal(await claimInquiryFollowup(shop.id, asked, row!.dealId), true);
+    assert.equal(await claimInquiryFollowup(shop.id, asked, row!.dealId), false, "overlapping runs: only one wins");
+    assert.equal(await claimInquiryFollowup(starter.id, asked, row!.dealId), false, "another shop can't claim it");
+    c = await due();
+    assert.ok(!c.some((x) => x.threadId === asked), "never twice for the same sale");
+  });
+
+  it("not for links already sent, paused chats, shops without the closer, or a switched-off shop", async () => {
+    const linked = await askedThread(shop.id, ids.account, `ask-linked-${run}`, { inboundMinAgo: 300, replyMinAgo: 299 });
+    await db.execute(sql`update deals set stage = 'PAYMENT_PENDING' where social_thread_id = ${linked}`);
+    const paused = await askedThread(shop.id, ids.account, `ask-paused-${run}`, { inboundMinAgo: 300, replyMinAgo: 299 });
+    await pauseThreadAi(shop.id, paused, "seller is handling it");
+    const noCloser = await askedThread(starter.id, ids.starterAccount, `ask-starter-${run}`, { inboundMinAgo: 300, replyMinAgo: 299 });
+    const off = await askedThread(shop.id, ids.account, `ask-off-${run}`, { inboundMinAgo: 300, replyMinAgo: 299 });
+    let c = await due();
+    for (const [id, why] of [
+      [linked, "a link went out: the cart reminder covers it"],
+      [paused, "the seller took over"],
+      [noCloser, "Starter has no closer"],
+    ] as const) assert.ok(!c.some((x) => x.threadId === id), why);
+    assert.ok(c.some((x) => x.threadId === off), "on by default");
+    await db.execute(sql`update tenants set settings_json = coalesce(settings_json, '{}'::jsonb) || '{"automations":{"chat_followup":false}}'::jsonb where id = ${shop.id}`);
+    c = await due();
+    assert.ok(!c.some((x) => x.threadId === off), "the shop turned follow-ups off");
+    await db.execute(sql`update tenants set settings_json = settings_json #- '{automations,chat_followup}' where id = ${shop.id}`);
   });
 });

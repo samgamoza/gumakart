@@ -73,6 +73,8 @@ export async function GET() {
       email: { enabled: settings.automations?.email_copies !== false, live: Boolean(process.env.RESEND_API_KEY?.trim()) },
       // The review ask by email, the day after delivery (every plan; missing = on).
       reviewEmail: settings.automations?.review_email !== false,
+      // GumaChat: one follow-up for a chat that asked but never got a link (missing = on).
+      chatFollowup: settings.automations?.chat_followup !== false,
       summary,
       messages,
     });

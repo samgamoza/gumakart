@@ -17,6 +17,7 @@ import {
   availableChatPaymentMethods,
   beginSocialSend,
   claimCartNudge,
+  claimInquiryFollowup,
   claimCommentAction,
   createPrefilledChatCheckoutLink,
   deletePushSubscriptions,
@@ -40,6 +41,7 @@ import {
   listSocialAccounts,
   parsePostReference,
   listCartRecoveryCandidates,
+  listInquiryFollowupCandidates,
   listPushSubscriptionsForTenant,
   listUnansweredCloserThreads,
   markConvertedThreads,
@@ -49,6 +51,7 @@ import {
   recordAutomatedMessage,
   withCronLock,
   type CartRecoveryCandidate,
+  type InquiryFollowupCandidate,
   type ChatPaymentMethod,
   type SocialPlatform,
 } from "@gumakart/db";
@@ -626,6 +629,71 @@ export async function runCartRecovery(opts: { now?: Date; limit?: number; deadli
   for (const c of candidates) {
     if (Date.now() > deadline) break;
     const r = await nudgeOneCart(c, now);
+    if (r === "sent") out.sent += 1;
+    else if (r === "failed") out.failed += 1;
+    else out.skipped += 1;
+  }
+  return out;
+}
+
+// ─── Question-askers ──────────────────────────────────────────────────────────
+
+/**
+ * The one follow-up for a buyer who asked but went quiet before a checkout link. A plain,
+ * friendly check-in in Taglish: no pressure, no discount, no link (the closer sends one when
+ * the buyer answers). Interested = they asked about a product; Quoted = they also got a fee.
+ */
+export function inquiryFollowupText(input: { buyerName: string | null; stage: "INTERESTED" | "QUOTED" }): string {
+  const hi = firstName(input.buyerName) ? `Hi ${firstName(input.buyerName)}!` : "Hi po!";
+  return input.stage === "QUOTED"
+    ? `${hi} Babalikan ko lang po yung tinanong mo kanina 😊 Kung okay na sa'yo ang presyo at delivery, sabihin mo lang "order" at ipapadala ko na ang link. May tanong ka pa po ba?`
+    : `${hi} Babalikan ko lang po yung tinanong mo kanina 😊 May gusto ka pa bang malaman, gaya ng size, kulay o delivery? Kung ready ka na, sabihin mo lang at ipapadala ko ang link para ma-order mo agad.`;
+}
+
+export type FollowupOutcome = "sent" | "skipped" | "failed" | "taken";
+
+export async function followUpOneInquiry(c: InquiryFollowupCandidate, now = new Date()): Promise<FollowupOutcome> {
+  if (!(await claimInquiryFollowup(c.tenantId, c.threadId, c.dealId, now))) return "taken";
+  try {
+    const account = await getSocialAccountForSend(c.tenantId, c.accountId);
+    if (!account) return "skipped";
+    const text = inquiryFollowupText({ buyerName: c.buyerName, stage: c.stage });
+    let begun: Awaited<ReturnType<typeof beginSocialSend>>;
+    try {
+      begun = await beginSocialSend({
+        tenantId: c.tenantId,
+        threadId: c.threadId,
+        kind: "text",
+        body: text,
+        payload: { inquiryFollowup: { dealId: c.dealId, stage: c.stage } },
+        sentByName: AI_SENDER_NAME,
+        aiOrigin: "auto",
+        now,
+      });
+    } catch (error) {
+      // Outside Meta's 24-hour window (or the chat is gone): never send; the claim stays so it isn't retried.
+      if (error instanceof InboxError) return "skipped";
+      throw error;
+    }
+    const token = await openToken(account.accessTokenSealed);
+    const sent = await sendSocialMessage({ platform: c.platform, account: accountForSend(account), token, recipientId: c.externalUserId, message: { type: "text", text } });
+    await finishSocialSend(c.tenantId, c.threadId, begun.messageId, { success: sent.success, externalMessageId: sent.messageId ?? null, mock: sent.mock, error: sent.error ?? null }, text);
+    return sent.success ? "sent" : "failed";
+  } catch (error) {
+    console.error("[social-automation] inquiry follow-up failed", c.threadId, error);
+    return "failed";
+  }
+}
+
+/** One gentle follow-up for every chat that stalled at Interested or Quoted (see listInquiryFollowupCandidates). */
+export async function runInquiryFollowups(opts: { now?: Date; limit?: number; deadlineMs?: number } = {}): Promise<{ candidates: number; sent: number; skipped: number; failed: number }> {
+  const now = opts.now ?? new Date();
+  const deadline = Date.now() + (opts.deadlineMs ?? 20_000);
+  const candidates = await listInquiryFollowupCandidates({ now, limit: opts.limit ?? 40 });
+  const out = { candidates: candidates.length, sent: 0, skipped: 0, failed: 0 };
+  for (const c of candidates) {
+    if (Date.now() > deadline) break;
+    const r = await followUpOneInquiry(c, now);
     if (r === "sent") out.sent += 1;
     else if (r === "failed") out.failed += 1;
     else out.skipped += 1;

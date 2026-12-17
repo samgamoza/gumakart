@@ -629,6 +629,81 @@ export async function finishCartNudge(tenantId: string, nudgeId: string, threadI
   }
 }
 
+// ─── Question-askers: one follow-up for a chat that stalled before a link ─────
+
+export interface InquiryFollowupCandidate {
+  tenantId: string;
+  threadId: string;
+  dealId: string;
+  stage: "INTERESTED" | "QUOTED";
+  platform: SocialPlatform;
+  accountId: string;
+  externalUserId: string;
+  buyerName: string | null;
+  shopName: string;
+}
+
+/**
+ * Chats where the buyer asked about a real product (deal INTERESTED) or got a delivery quote
+ * (QUOTED) but never got a checkout link, the AI answered last, and the buyer has been quiet for
+ * `quietMs` while Meta's 24-hour window is still open (minus `windowMarginMs`). Only shops with
+ * the AI closer on, chats not paused, and the shop's "chat_followup" switch not turned off.
+ * One follow-up per deal: a deal already followed up never comes back.
+ */
+export async function listInquiryFollowupCandidates(opts: { now?: Date; quietMs?: number; windowMarginMs?: number; limit?: number } = {}): Promise<InquiryFollowupCandidate[]> {
+  const now = opts.now ?? new Date();
+  const quietBefore = new Date(now.getTime() - (opts.quietMs ?? 4 * 3_600_000)).toISOString();
+  const inboundAfter = new Date(now.getTime() - (24 * 3_600_000 - (opts.windowMarginMs ?? 30 * 60_000))).toISOString();
+  // tenant-scope: system — cron over every shop; rows carry their tenant id.
+  const rows = (await getDb().execute(sql`
+    select t.tenant_id, t.id as thread_id, d.id as deal_id, d.stage::text as stage, t.platform, t.account_id,
+           t.external_user_id, t.buyer_name, s.name as shop_name
+    from deals d
+    join social_threads t on t.id = d.social_thread_id and t.tenant_id = d.tenant_id
+    join social_accounts a on a.id = t.account_id and a.status <> 'disconnected' and a.ai_closer_mode = 'auto'
+    join tenants s on s.id = t.tenant_id and s.status = 'active'
+    join merchant_entitlements me on me.tenant_id = t.tenant_id and me.ai_closer_enabled
+    where d.stage in ('INTERESTED', 'QUOTED')
+      and not t.ai_paused
+      and t.last_inbound_at is not null
+      and t.last_inbound_at <= ${quietBefore}::timestamptz
+      and t.last_inbound_at > ${inboundAfter}::timestamptz
+      and t.last_message_at > t.last_inbound_at
+      and t.last_message_at <= ${quietBefore}::timestamptz
+      and coalesce(t.ai_context_json -> 'inquiryFollowup' ->> 'dealId', '') <> d.id::text
+      and coalesce(s.settings_json -> 'automations' ->> 'chat_followup', 'true') <> 'false'
+    order by t.last_inbound_at
+    limit ${opts.limit ?? 40}
+  `)) as unknown as Array<Record<string, unknown>>;
+  return rows.map((r) => ({
+    tenantId: String(r.tenant_id),
+    threadId: String(r.thread_id),
+    dealId: String(r.deal_id),
+    stage: String(r.stage) as "INTERESTED" | "QUOTED",
+    platform: r.platform as SocialPlatform,
+    accountId: String(r.account_id),
+    externalUserId: String(r.external_user_id),
+    buyerName: (r.buyer_name as string | null) ?? null,
+    shopName: String(r.shop_name),
+  }));
+}
+
+/**
+ * Reserve the one follow-up for this deal (atomic: the row lock means two runs can't both win).
+ * Returns false when it was already taken.
+ */
+export async function claimInquiryFollowup(tenantId: string, threadId: string, dealId: string, now = new Date()): Promise<boolean> {
+  const rows = (await getDb().execute(sql`
+    update social_threads
+    set ai_context_json = coalesce(ai_context_json, '{}'::jsonb)
+      || jsonb_build_object('inquiryFollowup', jsonb_build_object('dealId', ${dealId}::text, 'at', ${now.toISOString()}::text))
+    where id = ${threadId} and tenant_id = ${tenantId}
+      and coalesce(ai_context_json -> 'inquiryFollowup' ->> 'dealId', '') <> ${dealId}::text
+    returning id
+  `)) as unknown as unknown[];
+  return rows.length > 0;
+}
+
 /** Mark chats whose link produced a placed/paid order as converted. */
 export async function markConvertedThreads(): Promise<number> {
   // tenant-scope: system — cron tidy-up across shops; joins keep tenant ids consistent.

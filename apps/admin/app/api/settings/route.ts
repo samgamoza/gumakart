@@ -204,6 +204,7 @@ const patchSchema = z.object({
           thank_you: z.boolean().optional(),
           email_copies: z.boolean().optional(),
           review_email: z.boolean().optional(),
+          chat_followup: z.boolean().optional(),
         })
         .strict()
         .optional(),
