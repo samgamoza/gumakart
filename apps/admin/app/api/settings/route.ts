@@ -43,6 +43,7 @@ const patchSchema = z.object({
           pickupEnabled: z.boolean().optional(),
           deliveryNotes: z.string().max(500).optional(),
           pickupAddress: z.string().max(500).optional(),
+          autoDispatch: z.boolean().optional(),
           areaRates: z
             .object({
               metro_manila: z.number().min(0).max(99999).optional(),

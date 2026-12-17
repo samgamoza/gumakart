@@ -26,6 +26,8 @@ export interface PreparedBooking {
   order: NonNullable<Awaited<ReturnType<typeof getOrderForDeliveryBooking>>>;
   input: Omit<DispatchInput, "quotes">;
   policy: DeliveryPolicy;
+  /** The shop has its own pickup address (not the buyer's address standing in for it). */
+  pickupAddressSet: boolean;
 }
 
 /**
@@ -85,5 +87,6 @@ export async function prepareBooking(tenantId: string, tenantName: string, order
       manualFlatFee: flatFee,
       preferInHouse: process.env.BAYANGO_PREFERRED === "true",
     },
+    pickupAddressSet: Boolean(pickupAddress),
   };
 }

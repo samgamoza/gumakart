@@ -37,6 +37,9 @@ export const CRON_JOBS: CronJob[] = [
   { path: "/api/cron/loyalty", due: every(5), maxGapMinutes: 20 },
   // AI suite Phase 3: abandoned-cart nudges (30 min, inside Meta's 24 h window) + AI closer safety net. Every 2 minutes.
   { path: "/api/cron/social-ai", due: every(2), maxGapMinutes: 15 },
+  // GUMA OS auto-dispatch: book riders for ready delivery orders (BayanGo first, backups after) and
+  // move BayanGo bookings with no rider after 10 minutes. Odd minutes, beside social-ai's even ones.
+  { path: "/api/cron/auto-dispatch", due: (t) => t.getUTCMinutes() % 2 === 1, maxGapMinutes: 15 },
   // AI suite Phase 4: payday / restock broadcasts, paced ≤ 10 msg/s inside each run. Odd minutes (social-ai has the even ones).
   { path: "/api/cron/broadcasts", due: (t) => t.getUTCMinutes() % 2 === 1, maxGapMinutes: 10 },
   // AI suite Phase 4: BayanGo review asks (2 h after delivery) + expiry. Every 5 minutes at :x3 / :x8.

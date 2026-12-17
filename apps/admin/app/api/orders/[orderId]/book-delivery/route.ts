@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createDeliveryBooking, recordDeliveryQuote } from "@gumakart/db";
-import { createLogger, dispatch, IntegrationNotConfiguredError } from "@gumakart/services";
+import { createLogger, IntegrationNotConfiguredError } from "@gumakart/services";
 import { ApiAuthError, requireTenantSession } from "@/lib/api-auth";
-import { BookingError, prepareBooking } from "@/lib/delivery-booking";
+import { BookingError } from "@/lib/delivery-booking";
+import { bookOrderRider } from "@/lib/auto-dispatch";
 
 const log = createLogger("orders:book-delivery");
 
@@ -26,53 +26,23 @@ export async function POST(
     const raw = await request.text();
     const body = bodySchema.parse(raw.trim() ? JSON.parse(raw) : undefined);
 
-    const prepared = await prepareBooking(session.tenantId, session.tenantName, orderId);
-    const { order } = prepared;
-    let policy = prepared.policy;
-    if (body?.provider) {
+    // Phase 33 (H7): with `{ provider }` from the comparison, book only that courier (no silent switch).
+    let unavailable = false;
+    const result = await bookOrderRider(session.tenantId, session.tenantName, orderId, (policy) => {
+      if (!body?.provider) return policy;
       if (!policy.allow?.includes(body.provider)) {
-        return NextResponse.json({ ok: false, error: "That courier isn't available for this shop." }, { status: 400 });
+        unavailable = true;
+        return { ...policy, allow: [] };
       }
-      policy = { ...policy, allow: [body.provider], preferInHouse: false };
-    }
-
-    const result = await dispatch(prepared.input, policy);
-
-    const provider = result.booking.provider;
-    if (
-      provider !== "lalamove" &&
-      provider !== "grab" &&
-      provider !== "manual" &&
-      provider !== "bayango"
-    ) {
-      return NextResponse.json(
-        { ok: false, error: "Unsupported delivery provider." },
-        { status: 502 }
-      );
-    }
-
-    const quoteRowId = await recordDeliveryQuote({
-      tenantId: session.tenantId,
-      orderId: order.orderId,
-      provider,
-      quoteId: result.quote.quoteRef,
-      fee: result.quote.fee.toFixed(2),
-      etaMinutes: result.quote.etaMinutes,
-      expiresAt: result.quote.expiresAt ? new Date(result.quote.expiresAt) : undefined,
-      rawResponseJson: {
-        meta: result.quote.meta,
-        failedOver: result.failedOver,
-      },
+      return { ...policy, allow: [body.provider], preferInHouse: false };
+    }).catch((error) => {
+      if (unavailable) return null;
+      throw error;
     });
-
-    await createDeliveryBooking({
-      orderId: order.orderId,
-      quoteId: quoteRowId,
-      provider,
-      providerOrderId: result.booking.providerOrderId,
-      status: result.booking.status,
-      trackingUrl: result.booking.trackingUrl,
-    });
+    if (!result) {
+      return NextResponse.json({ ok: false, error: "That courier isn't available for this shop." }, { status: 400 });
+    }
+    const provider = result.provider;
 
     return NextResponse.json({
       ok: true,

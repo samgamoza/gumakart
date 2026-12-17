@@ -1279,6 +1279,32 @@ export const deliveries = pgTable(
   ]
 );
 
+/**
+ * GUMA OS auto-dispatch (migration 0057): one row per automatic rider booking try, so the job
+ * never retries without limit and a BayanGo booking that found no rider fails over only once.
+ */
+export const autoDispatchAttempts = pgTable(
+  "auto_dispatch_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id, { onDelete: "cascade" })
+      .notNull(),
+    orderId: uuid("order_id")
+      .references(() => orders.id, { onDelete: "cascade" })
+      .notNull(),
+    kind: varchar("kind", { length: 12 }).$type<"book" | "failover">().notNull(),
+    outcome: varchar("outcome", { length: 12 }).$type<"booked" | "failed" | "skipped">().notNull(),
+    provider: varchar("provider", { length: 20 }),
+    error: text("error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("auto_dispatch_attempts_order_idx").on(table.orderId, table.createdAt),
+    index("auto_dispatch_attempts_tenant_idx").on(table.tenantId, table.createdAt),
+  ]
+);
+
 // ─── Billing & notifications ─────────────────────────────────────────────────
 
 /** One row per PayMongo plan payment; unique intent id keeps the webhook idempotent. */

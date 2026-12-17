@@ -93,7 +93,7 @@ export const faqCategories = [
     items: [
       {
         q: "How does delivery work?",
-        a: "You set your delivery fee and choose how to deliver. After an order is paid, assign your own rider from the order screen. Booking a BayanGo rider from the same order, so the buyer can follow it to the door, is coming soon.",
+        a: "You set your delivery fee and choose how to deliver. Coming soon, GumaKart books the rider for you once an order is paid: a BayanGo rider first, then Lalamove or Grab if BayanGo can't take it, and the buyer follows it on the same order page. Until then, assign your own rider from the order screen.",
       },
       {
         q: "Can buyers order without creating an account?",

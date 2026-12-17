@@ -4,4 +4,4 @@
  * The live app compares it with drizzle.__drizzle_migrations to catch code deployed ahead of
  * its migration.
  */
-export const MIGRATION_HEAD = { tag: "0056_gumachat_drafts_by_default", when: 1788700000000 } as const;
+export const MIGRATION_HEAD = { tag: "0057_auto_dispatch", when: 1788800000000 } as const;

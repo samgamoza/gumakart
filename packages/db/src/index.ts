@@ -467,6 +467,17 @@ export {
   type UpsertManualDeliveryInput,
 } from "./queries/deliveries";
 export {
+  AUTO_DISPATCH_MAX_TRIES,
+  AUTO_DISPATCH_RETRY_MS,
+  BAYANGO_NO_RIDER_MS,
+  listAutoDispatchCandidates,
+  listStalledBayanGoBookings,
+  markDeliveryCancelled,
+  recordAutoDispatchAttempt,
+  type AutoDispatchCandidate,
+  type StalledBayanGoBooking,
+} from "./queries/auto-dispatch";
+export {
   getOrderInsightsLast7d,
   getProductById,
   pickFeaturedProductId,

@@ -228,7 +228,12 @@ function ForSellers() {
     },
     {
       title: "Every order in one place.",
-      body: "Orders land in your seller console, not buried in chats. Assign your own rider from the order.",
+      body: "Orders land in your seller console, not buried in chats: who bought, what, how they paid.",
+    },
+    {
+      title: "Riders book themselves.",
+      body: "Once an order is paid, GumaKart books a BayanGo rider for you. If BayanGo can't take it within 10 minutes, Lalamove or Grab picks it up instead. More courier apps, like Angkas and J&T, are being added.",
+      tag: "Coming soon",
     },
   ];
   return (
@@ -259,7 +264,11 @@ function ForSellers() {
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <h3 className="text-xl font-semibold">{item.title}</h3>
                 {item.tag && (
-                  <span className="whitespace-nowrap rounded-full bg-amber-400/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+                  <span
+                    className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      item.tag === "Coming soon" ? "bg-white/10 text-white/75" : "bg-amber-400/15 text-amber-300"
+                    }`}
+                  >
                     {item.tag}
                   </span>
                 )}
@@ -409,7 +418,7 @@ const faqs = [
   },
   {
     q: "How does delivery work?",
-    a: "You can offer pickup or delivery. Today you assign your own rider from the order screen. Booking a BayanGo rider on the same order, with the buyer following it to the door, is coming soon.",
+    a: "You can offer pickup or delivery. Coming soon, GumaKart books the rider for you once an order is paid: a BayanGo rider first, then Lalamove or Grab if BayanGo can't take it. Until then, assign your own rider from the order screen.",
   },
   {
     q: "Do I need a website or coding skills?",

@@ -8,6 +8,11 @@ export interface TenantDeliverySettings {
   pickupAddress?: string;
   /** Phase 24: own-delivery fee per area; anywhere else pays flatRate. */
   areaRates?: { metro_manila?: number; luzon?: number; visayas?: number; mindanao?: number };
+  /**
+   * GUMA OS auto-dispatch: book a rider by itself once an order is ready (paid, or COD
+   * confirmed), BayanGo first, other courier apps as backups. Missing = on.
+   */
+  autoDispatch?: boolean;
 }
 
 export interface TenantNotificationSettings {

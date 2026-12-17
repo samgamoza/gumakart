@@ -35,7 +35,7 @@ const STEPS: Step[] = [
   { app: "Your post", title: "Share one link", body: "In a post, reel, bio or reply.", status: "today", Lucide: Megaphone },
   { app: "GumaKart", title: "Buyer orders", body: "One page on their phone. No app, no account.", status: "today", icon: "/brand/apps/icon-gumakart.webp" },
   { app: "GumaPay", title: "Payment checked", body: "GCash, Maya or GoTyme, matched to the order.", status: "rolling", note: "You confirm in one tap today", icon: "/brand/apps/icon-gumapay.svg" },
-  { app: "BayanGo", title: "Rider booked", body: "A local rider, on the same order.", status: "soon", note: "Your own rider works today", icon: "/brand/apps/icon-bayango.webp" },
+  { app: "BayanGo", title: "Rider booked for you", body: "BayanGo first; Lalamove or Grab if it can't.", status: "soon", note: "Your own rider works today", icon: "/brand/apps/icon-bayango.webp" },
   { app: "Same link", title: "Buyer follows it", body: "Paid, packed, on the way, delivered.", status: "today", Lucide: PackageCheck },
   { app: "Review ask", title: "Name gets known", body: "One rating request after delivery.", status: "today", Lucide: Star },
 ];

@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "../client";
 import { deliveries, deliveryQuotes, orderStatusHistory, orders } from "../schema/index";
 import { applyOrderAction, factsOf } from "./order-lifecycle";
@@ -202,10 +202,12 @@ export async function getOrderForDeliveryBooking(
   if (!order || order.tenantId !== tenantId) return null;
 
   const address = (order.deliveryAddressJson ?? {}) as { line1?: string; notes?: string };
+  // A booking the courier or GumaKart cancelled (e.g. no BayanGo rider took it) doesn't count:
+  // the order can be booked again.
   const [existing] = await db
     .select({ providerOrderId: deliveries.providerOrderId })
     .from(deliveries)
-    .where(eq(deliveries.orderId, order.id))
+    .where(and(eq(deliveries.orderId, order.id), sql`coalesce(${deliveries.status}, '') not ilike 'cancel%'`))
     .limit(1);
 
   return {

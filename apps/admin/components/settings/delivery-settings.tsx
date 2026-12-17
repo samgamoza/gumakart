@@ -41,6 +41,7 @@ export function DeliverySettingsPage() {
   const [pickupEnabled, setPickupEnabled] = useState(true);
   const [deliveryNotes, setDeliveryNotes] = useState("");
   const [pickupAddress, setPickupAddress] = useState("");
+  const [autoDispatch, setAutoDispatch] = useState(true);
   /** Phase 24: own-delivery fee per area ("" = use the flat fee). */
   const [areaRates, setAreaRates] = useState<Record<AreaKey, string>>({ metro_manila: "", luzon: "", visayas: "", mindanao: "" });
 
@@ -55,6 +56,7 @@ export function DeliverySettingsPage() {
     setPickupEnabled(settings.settings.delivery?.pickupEnabled ?? true);
     setDeliveryNotes(settings.settings.delivery?.deliveryNotes ?? "");
     setPickupAddress(settings.settings.delivery?.pickupAddress ?? "");
+    setAutoDispatch(settings.settings.delivery?.autoDispatch !== false);
     const ar = settings.settings.delivery?.areaRates ?? {};
     setAreaRates({
       metro_manila: ar.metro_manila != null ? String(ar.metro_manila) : "",
@@ -136,6 +138,20 @@ export function DeliverySettingsPage() {
         </SettingsCard>
 
         <SettingsCard title="Delivery">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3" data-testid="auto-dispatch">
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-0.5" checked={autoDispatch} onChange={(e) => setAutoDispatch(e.target.checked)} />
+              <span>
+                <span className="font-medium">Book riders automatically</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  When a delivery order is paid (or a COD order is confirmed), GumaKart books the rider for you: a BayanGo rider
+                  first, then Lalamove or Grab if BayanGo can&apos;t take it within 10 minutes. You can still book or assign your
+                  own rider from the order. Starts working once BayanGo or another courier app is connected; until then, assign
+                  your own rider as usual.
+                </span>
+              </span>
+            </label>
+          </div>
           <SettingsField label="Delivery provider">
             <select
               className={inputClassName()}
@@ -147,8 +163,8 @@ export function DeliverySettingsPage() {
               <option value="grab">GrabExpress</option>
             </select>
           </SettingsField>
-          {(provider === "lalamove" || provider === "grab") && (
-            <SettingsField label="Store pickup address (for courier quotes)">
+          {(provider === "lalamove" || provider === "grab" || autoDispatch) && (
+            <SettingsField label="Store pickup address (where riders pick up)">
               <textarea
                 className={textareaClassName()}
                 rows={2}
@@ -156,8 +172,11 @@ export function DeliverySettingsPage() {
                 onChange={(e) => setPickupAddress(e.target.value)}
                 placeholder="123 Kalayaan Ave, Brgy. Central, Quezon City"
               />
+              {autoDispatch && !pickupAddress.trim() && (
+                <p className="mt-1 text-xs font-medium text-amber-700">Needed for automatic rider booking.</p>
+              )}
               <p className="mt-1 text-xs text-muted-foreground">
-                Customers get live {provider === "grab" ? "GrabExpress" : "Lalamove"} quotes from
+                Customers get live {provider === "grab" ? "GrabExpress" : provider === "lalamove" ? "Lalamove" : "courier"} quotes from
                 this address (with automatic failover to the other connected courier when
                 available). Leave blank to use the flat fee below.
               </p>
@@ -249,6 +268,7 @@ export function DeliverySettingsPage() {
                   pickupEnabled,
                   deliveryNotes,
                   pickupAddress,
+                  autoDispatch,
                   areaRates: Object.fromEntries(
                     AREAS.filter(([k]) => areaRates[k].trim() !== "" && Number.isFinite(Number(areaRates[k]))).map(([k]) => [k, Number(areaRates[k])])
                   ),
