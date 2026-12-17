@@ -3,6 +3,8 @@ import { ArrowRight, Check, Mail, Plus, Star } from "lucide-react";
 import { GumaKartLogo } from "@/components/landing/gumakart-logo";
 import { LandingFooter } from "@/components/landing/footer";
 import { adminUrl } from "@/lib/utils";
+import { AuroraBackground } from "./motion/aurora-background";
+import { WordRotate } from "./motion/word-rotate";
 
 /*
  * Frontend 5: a two-audience landing (sellers on one side, their buyers on the other).
@@ -65,12 +67,19 @@ function Nav() {
 /* 2. Hero with two entry cards */
 function Hero() {
   return (
-    <section className="relative overflow-hidden bg-[radial-gradient(ellipse_70%_50%_at_10%_0%,hsl(160_84%_32%/0.10),transparent_70%),radial-gradient(ellipse_50%_40%_at_95%_15%,hsl(38_92%_50%/0.10),transparent_65%)]">
+    <AuroraBackground className="overflow-hidden">
       <div className="mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-6 sm:pt-20 lg:pb-20">
-        <div className="mx-auto max-w-4xl text-center">
+        <div className="mx-auto max-w-5xl text-center">
           <h1 className="font-display text-[2.75rem] font-bold leading-[1.02] tracking-tight sm:text-7xl lg:text-[5.5rem]">
             Your posts sell.
-            <span className="block text-primary">Now get known for it.</span>
+            <span className="block text-primary">
+              <span className="sr-only">Known on Facebook, TikTok, Instagram and Messenger.</span>
+              <span aria-hidden>Known on </span>
+              <WordRotate
+                wrapperClassName="flex justify-center sm:inline-flex"
+                words={["Facebook.", "TikTok.", "Instagram.", "Messenger."]}
+              />
+            </span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
             A shop link for Filipino social sellers. Buyers order in a few taps, no app needed.
@@ -148,7 +157,7 @@ function Hero() {
           </div>
         </div>
       </div>
-    </section>
+    </AuroraBackground>
   );
 }
 
