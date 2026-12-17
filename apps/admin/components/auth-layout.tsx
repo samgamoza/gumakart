@@ -70,7 +70,7 @@ export function AuthLayout({
         <GumaLogo on="dark" className={`hidden dark:block ${size}`} />
       </>
     );
-  const homeLabel = brand === "gumakart" ? "GumaKart home" : "Guma One home";
+  const homeLabel = "GumaKart home";
   const logo = (cls: string) => (
     <Link href="/" className={cls} aria-label={homeLabel}>
       {mark("h-10 lg:h-11")}

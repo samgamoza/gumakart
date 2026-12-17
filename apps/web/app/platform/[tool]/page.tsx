@@ -83,7 +83,7 @@ export default async function ToolPage({ params }: PageProps) {
         <div aria-hidden className="pointer-events-none absolute -right-40 top-10 h-[560px] w-[560px] rounded-full bg-emerald-500/20 blur-[140px]" />
 
         <header className="relative mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-          <Link href="/frontend4" aria-label="Guma One home">
+          <Link href="/frontend4" aria-label="GumaKart home">
             <GumaLogo on="dark" className="h-8" />
           </Link>
           <div className="flex items-center gap-2">
