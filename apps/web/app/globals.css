@@ -152,7 +152,8 @@
   animation: gk-marquee 40s linear infinite;
 }
 .gk-marquee:hover .gk-marquee-track,
-.gk-marquee:active .gk-marquee-track {
+.gk-marquee:active .gk-marquee-track,
+.gk-marquee-paused .gk-marquee-track {
   animation-play-state: paused;
 }
 @keyframes gk-marquee {
@@ -164,4 +165,18 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .gk-marquee-track { animation: none; }
+}
+
+/* Scroll reveal (frontend5 one-link strip): visible by default; the script hides only what is
+   still below the screen, then shows it as it scrolls in. */
+.gk-reveal {
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gk-reveal.gk-reveal-hidden {
+  opacity: 0;
+  transform: translateY(16px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gk-reveal { transition: none; }
+  .gk-reveal.gk-reveal-hidden { opacity: 1; transform: none; }
 }

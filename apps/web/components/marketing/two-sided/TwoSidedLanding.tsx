@@ -8,11 +8,14 @@ import { AuroraBackground } from "./motion/aurora-background";
 import { WordRotate } from "./motion/word-rotate";
 import { AnimatedList } from "./motion/animated-list";
 import { Marquee } from "./motion/marquee";
+import { MarqueePause } from "./motion/marquee-pause";
 import { BorderBeam } from "./motion/border-beam";
 import { ReviewAskFlow } from "./motion/review-ask-flow";
 import { PaymentCheck, ReelToCheckout } from "./ReelAndPayment";
 import { GumaOsPrefooter } from "./GumaOsPrefooter";
 import { OneLinkStrip } from "./OneLinkStrip";
+import { label, labelOnDark, pill, SampleTag } from "./ui";
+import { MobileMenu } from "./MobileMenu";
 
 /*
  * Frontend 5: a two-audience landing (sellers on one side, their buyers on the other).
@@ -33,27 +36,7 @@ export const twoSidedMetadata: Metadata = {
 const signupHref = `${adminUrl}/signup`;
 const loginHref = `${adminUrl}/login`;
 
-const pill =
-  "inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full px-6 text-[15px] font-semibold transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
-const pillPrimary = `${pill} bg-primary text-primary-foreground shadow-[0_8px_24px_-8px_hsl(160_84%_32%/0.6)] hover:bg-primary/90`;
-const pillDark = `${pill} bg-foreground text-background hover:bg-foreground/90`;
-const pillOutlineLight = `${pill} border border-foreground/80 text-foreground hover:bg-foreground/5`;
-const pillOutlineDark = `${pill} border border-white/40 text-white hover:bg-white/10 focus-visible:ring-offset-[hsl(160_30%_8%)]`;
 
-const label = "text-sm font-semibold text-primary";
-const labelOnDark = "text-sm font-semibold text-emerald-300";
-
-function SampleTag({ dark = false }: { dark?: boolean }) {
-  return (
-    <span
-      className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-        dark ? "bg-white/10 text-white/70" : "bg-foreground/5 text-muted-foreground"
-      }`}
-    >
-      Sample
-    </span>
-  );
-}
 
 /* 1. Navigation */
 function Nav({ homeHref }: { homeHref: string }) {
@@ -69,10 +52,11 @@ function Nav({ homeHref }: { homeHref: string }) {
           <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
         </nav>
         <div className="flex items-center gap-2 sm:gap-4">
-          <Link href={loginHref} className="hidden min-h-11 items-center px-2 text-[15px] font-semibold sm:inline-flex">
+          <MobileMenu loginHref={loginHref} />
+          <Link href={loginHref} className="hidden min-h-11 items-center px-2 text-[15px] font-semibold md:inline-flex">
             Log in
           </Link>
-          <Link href={signupHref} className={`${pillDark} min-h-11 px-5`}>
+          <Link href={signupHref} className={`${pill.dark} min-h-11 px-5`}>
             Start free
           </Link>
         </div>
@@ -122,7 +106,7 @@ function Hero() {
               Add products, share one link, and take GCash, Maya or cash on delivery.
             </p>
             <div className="mt-7">
-              <Link href={signupHref} className={pillPrimary}>
+              <Link href={signupHref} className={pill.primary}>
                 Start free <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </div>
@@ -167,7 +151,7 @@ function Hero() {
               Open the seller&apos;s link, pick what you want, and pay your way.
             </p>
             <div className="mt-7">
-              <Link href="/model" className={pillPrimary}>
+              <Link href="/model" className={pill.primary}>
                 See a demo shop <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </div>
@@ -204,9 +188,12 @@ function WorksWith() {
   return (
     <section aria-label="Works with" className="border-y border-border/70 bg-muted/30">
       <div className="mx-auto grid max-w-6xl gap-5 py-10 md:px-6">
+        <div className="flex justify-end px-5 md:px-0">
+          <MarqueePause />
+        </div>
         {groups.map((g, gi) => (
           <div key={g.title} className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-6">
-            <p className="shrink-0 px-5 text-sm font-medium text-muted-foreground md:w-28 md:px-0">{g.title}</p>
+            <p className="shrink-0 px-5 text-sm font-medium text-foreground/75 md:w-28 md:px-0">{g.title}</p>
             <Marquee
               reverse={gi % 2 === 1}
               className="[mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]"
@@ -257,10 +244,10 @@ function ForSellers() {
             Buyers stop asking &ldquo;HM po?&rdquo; when the price, stock and checkout are one tap away.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link href={signupHref} className={pillPrimary}>
+            <Link href={signupHref} className={pill.primary}>
               Open your shop <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
-            <Link href="/pricing" className={pillOutlineDark}>
+            <Link href="/pricing" className={pill.outlineDark}>
               See pricing
             </Link>
           </div>
@@ -308,10 +295,10 @@ function ForBuyers() {
               See the price and stock right away, then check out on one page.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/model" className={pillPrimary}>
+              <Link href="/model" className={pill.primary}>
                 Try the demo shop <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
-              <Link href="/account" className={pillOutlineLight}>
+              <Link href="/account" className={pill.outlineLight}>
                 My orders
               </Link>
             </div>
@@ -355,7 +342,7 @@ function ForBuyers() {
         <ol className="mt-16 grid gap-x-12 sm:grid-cols-2 lg:mt-20">
           {points.map((p, i) => (
             <li key={p.title} className="flex gap-4 border-b border-border/70 py-7">
-              <span className="font-mono text-sm leading-7 text-primary">0{i + 1}</span>
+              <span className="font-mono text-sm leading-7 text-emerald-700">0{i + 1}</span>
               <div>
                 <h3 className="text-xl font-semibold">{p.title}</h3>
                 <p className="mt-1.5 leading-relaxed text-muted-foreground">{p.body}</p>
@@ -384,7 +371,7 @@ function Featured() {
             next buyer trusts you sooner.
           </p>
           <div className="mt-9">
-            <Link href={signupHref} className={pillDark}>
+            <Link href={signupHref} className={pill.dark}>
               Start collecting reviews <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
@@ -477,11 +464,11 @@ function ClosingCta() {
         </h2>
         <p className="mx-auto mt-5 max-w-md text-lg text-white/70">Your shop link is a few minutes away.</p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Link href={signupHref} className={`${pillPrimary} relative`}>
+          <Link href={signupHref} className={`${pill.primary} relative`}>
             Start free <ArrowRight className="h-4 w-4" aria-hidden />
             <BorderBeam size={44} duration={4.5} />
           </Link>
-          <Link href="/model" className={pillOutlineDark}>
+          <Link href="/model" className={pill.outlineDark}>
             See a demo shop
           </Link>
         </div>
@@ -493,8 +480,14 @@ function ClosingCta() {
 export function TwoSidedLanding({ homeHref = "/frontend5" }: { homeHref?: string }) {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-foreground focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-background"
+      >
+        Skip to content
+      </a>
       <Nav homeHref={homeHref} />
-      <main>
+      <main id="main">
         <Hero />
         <WorksWith />
         <OneLinkStrip />

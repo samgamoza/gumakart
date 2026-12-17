@@ -1,9 +1,10 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { Megaphone, MessageCircle, PackageCheck, Star } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
+import { label, StatusTag, type Status } from "./ui";
 
 /*
  * "One link, post to doorstep": the whole GUMA OS loop on one strip, the way guma.one tells it.
@@ -14,15 +15,11 @@ import type { ComponentType, SVGProps } from "react";
  *  - GumaPay's screenshot check: built, rolling out (needs the AI key on the live site);
  *  - BayanGo rider booking: built, waiting on BayanGo's partner API key (own rider works today);
  *  - GumaChat for buyers and riders: built, waiting on Meta's app review.
- * Steps reveal one after another as the strip scrolls in; still for reduced motion.
+ * Steps reveal one after another as the strip scrolls in (CSS, see .gk-reveal in globals.css).
+ * Cards are visible by default: only cards still below the screen are hidden, after the page loads,
+ * so the strip reads fine with scripts off and nothing on screen flashes. Still for reduced motion.
  */
 
-type Status = "today" | "rolling" | "soon";
-const STATUS: Record<Status, { text: string; cls: string }> = {
-  today: { text: "Works today", cls: "bg-emerald-50 text-emerald-700" },
-  rolling: { text: "Rolling out", cls: "bg-amber-50 text-amber-800" },
-  soon: { text: "Coming soon", cls: "bg-slate-100 text-slate-700" },
-};
 
 type Step = {
   app: string;
@@ -56,12 +53,32 @@ function StepIcon({ step }: { step: Step }) {
 }
 
 export function OneLinkStrip() {
-  const reduce = useReducedMotion();
+  const listRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const items = [...list.querySelectorAll<HTMLElement>(".gk-reveal")];
+    const below = items.filter((el) => el.getBoundingClientRect().top > window.innerHeight);
+    if (!below.length) return;
+    below.forEach((el) => el.classList.add("gk-reveal-hidden"));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.remove("gk-reveal-hidden");
+          io.unobserve(e.target);
+        });
+      },
+      { threshold: 0.3 }
+    );
+    below.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
   return (
     <section id="one-link" aria-labelledby="one-link-title" className="scroll-mt-20 bg-background">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
         <div className="max-w-3xl">
-          <p className="text-sm font-semibold text-primary">One link, post to doorstep</p>
+          <p className={label}>One link, post to doorstep</p>
           <h2 id="one-link-title" className="mt-3 font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl">
             One link does the whole sale.
           </h2>
@@ -71,32 +88,27 @@ export function OneLinkStrip() {
           </p>
         </div>
 
-        <ol className="relative mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-3">
+        <ol ref={listRef} className="relative mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-3">
           {/* The thread that ties the steps into one link (desktop). */}
           <span aria-hidden className="pointer-events-none absolute left-6 right-6 top-[3.25rem] hidden h-px bg-gradient-to-r from-primary/40 via-amber-400/50 to-primary/40 lg:block" />
           {STEPS.map((s, i) => (
-            <motion.li
+            <li
               key={s.title}
-              initial={reduce ? false : { opacity: 0, y: 16 }}
-              whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.45, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="relative flex flex-col rounded-2xl border border-border/70 bg-card p-5 shadow-[0_12px_32px_-24px_hsl(160_30%_8%/0.35)]"
+              style={{ transitionDelay: `${(i % 3) * 90}ms` }}
+              className="gk-reveal relative flex flex-col rounded-2xl border border-border/70 bg-card p-5 shadow-[0_12px_32px_-24px_hsl(160_30%_8%/0.35)]"
             >
               <div className="flex items-center justify-between gap-2">
                 <StepIcon step={s} />
                 <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
               </div>
-              <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-primary">{s.app}</p>
+              <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-emerald-700">{s.app}</p>
               <h3 className="mt-1 text-lg font-semibold leading-snug">{s.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
               <div className="mt-auto pt-4">
-                <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS[s.status].cls}`}>
-                  {STATUS[s.status].text}
-                </span>
+                <StatusTag status={s.status} />
                 {s.note && <p className="mt-1.5 text-xs text-muted-foreground">{s.note}</p>}
               </div>
-            </motion.li>
+            </li>
           ))}
         </ol>
 
@@ -104,14 +116,12 @@ export function OneLinkStrip() {
           <img src="/brand/apps/icon-gumachat.svg" alt="" width={40} height={40} className="h-10 w-10 shrink-0" draggable={false} />
           <p className="text-sm leading-relaxed">
             <span className="font-semibold">GumaChat runs alongside.</span>{" "}
-            <span className="text-muted-foreground">
+            <span className="text-foreground/75">
               Buyers&apos; questions, the rider&apos;s &ldquo;Saan po pick-up?&rdquo; and follow-ups land in one inbox, answered by the AI
               closer when you&apos;re busy.
             </span>
           </p>
-          <span className={`shrink-0 self-start whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold sm:self-center ${STATUS.soon.cls}`}>
-            {STATUS.soon.text}
-          </span>
+          <StatusTag status="soon" className="shrink-0 self-start sm:self-center" />
         </div>
       </div>
     </section>

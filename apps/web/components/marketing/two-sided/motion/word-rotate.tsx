@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -23,15 +23,40 @@ export function WordRotate({
 }) {
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
 
+  // Ticks only while the word is on screen and the tab is in front.
   useEffect(() => {
     if (reduce || words.length < 2) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % words.length), duration);
-    return () => clearInterval(id);
+    let id: ReturnType<typeof setInterval> | null = null;
+    let onScreen = true;
+    const run = () => {
+      const want = onScreen && !document.hidden;
+      if (want && !id) id = setInterval(() => setIndex((i) => (i + 1) % words.length), duration);
+      if (!want && id) {
+        clearInterval(id);
+        id = null;
+      }
+    };
+    const io = ref.current
+      ? new IntersectionObserver(([e]) => {
+          onScreen = Boolean(e?.isIntersecting);
+          run();
+        })
+      : null;
+    if (io && ref.current) io.observe(ref.current);
+    document.addEventListener("visibilitychange", run);
+    run();
+    return () => {
+      if (id) clearInterval(id);
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", run);
+    };
   }, [words, duration, reduce]);
 
   return (
     <span
+      ref={ref}
       aria-hidden
       className={cn("relative inline-flex overflow-hidden pb-[0.12em] align-bottom", wrapperClassName)}
     >

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Check, Heart, Link2, MessageCircle, Play, ShieldCheck } from "lucide-react";
 import { adminUrl } from "@/lib/utils";
 import { AnimatedList } from "./motion/animated-list";
+import { label, pill, StatusTag, type Status } from "./ui";
 
 /*
  * Two frontend5 sections: getting from a reel to checkout, and how GCash, Maya and
@@ -12,24 +13,7 @@ import { AnimatedList } from "./motion/animated-list";
  */
 
 const signupHref = `${adminUrl}/signup`;
-const pill =
-  "inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full px-6 text-[15px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
-type Status = "today" | "soon" | "rolling";
-const STATUS: Record<Status, { text: string; light: string; dark: string }> = {
-  today: { text: "Works today", light: "bg-emerald-50 text-emerald-700", dark: "bg-emerald-400/15 text-emerald-300" },
-  soon: { text: "Coming soon", light: "bg-slate-100 text-slate-700", dark: "bg-white/10 text-white/75" },
-  rolling: { text: "Rolling out", light: "bg-amber-50 text-amber-800", dark: "bg-amber-400/15 text-amber-300" },
-};
-
-function StatusTag({ status, dark = false }: { status: Status; dark?: boolean }) {
-  const s = STATUS[status];
-  return (
-    <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${dark ? s.dark : s.light}`}>
-      {s.text}
-    </span>
-  );
-}
 
 /* ── From reel to checkout ─────────────────────────────────────────────── */
 
@@ -97,7 +81,7 @@ export function ReelToCheckout() {
       <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-20 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:py-24">
         <ReelMock />
         <div>
-          <p className="text-sm font-semibold text-primary">From reel to checkout</p>
+          <p className={label}>From reel to checkout</p>
           <h2 className="mt-3 font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl">
             They watch.
             <span className="block text-primary">They tap. They buy.</span>
@@ -105,7 +89,7 @@ export function ReelToCheckout() {
           <ol className="mt-10 divide-y divide-border/70">
             {reelSteps.map((s, i) => (
               <li key={s.title} className="flex gap-4 py-5 first:pt-0">
-                <span className="font-mono text-sm leading-7 text-primary">0{i + 1}</span>
+                <span className="font-mono text-sm leading-7 text-emerald-700">0{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h3 className="text-lg font-semibold">{s.title}</h3>
@@ -175,7 +159,7 @@ export function PaymentCheck() {
             </li>
           </ul>
           <div className="mt-10">
-            <Link href={signupHref} className={`${pill} bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-offset-[hsl(160_30%_8%)]`}>
+            <Link href={signupHref} className={pill.primaryOnDark}>
               Set up your payments <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
