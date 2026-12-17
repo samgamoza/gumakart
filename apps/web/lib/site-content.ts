@@ -48,20 +48,20 @@ export const faqCategories = [
     title: "Getting started",
     items: [
       {
-        q: "What is Guma One?",
-        a: "Guma One is a social commerce platform for Philippine sellers. It turns Facebook, TikTok, and Instagram posts into a branded mobile storefront with guest checkout (GCash/Maya instructions or COD), seller tools, and optional courier booking — so buyers order from a shop link instead of burying requests in Messenger chats.",
+        q: "What is GumaKart?",
+        a: "GumaKart is a shop link for Filipino social sellers. You list your products once and share one link on Facebook, Instagram, TikTok or Messenger. Buyers open it on their phone, order, and pay with GCash, Maya or cash on delivery, so orders stop getting buried in chats.",
       },
       {
-        q: "Who is Guma One for?",
-        a: "Home-based sellers, food creators, fashion resellers, beauty brands, and any small business selling through social media in the Philippines. If you currently take orders via PM, comment, or chat, Guma One is built for you.",
+        q: "Who is GumaKart for?",
+        a: "Home-based sellers, food makers, resellers, beauty brands and any small business in the Philippines that takes orders through posts, comments or chat.",
       },
       {
-        q: "How long does setup take?",
-        a: "Most sellers launch in under 30 minutes. Create your account, add products, set your GCash/Maya receiving details (or COD), and paste your Order Now link in your bio and posts. AI helpers can enhance descriptions later — listing stays manual-first.",
+        q: "How do I set up my shop?",
+        a: "Sign up with your email, name your shop, add your first product, and add your GCash or Maya details (or turn on cash on delivery). Then paste your shop link in your bio and posts.",
       },
       {
         q: "Do I need a website or coding skills?",
-        a: "No. Guma One gives you a ready-made mobile storefront at kart.guma.one/yourname. No developers, no Shopify setup, no technical knowledge required.",
+        a: "No. Your shop is ready at kart.guma.one/yourshop as soon as you add a product. There is nothing to install or build.",
       },
     ],
   },
@@ -70,20 +70,20 @@ export const faqCategories = [
     title: "Payments & pricing",
     items: [
       {
-        q: "What payment methods can my customers use?",
-        a: "Soft launch default: buyers pay you directly via GCash, Maya, or bank transfer (you confirm in the seller inbox), plus Cash on Delivery. Card/QRPh via PayMongo is available when your shop and environment have live payment keys enabled.",
+        q: "What payment methods can my buyers use?",
+        a: "Buyers pay you directly by GCash, Maya or bank transfer, then you check their proof and confirm in your seller console. You can also offer cash on delivery. Card and QRPh payments through PayMongo are being rolled out to shops in stages.",
       },
       {
-        q: "How much does Guma One cost?",
-        a: "Start free on the Free plan. Pro is ₱499/month for GUMA Workspace, agents, and higher AI limits. Advance is ₱999/month for advanced campaigns and priority support. A small per-order platform fee may apply on paid gateway transactions when PayMongo is enabled.",
+        q: "How much does GumaKart cost?",
+        a: "It is free to start. Paid plans are being priced with our pilot sellers, and we will tell you before anything changes.",
       },
       {
         q: "When do I receive my money?",
-        a: "With manual e-wallet checkout, funds go straight to your GCash/Maya/bank account when the buyer pays you — you confirm payment in the seller console. When PayMongo gateway mode is enabled with live keys, settlement follows the partner payout schedule (typically T+1 to T+2).",
+        a: "When buyers pay by GCash, Maya or bank transfer, the money goes straight to your own account. GumaKart never holds it. For card or QRPh payments through PayMongo, payouts follow PayMongo's schedule.",
       },
       {
         q: "Is there a contract or lock-in period?",
-        a: "No lock-in. Cancel anytime. Your data and customer list remain yours.",
+        a: "No. You can stop anytime, and your products and customer list stay yours.",
       },
     ],
   },
@@ -93,15 +93,15 @@ export const faqCategories = [
     items: [
       {
         q: "How does delivery work?",
-        a: "At checkout, buyers can see a delivery fee (seller flat rate and/or live courier quotes when Lalamove/Grab credentials are configured). After payment, you Book a courier or Assign a rider (Angkas, Move It, or your own) from the order screen — auto-dispatch on payment is not the v1 story.",
+        a: "You set your delivery fee and choose how to deliver. After an order is paid, assign your own rider from the order screen. Booking a courier from GumaKart is on the way.",
       },
       {
-        q: "Can customers order without creating an account?",
-        a: "Yes. Guest checkout is the default — name, mobile number, and address only. Faster checkout means higher conversion on mobile.",
+        q: "Can buyers order without creating an account?",
+        a: "Yes. Checkout only asks for a name, mobile number and address. Buyers who want to can keep all their orders in one place with Guma ID.",
       },
       {
         q: "Do you support pickup?",
-        a: "Yes. Sellers can enable pickup at their store location alongside delivery options.",
+        a: "Yes. You can offer pickup at your store alongside delivery.",
       },
     ],
   },
@@ -111,33 +111,33 @@ export const faqCategories = [
     items: [
       {
         q: "What does the AI Content Studio do?",
-        a: "Generate TikTok scripts, Instagram/Facebook captions, product descriptions, and 7-day marketing campaigns in English, Filipino, or Taglish — with your Order Now link already embedded.",
+        a: "It drafts captions, product descriptions and short video scripts in English, Filipino or Taglish, with your shop link included. You review every draft before you post it. AI features are being turned on for shops in stages.",
       },
       {
-        q: "How do Order Now links work on social media?",
-        a: "Every post, reel, or story gets a unique link. When customers tap it, they land on your branded storefront (not Messenger). UTM tracking shows which platform drives the most sales.",
+        q: "How do shop links work on social media?",
+        a: "Paste your shop or product link in a post, reel, story or reply. Buyers who tap it land on your shop, not in your inbox. You can also copy a link that tracks which app each sale came from.",
       },
       {
-        q: "Does Guma One work with Facebook Shops and TikTok Shop?",
-        a: "Yes. Guma One aligns with Meta's website-checkout model and supports TikTok link-in-bio ordering. Your Guma One storefront is the checkout destination.",
+        q: "Does GumaKart work with Facebook Shops and TikTok Shop?",
+        a: "Your GumaKart link works anywhere you can share a link, including Facebook, Instagram and TikTok bios and posts. GumaKart is not connected to the Facebook Shops or TikTok Shop checkouts; orders and payments happen on your GumaKart shop.",
       },
     ],
   },
   {
     id: "trust",
-    title: "Trust & compliance",
+    title: "Trust & privacy",
     items: [
       {
-        q: "Is Guma One compliant with Philippine data privacy laws?",
-        a: "Yes. We comply with the Data Privacy Act of 2012 (RA 10173), NPC issuances, and the Internet Transactions Act (RA 11967). See our Privacy Policy for full details.",
+        q: "How does GumaKart handle personal data?",
+        a: "We follow the Data Privacy Act of 2012 (RA 10173) and the Internet Transactions Act (RA 11967). Our Privacy Policy explains what we collect, why, and how to ask for your data or have it deleted.",
       },
       {
-        q: "Is my customer data secure?",
-        a: "All data is encrypted in transit (TLS) and at rest. We use licensed payment gateways — we never store full card numbers. Access is restricted and audited.",
+        q: "Is my buyers' data secure?",
+        a: "Data is encrypted in transit and at rest, and seller accounts can be protected with two-step sign-in. Card payments are handled by PayMongo, so GumaKart never stores card numbers.",
       },
       {
         q: "Where is data stored?",
-        a: "Production data is hosted on secure cloud infrastructure (PostgreSQL on Neon, deployed via Vercel) with Asia-Pacific region options for lower latency.",
+        a: "In a managed PostgreSQL database on Neon, with the app served through Cloudflare.",
       },
     ],
   },

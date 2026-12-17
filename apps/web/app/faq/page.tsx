@@ -18,8 +18,8 @@ import {
 import { faqCategories } from "@/lib/site-content";
 
 export const metadata: Metadata = {
-  title: "FAQs — Guma One",
-  description: "Frequently asked questions about Guma One social commerce for Philippine sellers.",
+  title: "FAQs — GumaKart",
+  description: "Answers about GumaKart, the shop link for Filipino social sellers: payments, delivery, pricing and privacy.",
 };
 
 export default function FaqPage() {
@@ -29,7 +29,7 @@ export default function FaqPage() {
       <PageHeader
         eyebrow="Support"
         title="Frequently asked questions"
-        description="Payments, delivery, plans, and compliance — answered for how Guma One actually works in soft launch."
+        description="Payments, delivery, pricing and privacy, answered for how GumaKart works today."
       />
 
       <ContentSection>
@@ -55,7 +55,7 @@ export default function FaqPage() {
             <div className="flex-1">
               <p className="font-display font-semibold text-foreground">Still have questions?</p>
               <p className="mt-1 text-sm">
-                Our team responds within 24 hours on business days.
+                Write to us and a person on our team will get back to you.
               </p>
             </div>
             <Link href="/contact">
