@@ -9,6 +9,7 @@ import { AnimatedList } from "./motion/animated-list";
 import { Marquee } from "./motion/marquee";
 import { BorderBeam } from "./motion/border-beam";
 import { ReviewAskFlow } from "./motion/review-ask-flow";
+import { PaymentCheck, ReelToCheckout } from "./ReelAndPayment";
 
 /*
  * Frontend 5: a two-audience landing (sellers on one side, their buyers on the other).
@@ -167,9 +168,10 @@ function Hero() {
                 <span className="font-semibold">Premium Halo-Halo ×2</span>
                 <span className="font-semibold">₱298</span>
               </div>
-              <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+              <div className="mt-3 grid grid-cols-2 gap-2 text-center text-xs font-semibold sm:grid-cols-4">
                 <span className="rounded-lg border-2 border-primary bg-primary/5 py-2 text-primary">GCash</span>
                 <span className="rounded-lg border border-border py-2">Maya</span>
+                <span className="rounded-lg border border-border py-2">GoTyme</span>
                 <span className="rounded-lg border border-border py-2">COD</span>
               </div>
             </div>
@@ -184,7 +186,7 @@ function Hero() {
 function WorksWith() {
   const groups = [
     { title: "Share it on", items: ["Facebook", "Instagram", "TikTok", "Messenger"] },
-    { title: "Get paid with", items: ["GCash", "Maya", "Cash on delivery", "Bank transfer"] },
+    { title: "Get paid with", items: ["GCash", "Maya", "GoTyme", "Cash on delivery", "Bank transfer"] },
   ];
   return (
     <section aria-label="Works with" className="border-y border-border/70 bg-muted/30">
@@ -395,7 +397,7 @@ const faqs = [
   },
   {
     q: "How do I get paid?",
-    a: "Buyers pay your own GCash, Maya or bank account, or pay cash on delivery. You check the proof and confirm the payment in your seller console.",
+    a: "Buyers pay your own GCash, Maya, GoTyme or other bank account, or pay cash on delivery. You check the proof and confirm the payment in your seller console.",
   },
   {
     q: "How does delivery work?",
@@ -475,7 +477,9 @@ export function TwoSidedLanding() {
         <Hero />
         <WorksWith />
         <ForSellers />
+        <ReelToCheckout />
         <ForBuyers />
+        <PaymentCheck />
         <Featured />
         <Faq />
         <ClosingCta />

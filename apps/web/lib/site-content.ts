@@ -57,7 +57,7 @@ export const faqCategories = [
       },
       {
         q: "How do I set up my shop?",
-        a: "Sign up with your email, name your shop, add your first product, and add your GCash or Maya details (or turn on cash on delivery). Then paste your shop link in your bio and posts.",
+        a: "Sign up with your email, name your shop, add your first product, and add your GCash, Maya or bank details such as GoTyme (or turn on cash on delivery). Then paste your shop link in your bio and posts.",
       },
       {
         q: "Do I need a website or coding skills?",
@@ -71,7 +71,7 @@ export const faqCategories = [
     items: [
       {
         q: "What payment methods can my buyers use?",
-        a: "Buyers pay you directly by GCash, Maya or bank transfer, then you check their proof and confirm in your seller console. You can also offer cash on delivery. Card and QRPh payments through PayMongo are being rolled out to shops in stages.",
+        a: "Buyers pay you directly by GCash, Maya, GoTyme or another bank transfer, then you check their proof and confirm in your seller console. You can also offer cash on delivery. Card and QRPh payments through PayMongo are being rolled out to shops in stages.",
       },
       {
         q: "How much does GumaKart cost?",
