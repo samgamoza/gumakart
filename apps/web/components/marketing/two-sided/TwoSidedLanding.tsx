@@ -1,10 +1,14 @@
 import Link from "next/link";
-import { ArrowRight, Check, Mail, Plus, Star } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { GumaKartLogo } from "@/components/landing/gumakart-logo";
 import { LandingFooter } from "@/components/landing/footer";
 import { adminUrl } from "@/lib/utils";
 import { AuroraBackground } from "./motion/aurora-background";
 import { WordRotate } from "./motion/word-rotate";
+import { AnimatedList } from "./motion/animated-list";
+import { Marquee } from "./motion/marquee";
+import { BorderBeam } from "./motion/border-beam";
+import { ReviewAskFlow } from "./motion/review-ask-flow";
 
 /*
  * Frontend 5: a two-audience landing (sellers on one side, their buyers on the other).
@@ -64,6 +68,14 @@ function Nav() {
   );
 }
 
+/* Sample orders for the seller card; they arrive one by one and say "Sample" above them. */
+const sampleOrders = [
+  { name: "Premium Halo-Halo ×2", how: "GCash", total: "₱298", paid: true },
+  { name: "Mango Graham Shake", how: "Cash on delivery", total: "₱119", paid: false },
+  { name: "Leche Flan Tub", how: "Maya", total: "₱180", paid: true },
+  { name: "Ube Halaya Jar ×3", how: "GCash", total: "₱435", paid: true },
+];
+
 /* 2. Hero with two entry cards */
 function Hero() {
   return (
@@ -106,22 +118,29 @@ function Hero() {
                 <p className="text-xs font-medium text-white/60">Today&apos;s orders</p>
                 <SampleTag dark />
               </div>
-              <ul className="mt-3 divide-y divide-white/10 text-sm">
-                <li className="flex items-center justify-between py-2.5">
-                  <span>
-                    <span className="font-semibold">Premium Halo-Halo ×2</span>
-                    <span className="ml-2 text-white/55">₱298</span>
-                  </span>
-                  <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">Paid</span>
-                </li>
-                <li className="flex items-center justify-between py-2.5">
-                  <span>
-                    <span className="font-semibold">Mango Graham Shake</span>
-                    <span className="ml-2 text-white/55">₱119</span>
-                  </span>
-                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-white/80">COD</span>
-                </li>
-              </ul>
+              <AnimatedList className="mt-3 min-h-[13.5rem] text-sm" delay={1500}>
+                {sampleOrders.map((o) => (
+                  <div
+                    key={o.name}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{o.name}</span>
+                      <span className="text-white/55">{o.how}</span>
+                    </span>
+                    <span className="shrink-0 text-right">
+                      <span className="block font-semibold">{o.total}</span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                          o.paid ? "bg-emerald-400/15 text-emerald-300" : "bg-white/10 text-white/80"
+                        }`}
+                      >
+                        {o.paid ? "Paid" : "COD"}
+                      </span>
+                    </span>
+                  </div>
+                ))}
+              </AnimatedList>
             </div>
           </div>
 
@@ -139,7 +158,7 @@ function Hero() {
                 See a demo shop <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </div>
-            <div className="mt-8 rounded-2xl border border-border/70 bg-background p-4 shadow-[0_12px_32px_-16px_hsl(160_30%_8%/0.25)]">
+            <div className="mt-8 lg:mt-auto rounded-2xl border border-border/70 bg-background p-4 shadow-[0_12px_32px_-16px_hsl(160_30%_8%/0.25)]">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-medium text-muted-foreground">Checkout</p>
                 <SampleTag />
@@ -169,17 +188,23 @@ function WorksWith() {
   ];
   return (
     <section aria-label="Works with" className="border-y border-border/70 bg-muted/30">
-      <div className="mx-auto grid max-w-6xl gap-6 px-5 py-10 sm:px-6 md:grid-cols-2">
-        {groups.map((g) => (
-          <div key={g.title} className="flex flex-col gap-3">
-            <p className="text-sm font-medium text-muted-foreground">{g.title}</p>
-            <ul className="flex flex-wrap gap-2">
+      <div className="mx-auto grid max-w-6xl gap-6 py-10 md:grid-cols-2 md:px-6">
+        {groups.map((g, gi) => (
+          <div key={g.title} className="flex min-w-0 flex-col gap-3">
+            <p className="px-5 text-sm font-medium text-muted-foreground md:px-0">{g.title}</p>
+            <Marquee
+              reverse={gi === 1}
+              className="[mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]"
+            >
               {g.items.map((item) => (
-                <li key={item} className="rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold">
+                <span
+                  key={item}
+                  className="whitespace-nowrap rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold"
+                >
                   {item}
-                </li>
+                </span>
               ))}
-            </ul>
+            </Marquee>
           </div>
         ))}
       </div>
@@ -347,35 +372,7 @@ function Featured() {
             <p className="font-semibold">Order #1043</p>
             <SampleTag dark />
           </div>
-          <ol className="mt-5 space-y-4 text-sm">
-            <li className="flex items-start gap-3">
-              <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
-                <Check className="h-3.5 w-3.5" aria-hidden />
-              </span>
-              <div>
-                <p className="font-semibold">Delivered</p>
-                <p className="text-white/55">Marked delivered by the seller</p>
-              </div>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
-                <Mail className="h-3.5 w-3.5" aria-hidden />
-              </span>
-              <div>
-                <p className="font-semibold">&ldquo;Kumusta ang order mo?&rdquo;</p>
-                <p className="text-white/55">Sent to the buyer&apos;s email, once</p>
-              </div>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-400/15 text-amber-300">
-                <Star className="h-3.5 w-3.5" aria-hidden />
-              </span>
-              <div>
-                <p className="font-semibold">Rated 5 stars</p>
-                <p className="text-white/55">Now showing on the product page</p>
-              </div>
-            </li>
-          </ol>
+          <ReviewAskFlow />
         </div>
       </div>
     </section>
@@ -457,8 +454,9 @@ function ClosingCta() {
         </h2>
         <p className="mx-auto mt-5 max-w-md text-lg text-white/70">Your shop link is a few minutes away.</p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Link href={signupHref} className={pillPrimary}>
+          <Link href={signupHref} className={`${pillPrimary} relative`}>
             Start free <ArrowRight className="h-4 w-4" aria-hidden />
+            <BorderBeam size={44} duration={4.5} />
           </Link>
           <Link href="/model" className={pillOutlineDark}>
             See a demo shop
