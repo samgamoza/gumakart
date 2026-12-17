@@ -11,6 +11,7 @@ import { Marquee } from "./motion/marquee";
 import { BorderBeam } from "./motion/border-beam";
 import { ReviewAskFlow } from "./motion/review-ask-flow";
 import { PaymentCheck, ReelToCheckout } from "./ReelAndPayment";
+import { GumaOsPrefooter } from "./GumaOsPrefooter";
 
 /*
  * Frontend 5: a two-audience landing (sellers on one side, their buyers on the other).
@@ -226,14 +227,15 @@ function WorksWith() {
 
 /* 4. For sellers (dark) */
 function ForSellers() {
-  const items = [
+  const items: { title: string; body: string; tag?: string }[] = [
     {
       title: "One link for every post.",
       body: "Your shop lives at kart.guma.one/yourshop. Paste it in your bio, posts and replies.",
     },
     {
-      title: "Payments you confirm in one tap.",
-      body: "Buyers pay your GCash or Maya, or choose cash on delivery. You check the proof and confirm.",
+      title: "GumaPay checks every payment.",
+      body: "Buyers pay your own GCash, Maya or GoTyme and send the screenshot. GumaPay reads it and matches the amount, the reference and your account against the order: the checking a card payment does for you, without a payment gateway. You confirm in one tap.",
+      tag: "Rolling out",
     },
     {
       title: "Every order in one place.",
@@ -265,7 +267,14 @@ function ForSellers() {
           {items.map((item, i) => (
             <li key={item.title} className="py-7 first:pt-0 last:pb-0">
               <p className="font-mono text-sm text-emerald-300">0{i + 1}</p>
-              <h3 className="mt-2 text-xl font-semibold">{item.title}</h3>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h3 className="text-xl font-semibold">{item.title}</h3>
+                {item.tag && (
+                  <span className="whitespace-nowrap rounded-full bg-amber-400/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+                    {item.tag}
+                  </span>
+                )}
+              </div>
               <p className="mt-2 leading-relaxed text-white/65">{item.body}</p>
             </li>
           ))}
@@ -493,6 +502,7 @@ export function TwoSidedLanding({ homeHref = "/frontend5" }: { homeHref?: string
         <Featured />
         <Faq />
         <ClosingCta />
+        <GumaOsPrefooter />
       </main>
       <LandingFooter />
     </div>

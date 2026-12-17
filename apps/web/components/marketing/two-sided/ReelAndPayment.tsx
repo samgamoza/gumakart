@@ -154,12 +154,13 @@ export function PaymentCheck() {
             </li>
             <li>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h3 className="text-lg font-semibold">Screenshots checked for you.</h3>
+                <h3 className="text-lg font-semibold">GumaPay checks every screenshot.</h3>
                 <StatusTag status="rolling" dark />
               </div>
               <p className="mt-1.5 leading-relaxed text-white/65">
-                GumaKart reads the screenshot and compares it with the order, then shows you what matches. You still make
-                the call.
+                GumaPay reads the buyer&apos;s screenshot and matches the amount, reference number and the account it was
+                sent to against your GCash, Maya or GoTyme and the order. No payment gateway needed. You still make the
+                call.
               </p>
             </li>
             <li>
@@ -183,7 +184,7 @@ export function PaymentCheck() {
         <div className="rounded-[24px] border border-white/10 bg-white/[0.04] p-6 sm:p-7">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="font-semibold">Payment check · Order #1042</p>
+              <p className="font-semibold">GumaPay check · Order #1042</p>
               <p className="text-sm text-white/55">GCash screenshot from the buyer</p>
             </div>
             <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/70">Sample</span>
