@@ -41,6 +41,8 @@ let tenantId = "";
 let productId = "";
 let variantId = "";
 const phone = () => `+639${Math.floor(100000000 + Math.random() * 899999999)}`;
+/** The same number in the 09XXXXXXXXX form customers are stored in. */
+const local = (p: string) => `0${p.replace(/\D/g, "").slice(2)}`;
 
 function place(paymentMethod: "cod" | "gcash", quantity = 2, customer?: { name: string; phone: string; email?: string }) {
   return createOrderForTenant({
@@ -220,8 +222,31 @@ describe("security G2", () => {
     const p = phone();
     await place("cod", 1, { name: "Maria Santos", phone: p, email: "maria@example.com" });
     await place("cod", 1, { name: "Someone Else", phone: p, email: "attacker@example.com" });
-    const [c] = await db.select().from(customers).where(and(eq(customers.tenantId, tenantId), eq(customers.phone, p)));
+    const [c] = await db.select().from(customers).where(and(eq(customers.tenantId, tenantId), eq(customers.phone, local(p))));
     assert.equal(c!.name, "Maria Santos");
     assert.equal(c!.email, "maria@example.com");
+  });
+
+  it("one buyer typed as +63… and as 09… is one customer, stored as 09…", async () => {
+    const p = phone();
+    const a = await place("cod", 1, { name: "Ana Reyes", phone: p });
+    const b = await place("cod", 1, { name: "Ana Reyes", phone: local(p) });
+    const rows = await db.select().from(customers).where(and(eq(customers.tenantId, tenantId), sql`${customers.phone} in (${p}, ${local(p)})`));
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]!.phone, local(p));
+    const linked = await db.select({ c: orders.customerRecordId }).from(orders).where(sql`${orders.id} in (${a.id}, ${b.id})`);
+    assert.deepEqual(new Set(linked.map((r) => r.c)), new Set([rows[0]!.id]));
+  });
+
+  it("an older customer saved as +63… is reused, never duplicated", async () => {
+    const p = phone();
+    const [legacy] = await db.insert(customers).values({ tenantId, phone: p, name: "Old Record" }).returning({ id: customers.id });
+    const order = await place("cod", 1, { name: "New Name", phone: local(p) });
+    const rows = await db.select().from(customers).where(and(eq(customers.tenantId, tenantId), sql`${customers.phone} in (${p}, ${local(p)})`));
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]!.id, legacy!.id);
+    assert.equal(rows[0]!.name, "Old Record");
+    const [o] = await db.select({ c: orders.customerRecordId }).from(orders).where(eq(orders.id, order.id));
+    assert.equal(o!.c, legacy!.id);
   });
 });

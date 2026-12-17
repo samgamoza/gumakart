@@ -35,6 +35,7 @@ import {
 } from "../schema/index";
 import { salesChannelOf } from "../types/sales-channel";
 import { aiAttributionOf } from "../types/ai-attribution";
+import { phoneForStorage, phoneMatchVariants } from "../types/chat-identity";
 import {
   computeCheckoutTotals,
   findActiveCoupon,
@@ -369,41 +370,65 @@ export async function createOrderForTenant(input: CreateOrderInput): Promise<Cre
 
     // Upsert the shop-CRM customer by phone (phone is the buyer's identity) and
     // link this order to it, so guest orders roll up into a repeat-buyer record.
-    const normalizedPhone = (input.customer.phone ?? "").replace(/[^\d+]/g, "");
+    // The phone is stored in the shared canonical form (09XXXXXXXXX for PH mobiles), the
+    // same as the register, gift cards and chat linking, so "+63 917…" and "0917…" are one
+    // buyer. An older row saved in another spelling is reused instead of making a second one.
+    const storedPhone = phoneForStorage(input.customer.phone);
     let customerRecordId: string | null = null;
-    if (normalizedPhone) {
+    if (storedPhone) {
       const nowTs = new Date();
-      const [cust] = await tx
-        .insert(customers)
-        .values({
-          tenantId: tenant.id,
-          phone: normalizedPhone,
-          name: input.customer.name,
-          email: input.customer.email ?? null,
-          firstOrderAt: nowTs,
-          lastOrderAt: nowTs,
-          ...(input.smsMarketingConsent
-            ? { smsMarketingOptIn: true, smsOptInAt: nowTs, smsOptInSource: "checkout" }
-            : {}),
-        })
-        .onConflictDoUpdate({
-          target: [customers.tenantId, customers.phone],
-          set: {
+      const consent = input.smsMarketingConsent
+        ? { smsMarketingOptIn: true, smsOptInAt: nowTs, smsOptInSource: "checkout" }
+        : {};
+      const [existing] = await tx
+        .select({ id: customers.id })
+        .from(customers)
+        .where(and(eq(customers.tenantId, tenant.id), inArray(customers.phone, phoneMatchVariants(input.customer.phone))))
+        .orderBy(asc(customers.createdAt))
+        .limit(1);
+      if (existing) {
+        const [cust] = await tx
+          .update(customers)
+          .set({
             // Security G2 (GK-18): a guest checkout matched by phone alone never
             // rewrites what the shop already knows about that customer — it only
             // fills in blanks. The name/email typed at checkout stay on the order.
-            name: sql`coalesce(nullif(${customers.name}, ''), excluded.name)`,
-            email: sql`coalesce(nullif(${customers.email}, ''), excluded.email)`,
+            name: sql`coalesce(nullif(${customers.name}, ''), ${input.customer.name})`,
+            email: sql`coalesce(nullif(${customers.email}, ''), ${input.customer.email ?? null})`,
             lastOrderAt: nowTs,
             updatedAt: nowTs,
             // Consent is only ever granted here, never silently withdrawn by a later order.
-            ...(input.smsMarketingConsent
-              ? { smsMarketingOptIn: true, smsOptInAt: nowTs, smsOptInSource: "checkout" }
-              : {}),
-          },
-        })
-        .returning({ id: customers.id });
-      customerRecordId = cust?.id ?? null;
+            ...consent,
+          })
+          .where(and(eq(customers.id, existing.id), eq(customers.tenantId, tenant.id)))
+          .returning({ id: customers.id });
+        customerRecordId = cust?.id ?? null;
+      } else {
+        const [cust] = await tx
+          .insert(customers)
+          .values({
+            tenantId: tenant.id,
+            phone: storedPhone,
+            name: input.customer.name,
+            email: input.customer.email ?? null,
+            firstOrderAt: nowTs,
+            lastOrderAt: nowTs,
+            ...consent,
+          })
+          .onConflictDoUpdate({
+            // Another checkout made this customer a moment ago: same blanks-only rule.
+            target: [customers.tenantId, customers.phone],
+            set: {
+              name: sql`coalesce(nullif(${customers.name}, ''), excluded.name)`,
+              email: sql`coalesce(nullif(${customers.email}, ''), excluded.email)`,
+              lastOrderAt: nowTs,
+              updatedAt: nowTs,
+              ...consent,
+            },
+          })
+          .returning({ id: customers.id });
+        customerRecordId = cust?.id ?? null;
+      }
     }
 
     // Claim one order from the checkout link (atomic: the UPDATE row-locks the
