@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { GumaKartLogo } from "@/components/landing/gumakart-logo";
@@ -17,6 +18,15 @@ import { PaymentCheck, ReelToCheckout } from "./ReelAndPayment";
  * is GumaKart's own. Sample screens say "Sample" on them, and there are no logos,
  * reviews or counts we cannot show.
  */
+
+/** Title and description for this landing, shared by "/" (when it is live) and /frontend5. */
+const metaTitle = "GumaKart — Your posts sell. Known on Facebook, TikTok and more.";
+const metaDescription = "A shop link for Filipino social sellers. Buyers order in a few taps, no app needed.";
+export const twoSidedMetadata: Metadata = {
+  title: metaTitle,
+  description: metaDescription,
+  openGraph: { title: metaTitle, description: metaDescription, type: "website" },
+};
 
 const signupHref = `${adminUrl}/signup`;
 const loginHref = `${adminUrl}/login`;
