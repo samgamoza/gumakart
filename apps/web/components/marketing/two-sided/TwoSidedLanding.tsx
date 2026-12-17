@@ -12,6 +12,7 @@ import { BorderBeam } from "./motion/border-beam";
 import { ReviewAskFlow } from "./motion/review-ask-flow";
 import { PaymentCheck, ReelToCheckout } from "./ReelAndPayment";
 import { GumaOsPrefooter } from "./GumaOsPrefooter";
+import { OneLinkStrip } from "./OneLinkStrip";
 
 /*
  * Frontend 5: a two-audience landing (sellers on one side, their buyers on the other).
@@ -198,15 +199,16 @@ function WorksWith() {
   const groups = [
     { title: "Share it on", items: ["Facebook", "Instagram", "TikTok", "Messenger"] },
     { title: "Get paid with", items: ["GCash", "Maya", "GoTyme", "Cash on delivery", "Bank transfer"] },
+    { title: "Deliver with", items: ["Your own rider", "Pickup", "BayanGo riders (soon)"] },
   ];
   return (
     <section aria-label="Works with" className="border-y border-border/70 bg-muted/30">
-      <div className="mx-auto grid max-w-6xl gap-6 py-10 md:grid-cols-2 md:px-6">
+      <div className="mx-auto grid max-w-6xl gap-5 py-10 md:px-6">
         {groups.map((g, gi) => (
-          <div key={g.title} className="flex min-w-0 flex-col gap-3">
-            <p className="px-5 text-sm font-medium text-muted-foreground md:px-0">{g.title}</p>
+          <div key={g.title} className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-6">
+            <p className="shrink-0 px-5 text-sm font-medium text-muted-foreground md:w-28 md:px-0">{g.title}</p>
             <Marquee
-              reverse={gi === 1}
+              reverse={gi % 2 === 1}
               className="[mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]"
             >
               {g.items.map((item) => (
@@ -420,7 +422,7 @@ const faqs = [
   },
   {
     q: "How does delivery work?",
-    a: "You can offer pickup or delivery. For delivery, assign your own rider from the order screen. Courier booking is on the way.",
+    a: "You can offer pickup or delivery. Today you assign your own rider from the order screen. Booking a BayanGo rider on the same order, with the buyer following it to the door, is coming soon.",
   },
   {
     q: "Do I need a website or coding skills?",
@@ -495,6 +497,7 @@ export function TwoSidedLanding({ homeHref = "/frontend5" }: { homeHref?: string
       <main>
         <Hero />
         <WorksWith />
+        <OneLinkStrip />
         <ForSellers />
         <ReelToCheckout />
         <ForBuyers />

@@ -93,7 +93,7 @@ export const faqCategories = [
     items: [
       {
         q: "How does delivery work?",
-        a: "You set your delivery fee and choose how to deliver. After an order is paid, assign your own rider from the order screen. Booking a courier from GumaKart is on the way.",
+        a: "You set your delivery fee and choose how to deliver. After an order is paid, assign your own rider from the order screen. Booking a BayanGo rider from the same order, so the buyer can follow it to the door, is coming soon.",
       },
       {
         q: "Can buyers order without creating an account?",
