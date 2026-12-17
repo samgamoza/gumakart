@@ -44,11 +44,11 @@ function SampleTag({ dark = false }: { dark?: boolean }) {
 }
 
 /* 1. Navigation */
-function Nav() {
+function Nav({ homeHref }: { homeHref: string }) {
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-background">
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-5 sm:px-6">
-        <Link href="/frontend5" aria-label="GumaKart home" className="inline-flex min-h-11 items-center rounded-sm">
+        <Link href={homeHref} aria-label="GumaKart home" className="inline-flex min-h-11 items-center rounded-sm">
           <GumaKartLogo className="h-8 sm:h-9" />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-8 text-[15px] text-muted-foreground md:flex">
@@ -469,10 +469,10 @@ function ClosingCta() {
   );
 }
 
-export function TwoSidedLanding() {
+export function TwoSidedLanding({ homeHref = "/frontend5" }: { homeHref?: string }) {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      <Nav />
+      <Nav homeHref={homeHref} />
       <main>
         <Hero />
         <WorksWith />

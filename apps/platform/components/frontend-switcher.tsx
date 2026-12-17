@@ -35,6 +35,12 @@ const OPTIONS: {
     desc: "The Guma One “revolution” landing — bold editorial hero, live chat-to-checkout demo, six numbered modules, Human-led AI principle.",
     previewPath: "/frontend4",
   },
+  {
+    id: "frontend5",
+    name: "GumaKart (sellers and buyers)",
+    desc: "The two-audience GumaKart landing — seller and buyer front doors, reel-to-checkout, GCash/Maya/GoTyme payments, review asks, light motion.",
+    previewPath: "/frontend5",
+  },
 ];
 
 export function FrontendSwitcher({

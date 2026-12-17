@@ -6,6 +6,7 @@ const RESERVED_SLUGS = new Set([
   "guma-id",
   "frontend1",
   "frontend4",
+  "frontend5",
   "platform", // Guma One tool pages: /platform/<tool>
   "guma-one-ai",
   "kart",
