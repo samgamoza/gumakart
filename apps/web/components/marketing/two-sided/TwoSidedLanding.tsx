@@ -234,7 +234,7 @@ function ForSellers() {
     },
     {
       title: "GumaPay checks every payment.",
-      body: "Buyers pay your own GCash, Maya or GoTyme and send the screenshot. GumaPay reads it and matches the amount, the reference and your account against the order: the checking a card payment does for you, without a payment gateway. You confirm in one tap.",
+      body: "Buyers pay your GCash, Maya or GoTyme. GumaPay checks their screenshot against the order, no gateway needed. You confirm in one tap.",
       tag: "Rolling out",
     },
     {
