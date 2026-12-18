@@ -28,6 +28,11 @@ test("cron schedule (one every-minute trigger)", async (t) => {
     assert.ok(paths("2026-10-06T03:04:00Z").includes("/api/cron/tracking"));
     assert.ok(paths("2026-10-06T03:59:00Z").includes("/api/cron/tracking"));
     assert.ok(!paths("2026-10-06T03:05:00Z").includes("/api/cron/tracking"));
+    assert.ok(paths("2026-10-06T03:04:00Z").includes("/api/cron/gumapay"), "GumaPay matching with tracking");
+    assert.ok(!paths("2026-10-06T03:05:00Z").includes("/api/cron/gumapay"));
+    assert.ok(paths("2026-12-21T01:10:00Z").includes("/api/cron/gumapay-cod-alerts"), "COD alerts Monday 09:10 Manila");
+    assert.ok(!paths("2026-12-22T01:10:00Z").includes("/api/cron/gumapay-cod-alerts"));
+    assert.ok(!paths("2026-12-21T01:11:00Z").includes("/api/cron/gumapay-cod-alerts"));
   });
   await t.test("hourly jobs at their minute; daily/weekly at their hour", () => {
     assert.ok(paths("2026-10-06T03:20:00Z").includes("/api/cron/expire-orders"));

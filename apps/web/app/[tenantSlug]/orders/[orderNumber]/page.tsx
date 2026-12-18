@@ -4,6 +4,7 @@ import {
   getBuyerPaymentShortNotice,
   getOrderLoyalty,
   getReviewableItems,
+  getScanToPayPayload,
   shipDateLabel,
   getOrderForTracking,
   getTenantStorefrontBySlug,
@@ -207,6 +208,12 @@ export default async function OrderTrackingPage({ params, searchParams }: PagePr
   // Phase 35a: tell the buyer only one thing from the automatic check — a clearly short amount.
   const paymentShort =
     checkingPayment && order && tenant ? await getBuyerPaymentShortNotice(tenant.id, order.orderId).catch(() => null) : null;
+  // Phase 36e (GumaPay): a QR made from the shop's own tested QR Ph code, with the amount and order
+  // number filled in. Null unless the seller turned Scan to pay on for this account.
+  const scanToPayPayload =
+    order && tenant && payInstructions && awaitingPayment && !demoTenant
+      ? await getScanToPayPayload({ tenantId: tenant.id, paymentMethod: order.paymentMethod, amountDue: order.amountDue, orderNumber: order.orderNumber })
+      : null;
   const deliveryProblem =
     facts.orderState === "open" &&
     (facts.fulfillmentState === "failed_delivery" || facts.fulfillmentState === "returned");
@@ -361,6 +368,7 @@ export default async function OrderTrackingPage({ params, searchParams }: PagePr
             paymentMethod={order.paymentMethod}
             totalLabel={formatPrice(order.amountDue)}
             instructions={payInstructions}
+            scanToPayPayload={scanToPayPayload}
             shopAssistant={storeSettings.shopAssistant}
             shopName={order.tenantName}
             alreadyPaid={order.paymentState === "paid"}

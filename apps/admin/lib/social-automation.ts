@@ -32,6 +32,7 @@ import {
   finishSocialSend,
   getCheckoutLinkItemsForChat,
   getCloserContext,
+  getPaidChatTarget,
   getOrCreateAiCheckoutLink,
   getRawAiUsageCounts,
   getShopDeliveryContext,
@@ -72,6 +73,7 @@ import {
   type MetaOutgoing,
 } from "@gumakart/services";
 import { checkoutLinkShareUrl, productShareUrl, publicImageUrl } from "@/lib/channels";
+import { paidChatNotice } from "@/lib/paid-chat-notice";
 import { canAttachTrigger } from "@/lib/marketing-studio";
 import { storefrontBaseUrl } from "@/lib/utils";
 
@@ -544,6 +546,60 @@ export interface RecoveryRunResult {
 
 function bayangoConfigured(): boolean {
   return Boolean(process.env.BAYANGO_API_BASE_URL?.trim() && process.env.BAYANGO_API_KEY?.trim());
+}
+
+// ─── Phase 36e part 2: "Paid ✅" in the chat ──────────────────────────────────
+
+export type PaidChatOutcome = "sent" | "failed" | "not_from_chat" | "closer_off" | "paused" | "already_sent" | "window_closed" | "busy";
+
+/**
+ * When an order that came from a Messenger/Instagram chat is paid (PayMongo, or the seller's Confirm
+ * payment), say so in that chat, as well as the existing SMS/email. Only when the shop's AI closer is
+ * on (auto) and the chat isn't paused for the seller; only inside Meta's 24-hour window; once per order.
+ * Never throws: the SMS/email are the main confirmation.
+ */
+export async function sendPaidChatNotice(input: { tenantId: string; orderId: string; buyerName?: string | null; now?: Date }): Promise<PaidChatOutcome> {
+  try {
+    const target = await getPaidChatTarget(input.tenantId, input.orderId);
+    if (!target) return "not_from_chat";
+    const ctx = await getCloserContext(input.tenantId, target.threadId, 1);
+    if (!ctx || !ctx.closerEnabled) return "closer_off";
+    if (ctx.thread.aiPaused) return "paused";
+    const outcome = await withCronLock(
+      `paid-chat:${input.orderId}`,
+      async (): Promise<PaidChatOutcome> => {
+        // Checked again under the lock: an outbox retry must not send a second "Paid".
+        const fresh = await getPaidChatTarget(input.tenantId, input.orderId);
+        if (!fresh || fresh.alreadySent) return "already_sent";
+        const text = paidChatNotice({ orderNumber: fresh.orderNumber, deliveryType: fresh.deliveryType, buyerName: input.buyerName ?? ctx.thread.buyerName });
+        let begun: Awaited<ReturnType<typeof beginSocialSend>>;
+        try {
+          begun = await beginSocialSend({
+            tenantId: input.tenantId,
+            threadId: fresh.threadId,
+            kind: "text",
+            body: text,
+            payload: { paidNotice: { orderId: input.orderId } },
+            sentByName: AI_SENDER_NAME,
+            aiOrigin: "auto",
+            now: input.now,
+          });
+        } catch (error) {
+          if (error instanceof InboxError) return error.code === "WINDOW_CLOSED" ? "window_closed" : "closer_off";
+          throw error;
+        }
+        const token = await openToken(ctx.account.accessTokenSealed);
+        const sent = await sendSocialMessage({ platform: ctx.thread.platform, account: accountForSend(ctx.account), token, recipientId: ctx.thread.externalUserId, message: { type: "text", text } });
+        await finishSocialSend(input.tenantId, fresh.threadId, begun.messageId, { success: sent.success, externalMessageId: sent.messageId ?? null, mock: sent.mock, error: sent.error ?? null }, text);
+        return sent.success ? "sent" : "failed";
+      },
+      60
+    );
+    return outcome ?? "busy";
+  } catch (error) {
+    console.error("[social-automation] paid notice failed", error instanceof Error ? error.message.slice(0, 300) : error);
+    return "failed";
+  }
 }
 
 export async function nudgeOneCart(c: CartRecoveryCandidate, now = new Date()): Promise<"sent" | "skipped" | "failed" | "taken"> {

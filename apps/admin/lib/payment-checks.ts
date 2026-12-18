@@ -7,6 +7,7 @@
 import { runPaymentProofRead } from "@gumakart/ai";
 import {
   clearOldPaymentProofNames,
+  clearOldStatementNames,
   comparePaymentProof,
   countPaymentProofChecksThisMonth,
   findProofReferenceUse,
@@ -206,6 +207,7 @@ export async function runPaymentChecks(): Promise<{ checked: number; unreadable:
     else tally[outcome]++;
   }
   // Retention: names read from receipts go after 180 days. Once an hour (minute :07) is plenty.
-  const namesCleared = new Date().getUTCMinutes() === 7 ? await clearOldPaymentProofNames() : 0;
+  // Phase 36a: the same sweep clears sender names on imported statement lines (GumaPay).
+  const namesCleared = new Date().getUTCMinutes() === 7 ? (await clearOldPaymentProofNames()) + (await clearOldStatementNames()) : 0;
   return { ...tally, namesCleared };
 }

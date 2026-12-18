@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { SettingsPageLayout } from "@/components/settings/settings-shell";
 import { SettingsCard } from "@/components/settings/settings-forms";
+import { PaymentRecordsCard } from "@/components/settings/payment-records-card";
+import { CodRemittanceCard } from "@/components/settings/cod-remittance-card";
+import { ScanToPayCard } from "@/components/settings/scan-to-pay-card";
 
 type Receiving = {
   gcashNumber: string;
@@ -247,6 +250,15 @@ export function PaymentsSettingsPage() {
       >
         {saving ? "Saving…" : "Save payment settings"}
       </button>
+
+      <div className="mt-6">
+        <ScanToPayCard />
+      </div>
+      <div className="mt-6">
+        <PaymentRecordsCard />
+      </div>
+      {/* Phase 36c: hidden until the shop has had a COD order. */}
+      <CodRemittanceCard />
     </SettingsPageLayout>
   );
 }

@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Loader2, Table2, TrendingDown, TrendingUp } from "lucide-react";
 import { Card, formatPrice } from "@gumakart/ui";
 import { ForecastCard } from "@/components/ai/forecast-card";
+import { CodRemittanceReport } from "@/components/gumapay/cod-remittance-report";
+import { PaymentReconciliationReport } from "@/components/gumapay/payment-reconciliation-report";
 
 /**
  * Phase 14 — Reports: sales over time, by channel, products, customers, repeat buyers,
@@ -133,6 +135,10 @@ export function ReportsView() {
       ) : (
         <ReportBody data={data} query={query} />
       )}
+      {/* Phase 36c: hidden for shops that never had a COD order. */}
+      <CodRemittanceReport query={query} />
+      {/* Phase 36d: hidden for shops with no e-wallet, bank or COD orders. */}
+      <PaymentReconciliationReport query={query} />
     </div>
   );
 }

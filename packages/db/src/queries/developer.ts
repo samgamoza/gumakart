@@ -435,12 +435,14 @@ export async function fanOutWebhookEvents(options: { limit?: number; /** Tests o
                 : e.entityType === "product"
                   ? productsById.get(e.entityId)
                   : undefined;
+        // Phase 36d: GumaPay events carry their object frozen when they happened (queries/gumapay-events.ts).
+        const frozen = (e.payloadJson as { object?: Record<string, unknown> } | null)?.object;
         const envelope: WebhookEnvelope = {
           id: e.id,
           type: e.event,
           created_at: e.createdAt.toISOString(),
           shop: { id: tenantId, slug: shop?.slug ?? "" },
-          data: { object: object ?? { id: e.entityId, deleted: true } },
+          data: { object: object ?? frozen ?? { id: e.entityId, deleted: true } },
         };
         await tx
           .update(webhookEvents)

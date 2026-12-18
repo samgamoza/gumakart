@@ -33,6 +33,15 @@ export const CRON_JOBS: CronJob[] = [
   { path: "/api/cron/campaigns", due: every(5), maxGapMinutes: 20 },
   // Parcel tracking: register waybills with 17TRACK (backoff), 12-hourly refresh, stop replaced. Every 5 minutes at :x4 / :x9.
   { path: "/api/cron/tracking", due: (t) => t.getUTCMinutes() % 5 === 4, maxGapMinutes: 20 },
+  // Phase 36b: GumaPay matches imported statement lines to orders (proposals only; the seller confirms).
+  // Every 5 minutes at :x4 / :x9, beside tracking. 36c COD remittance tracking runs in the same job.
+  { path: "/api/cron/gumapay", due: (t) => t.getUTCMinutes() % 5 === 4, maxGapMinutes: 20 },
+  // Phase 36c: weekly app notification about overdue or short COD remittances, Monday 01:10 UTC (09:10 Manila).
+  {
+    path: "/api/cron/gumapay-cod-alerts",
+    due: (t) => t.getUTCDay() === 1 && t.getUTCHours() === 1 && t.getUTCMinutes() === 10,
+    maxGapMinutes: 8 * 24 * 60,
+  },
   // Phase 27: Suki loyalty points for paid orders (and take-backs). Every 5 minutes.
   { path: "/api/cron/loyalty", due: every(5), maxGapMinutes: 20 },
   // AI suite Phase 3: abandoned-cart nudges (30 min, inside Meta's 24 h window) + AI closer safety net. Every 2 minutes.

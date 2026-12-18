@@ -108,6 +108,7 @@ const nextConfig: NextConfig = {
     "@gumakart/ai",
     "@gumakart/services",
     "@gumakart/db",
+    "@gumakart/gumapay",
     "@gumakart/storefront-themes",
   ],
   outputFileTracingRoot: monorepoRoot,

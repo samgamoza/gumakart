@@ -10,7 +10,7 @@ import { describe, it } from "node:test";
  * webhook, a cron, a row just inserted in the same transaction) carries a comment on the line
  * before it: `// tenant-scope: system — <why>`.
  */
-const TABLES = ["orders", "products", "customers", "checkoutLinks"];
+const TABLES = ["orders", "products", "customers", "checkoutLinks", "gumapayStatementImports", "gumapayTransactions", "gumapayQrphSources", "gumapayPaymentMatches", "gumapayCodRemittanceLines", "gumapayCodExpectations", "gumapayReconciliationRuns"];
 const QUERIES = join(import.meta.dirname, "queries");
 
 function unscopedWrites(file: string, source: string): string[] {

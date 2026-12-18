@@ -89,6 +89,7 @@ const nextConfig: NextConfig = {
     "@gumakart/ai",
     "@gumakart/services",
     "@gumakart/db",
+    "@gumakart/gumapay",
     "@gumakart/auth",
     "@gumakart/storefront-themes",
   ],

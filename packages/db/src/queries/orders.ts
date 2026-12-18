@@ -3,6 +3,8 @@ import { timingSafeEqual } from "node:crypto";
 import { getDb } from "../client";
 import { latestPaymentChecksForOrders, type SellerPaymentCheck } from "./payment-proof-checks";
 import { shipmentsForOrders, type SellerShipment } from "./shipments";
+import { statementMatchesForOrders, type OrderStatementMatch } from "./gumapay-review";
+import { codRemittanceForOrders, type OrderCodRemittance } from "./gumapay-cod";
 import { recordStockMovement } from "./stock-ledger";
 import { activePreorder } from "../types/demand";
 import { insertOutboxEvent } from "./outbox";
@@ -966,6 +968,10 @@ export interface TenantOrderListItem {
   paymentProofUrl: string | null;
   /** Phase 35a: the automatic check of the latest payment screenshot (null = none queued). */
   paymentCheck: SellerPaymentCheck | null;
+  /** Phase 36b: the payment found in the shop's statement for this order (null = none). */
+  statementMatch: OrderStatementMatch | null;
+  /** Phase 36c: for a delivered COD order, whether the courier remitted the cash (null = not tracked). */
+  codRemittance: OrderCodRemittance | null;
   /** Parcel tracking: the live courier parcel on this order, if any. */
   shipment: SellerShipment | null;
   /** Gateway of the settled payment (paymongo / manual / cod), when there is one. */
@@ -1083,6 +1089,14 @@ export async function listOrdersForTenant(tenantId: string): Promise<TenantOrder
     tenantId,
     rows.map((row) => row.id)
   );
+  const statementMatches = await statementMatchesForOrders(
+    tenantId,
+    rows.map((row) => row.id)
+  );
+  const codRemittances = await codRemittanceForOrders(
+    tenantId,
+    rows.filter((row) => row.paymentMethod === "cod").map((row) => row.id)
+  );
 
   const deliveryRows = await db
     .select({ orderId: deliveries.orderId, provider: deliveries.provider, bookedAt: deliveries.bookedAt })
@@ -1135,6 +1149,8 @@ export async function listOrdersForTenant(tenantId: string): Promise<TenantOrder
       paymentReference: payMeta?.reference ?? null,
       paymentProofUrl: payMeta?.proofUrl ?? null,
       paymentCheck: paymentChecks.get(row.id) ?? null,
+      statementMatch: statementMatches.get(row.id) ?? null,
+      codRemittance: codRemittances.get(row.id) ?? null,
       shipment: parcels.get(row.id) ?? null,
       paymentGateway: settledGatewayByOrder.get(row.id) ?? null,
       orderState: facts.orderState,

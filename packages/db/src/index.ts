@@ -1183,6 +1183,9 @@ export {
   markConvertedThreads,
   listUnansweredCloserThreads,
   setWhatsAppAccountIds,
+  // Phase 36e part 2: "Paid ✅" in the chat an order came from.
+  getPaidChatTarget,
+  type PaidChatTarget,
   type CommentRuleMatch,
   type ClaimCommentInput,
   type CloserContext,
@@ -1215,3 +1218,16 @@ export * from "./queries/cod-confirmation";
 export * from "./types/deal-pipeline";
 export * from "./types/chat-identity";
 export * from "./queries/deals";
+
+// Phase 36a: GumaPay statement import (engine in @gumakart/gumapay; tables in the `gumapay` schema).
+export * from "./queries/gumapay-statements";
+export * from "./queries/gumapay-qrph";
+// Phase 36b: GumaPay payment matching (proposals only; the seller confirms through confirm_payment).
+export * from "./queries/gumapay-matching";
+export * from "./queries/gumapay-decisions";
+export * from "./queries/gumapay-review";
+// Phase 36c: GumaPay COD remittance reconciliation (never changes an order: delivered COD stays paid).
+export * from "./queries/gumapay-cod";
+// Phase 36d: reconciliation report, saved runs and GumaPay webhook events.
+export * from "./queries/gumapay-reconciliation";
+export * from "./queries/gumapay-events";

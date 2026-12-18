@@ -190,4 +190,50 @@ describe("Phase 3 e2e (admin glue + DB + fake bridge)", () => {
     await buyer("ok po");
     assert.equal((await lib.runCloserForThread(ids.tenant, threadId)).reason, "seller_active");
   });
+
+  it("36e part 2: a paid chat order gets one Paid message in its thread; retries, non-chat orders and paused chats send nothing", async () => {
+    const d = db.getDb();
+    const { and, eq, sql } = await import("drizzle-orm");
+    const order = async (thread: string | null, n: number) => {
+      const [o] = await d
+        .insert(db.orders)
+        .values({
+          tenantId: ids.tenant,
+          orderNumber: `P3P-${run.slice(0, 4)}${n}`,
+          status: "paid",
+          paymentStatus: "paid",
+          orderState: "open",
+          paymentState: "paid",
+          fulfillmentState: "unfulfilled",
+          paymentMethod: "gcash",
+          subtotal: "480.00",
+          total: "480.00",
+          accessToken: randomUUID(),
+          deliveryType: "delivery",
+          socialThreadId: thread,
+        } as typeof db.orders.$inferInsert)
+        .returning();
+      return o!;
+    };
+    const fromChat = await order(threadId, 1);
+    assert.equal(await lib.sendPaidChatNotice({ tenantId: ids.tenant, orderId: fromChat.id }), "sent");
+    assert.equal(await lib.sendPaidChatNotice({ tenantId: ids.tenant, orderId: fromChat.id }), "already_sent");
+    const notices = await d
+      .select()
+      .from(db.socialMessages)
+      .where(and(eq(db.socialMessages.threadId, threadId), sql`${db.socialMessages.payloadJson} -> 'paidNotice' ->> 'orderId' = ${fromChat.id}`));
+    assert.equal(notices.length, 1);
+    assert.ok(notices[0]!.body.startsWith("Paid ✅") && notices[0]!.body.includes(fromChat.orderNumber), notices[0]!.body);
+    assert.equal(notices[0]!.aiOrigin, "auto");
+
+    const notChat = await order(null, 2);
+    assert.equal(await lib.sendPaidChatNotice({ tenantId: ids.tenant, orderId: notChat.id }), "not_from_chat");
+    // Another shop can't trigger a message for this order.
+    assert.equal(await lib.sendPaidChatNotice({ tenantId: randomUUID(), orderId: fromChat.id }), "not_from_chat");
+
+    await d.update(db.socialThreads).set({ aiPaused: true }).where(and(eq(db.socialThreads.id, threadId), eq(db.socialThreads.tenantId, ids.tenant)));
+    const paused = await order(threadId, 3);
+    assert.equal(await lib.sendPaidChatNotice({ tenantId: ids.tenant, orderId: paused.id }), "paused");
+    await db.resumeThreadAi(ids.tenant, threadId);
+  });
 });

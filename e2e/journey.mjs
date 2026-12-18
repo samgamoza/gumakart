@@ -175,6 +175,21 @@ writeFileSync(
   )
 );
 
+/**
+ * Waits up to `ms` for the order to reach a state (a seller action saves after the click returns), and
+ * notes how long it took so a slow action still shows up in the output.
+ */
+async function waitForOrder(orderNumber, done, label, ms = 20_000) {
+  const start = Date.now();
+  let o = await dbOrder(orderNumber);
+  while (!done(o) && Date.now() - start < ms) {
+    await new Promise((r) => setTimeout(r, 500));
+    o = await dbOrder(orderNumber);
+  }
+  note(`${label} saved after`, done(o) ? `${((Date.now() - start) / 1000).toFixed(1)} s` : `not within ${ms / 1000} s`);
+  return o;
+}
+
 async function dbOrder(orderNumber) {
   const [o] = await sql`
     select o.id, o.order_number, o.subtotal, o.delivery_fee, o.discount, o.tax, o.total, o.payment_method,
@@ -393,8 +408,7 @@ try {
     check("console shows the buyer's confirmation", (await row.getByText(/buyer confirmed/i).count()) > 0, `row says: ${(await row.innerText()).slice(0, 160).replace(/\s+/g, " ")}`);
     check("console shows the saved total", (await row.getByText(new RegExp(`₱\\s?${Math.trunc((await dbOrder(state.cod)).total)}`)).count()) > 0, "total not on the row");
     await row.getByRole("button", { name: "Mark packed" }).first().click();
-    await s.waitForTimeout(2500);
-    const o = await dbOrder(state.cod);
+    const o = await waitForOrder(state.cod, (x) => x.fulfillment_state === "ready" || x.fulfillment_state === "booked", "packed");
     check("db: COD order is packed", o.fulfillment_state === "ready" || o.fulfillment_state === "booked", `fulfillment_state ${o.fulfillment_state}`);
     const deliveries = await sql`select status, courier_name from deliveries where order_id = ${o.id}`;
     note(
@@ -441,8 +455,7 @@ try {
     await row.getByRole("button", { name: /^(Confirm payment|Mark as paid)$/ }).first().click();
     const confirmDialog = s.getByRole("dialog").getByRole("button", { name: /Confirm|Yes/ });
     if (await confirmDialog.count().catch(() => 0)) await confirmDialog.first().click();
-    await s.waitForTimeout(2500);
-    const o = await dbOrder(state.gcash);
+    const o = await waitForOrder(state.gcash, (x) => x.payment_state === "paid", "payment confirmed");
     check("db: GCash order is paid", o.payment_state === "paid", `payment_state ${o.payment_state}`);
   });
 

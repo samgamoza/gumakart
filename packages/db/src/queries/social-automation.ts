@@ -6,6 +6,7 @@ import {
   checkoutLinks,
   contentQueue,
   merchantEntitlements,
+  orders,
   productVariants,
   products,
   socialAccounts,
@@ -750,4 +751,41 @@ export async function setWhatsAppAccountIds(tenantId: string, accountId: string,
     .update(socialAccounts)
     .set({ phoneNumberId: ids.phoneNumberId, wabaId: ids.wabaId, updatedAt: sql`now()` })
     .where(and(eq(socialAccounts.id, accountId), eq(socialAccounts.tenantId, tenantId)));
+}
+
+// ─── Phase 36e part 2: "Paid ✅" in the chat the order came from ─────────────
+
+export interface PaidChatTarget {
+  threadId: string;
+  orderNumber: string;
+  deliveryType: string | null;
+  /** A "Paid" notice for this order is already in the thread (sent or being sent). */
+  alreadySent: boolean;
+}
+
+/**
+ * The Messenger/Instagram thread an order's checkout link was sent in, or null when the order didn't
+ * come from a chat. Read-only.
+ */
+export async function getPaidChatTarget(tenantId: string, orderId: string): Promise<PaidChatTarget | null> {
+  const db = getDb();
+  const [o] = await db
+    .select({ threadId: orders.socialThreadId, orderNumber: orders.orderNumber, deliveryType: orders.deliveryType })
+    .from(orders)
+    .where(and(eq(orders.id, orderId), eq(orders.tenantId, tenantId)))
+    .limit(1);
+  if (!o?.threadId) return null;
+  const [prior] = await db
+    .select({ id: socialMessages.id })
+    .from(socialMessages)
+    .where(
+      and(
+        eq(socialMessages.tenantId, tenantId),
+        eq(socialMessages.threadId, o.threadId),
+        sql`${socialMessages.status} <> 'failed'`,
+        sql`${socialMessages.payloadJson} -> 'paidNotice' ->> 'orderId' = ${orderId}`
+      )
+    )
+    .limit(1);
+  return { threadId: o.threadId, orderNumber: o.orderNumber, deliveryType: o.deliveryType, alreadySent: Boolean(prior) };
 }

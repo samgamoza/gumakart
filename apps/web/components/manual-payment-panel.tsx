@@ -1,7 +1,8 @@
 "use client";
 
 import { shrinkImage } from "@gumakart/ui/shrink-image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
 import Image from "next/image";
 import { ShopAssistant } from "@/components/storefront/shop-assistant";
 import type { StorefrontStoreSettings } from "@/lib/storefront-settings";
@@ -16,6 +17,7 @@ export function ManualPaymentPanel({
   shopAssistant,
   shopName,
   alreadyPaid,
+  scanToPayPayload = null,
   lang = "en",
 }: {
   tenantSlug: string;
@@ -33,6 +35,8 @@ export function ManualPaymentPanel({
   shopAssistant: StorefrontStoreSettings["shopAssistant"];
   shopName: string;
   alreadyPaid: boolean;
+  /** Phase 36e (GumaPay): QR Ph string with the amount and order number filled in, or null. */
+  scanToPayPayload?: string | null;
   /** "tl" for checkout-link buyers (their order form was Taglish). */
   lang?: "en" | "tl";
 }) {
@@ -45,6 +49,20 @@ export function ManualPaymentPanel({
   const [status, setStatus] = useState<"idle" | "saving" | "ok" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [qrImage, setQrImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!scanToPayPayload) return;
+    let cancelled = false;
+    void QRCode.toDataURL(scanToPayPayload, { margin: 2, width: 280, errorCorrectionLevel: "M" })
+      .then((url) => {
+        if (!cancelled) setQrImage(url);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [scanToPayPayload]);
 
   if (alreadyPaid) return null;
   if (paymentMethod === "cod") return null;
@@ -132,6 +150,26 @@ export function ManualPaymentPanel({
           </p>
         )}
       </div>
+      {qrImage ? (
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-amber-200/80 bg-white p-3 text-center">
+          <p className="text-sm font-semibold">{tx("Scan to pay", "I-scan para magbayad")}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={qrImage} alt={tx(`QR code to pay ${totalLabel}`, `QR para magbayad ng ${totalLabel}`)} width={220} height={220} />
+          <p className="text-xs text-amber-900/80">
+            {tx(
+              `Scan with GCash, Maya or any bank app. ${totalLabel} and ${orderNumber} are already filled in.`,
+              `I-scan gamit ang GCash, Maya o kahit anong bank app. Naka-fill na ang ${totalLabel} at ${orderNumber}.`
+            )}
+          </p>
+          <a
+            href={qrImage}
+            download={`${orderNumber}-pay.png`}
+            className="inline-flex h-9 items-center rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium"
+          >
+            {tx("Save QR (to upload in your app)", "I-save ang QR (para i-upload sa app)")}
+          </a>
+        </div>
+      ) : null}
       <dl className="space-y-1 text-sm">
         {instructions.bankName ? (
           <div>

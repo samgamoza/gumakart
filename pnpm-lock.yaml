@@ -57,6 +57,9 @@ importers:
       '@gumakart/events':
         specifier: workspace:*
         version: link:../../packages/events
+      '@gumakart/gumapay':
+        specifier: workspace:*
+        version: link:../../packages/gumapay
       '@gumakart/plans':
         specifier: workspace:*
         version: link:../../packages/plans
@@ -227,6 +230,9 @@ importers:
       '@gumakart/events':
         specifier: workspace:*
         version: link:../../packages/events
+      '@gumakart/gumapay':
+        specifier: workspace:*
+        version: link:../../packages/gumapay
       '@gumakart/plans':
         specifier: workspace:*
         version: link:../../packages/plans
@@ -269,6 +275,9 @@ importers:
       next:
         specifier: ^15.5.28
         version: 15.5.29(@babel/core@7.29.7)(@opentelemetry/api@1.9.1)(@types/node@22.20.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      qrcode:
+        specifier: ^1.5.4
+        version: 1.5.4
       react:
         specifier: ^19.0.0
         version: 19.2.7
@@ -300,6 +309,9 @@ importers:
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.0
+      '@types/qrcode':
+        specifier: ^1.5.5
+        version: 1.5.6
       '@types/react':
         specifier: ^19.0.2
         version: 19.2.17
@@ -380,6 +392,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@gumakart/gumapay':
+        specifier: workspace:*
+        version: link:../gumapay
       '@gumakart/plans':
         specifier: workspace:*
         version: link:../plans
@@ -429,6 +444,18 @@ importers:
         version: 22.20.0
       tsx:
         specifier: ^4.22.5
+        version: 4.22.5
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  packages/gumapay:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.2
+        version: 22.20.0
+      tsx:
+        specifier: ^4.19.2
         version: 4.22.5
       typescript:
         specifier: ^5.7.2

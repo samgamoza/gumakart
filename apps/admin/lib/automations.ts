@@ -308,9 +308,15 @@ export async function handleOrderEvent(row: OutboxRow, now = new Date()): Promis
         title: "Delivery failed ⚠️",
         body: `Order ${ctx.orderNumber} couldn't be delivered. Open it to arrange a new delivery.`,
       });
-    case "Order.PaymentConfirmed.V1":
+    case "Order.PaymentConfirmed.V1": {
       if (buyerSilenced || ctx.paymentMethod === "cod") return null;
-      return notifyBuyer(ctx, "payment_confirmed", paymentConfirmedSms(smsContext(ctx)));
+      const outcome = await notifyBuyer(ctx, "payment_confirmed", paymentConfirmedSms(smsContext(ctx)));
+      // Phase 36e part 2: also "Paid ✅" in the Messenger/IG chat the order came from (closer on, 24 h window,
+      // once per order). Loaded lazily so the outbox doesn't pull the inbox code for every event; never throws.
+      const { sendPaidChatNotice } = await import("@/lib/social-automation");
+      await sendPaidChatNotice({ tenantId: ctx.tenantId, orderId: ctx.orderId, buyerName: ctx.buyerName, now });
+      return outcome;
+    }
     case "Fulfillment.Ready.V1":
       // "Ready" for a delivery order just means packed — only pickup buyers need to know.
       if (buyerSilenced || ctx.deliveryType !== "pickup") return null;

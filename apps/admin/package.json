@@ -9,7 +9,7 @@
     "start": "next start --port 3001",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/format-ph.test.ts lib/pos-offline.test.ts lib/cron-schedule.test.ts lib/code128.test.ts lib/google-oauth-state.test.ts lib/i18n.test.ts lib/auto-dispatch.test.ts",
+    "test": "tsx --test lib/format-ph.test.ts lib/pos-offline.test.ts lib/cron-schedule.test.ts lib/code128.test.ts lib/google-oauth-state.test.ts lib/i18n.test.ts lib/auto-dispatch.test.ts lib/paid-chat-notice.test.ts",
     "test:integration": "tsx --test --test-force-exit lib/social-automation.integration.test.ts lib/ai-suite-growth.integration.test.ts"
   },
   "dependencies": {
@@ -17,6 +17,7 @@
     "@gumakart/auth": "workspace:*",
     "@gumakart/db": "workspace:*",
     "@gumakart/events": "workspace:*",
+    "@gumakart/gumapay": "workspace:*",
     "@gumakart/plans": "workspace:*",
     "@gumakart/services": "workspace:*",
     "@gumakart/storefront-themes": "workspace:*",

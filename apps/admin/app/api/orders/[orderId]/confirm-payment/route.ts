@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { confirmManualOrderPayment } from "@gumakart/db";
+import { NO_STATEMENT_PROPOSAL, confirmManualOrderPayment, confirmStatementPayment, orderHasProposedMatch } from "@gumakart/db";
 import { ApiAuthError, requireTenantSession } from "@/lib/api-auth";
 import { recordActivity } from "@/lib/activity";
 
@@ -19,12 +19,26 @@ export async function POST(
     z.string().uuid().parse(orderId);
     const body = bodySchema.parse(await request.json().catch(() => ({})));
 
-    const result = await confirmManualOrderPayment({
-      tenantId: session.tenantId,
-      orderId,
-      actorId: session.userId,
-      note: body.note,
-    });
+    // Phase 36b: when the payment was found in the shop's statement, confirm through GumaPay so the
+    // statement line is linked and its reference saved. Same confirm_payment action either way.
+    const viaStatement = (await orderHasProposedMatch(session.tenantId, orderId))
+      ? await confirmStatementPayment({
+          tenantId: session.tenantId,
+          orderId,
+          actorId: session.userId,
+          actorLabel: session.email ?? null,
+          note: body.note,
+        })
+      : null;
+    const result =
+      viaStatement && !(!viaStatement.ok && viaStatement.error === NO_STATEMENT_PROPOSAL)
+        ? viaStatement
+        : await confirmManualOrderPayment({
+            tenantId: session.tenantId,
+            orderId,
+            actorId: session.userId,
+            note: body.note,
+          });
 
     if (!result.ok) {
       return NextResponse.json({ ok: false, error: result.error }, { status: 400 });

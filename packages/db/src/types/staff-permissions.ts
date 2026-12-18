@@ -200,6 +200,17 @@ export const API_RULES: ApiRule[] = [
 
   // Shop setup
   { pattern: /^\/api\/onboarding\/payments$/, permission: "settings.payments" },
+  // Phase 36a/36e: GumaPay statement import and Scan-to-pay codes (owner only, like the receiving accounts).
+  { pattern: /^\/api\/gumapay\/(statements|qrph)(\/|$)/, permission: "settings.payments" },
+  // Phase 36b: reviewing and confirming statement matches is money work, like Confirm payment (owner and manager).
+  { pattern: /^\/api\/gumapay\/matches(\/|$)/, permission: "orders.payments" },
+  // Phase 36c: uploading courier remittances is owner-only like statements; the report is a report;
+  // "Cash received" and dismissing a remittance line are payment work (owner and manager).
+  { pattern: /^\/api\/gumapay\/cod\/remittances(\/|$)/, permission: "settings.payments" },
+  { pattern: /^\/api\/gumapay\/cod\/(orders|lines)(\/|$)/, permission: "orders.payments" },
+  { pattern: /^\/api\/gumapay\/cod$/, methods: READ, permission: "reports.view" },
+  // Phase 36d: the reconciliation report, its CSV and saved runs are reports (owner and manager).
+  { pattern: /^\/api\/gumapay\/reconciliation(\/|$)/, permission: "reports.view" },
   { pattern: /^\/api\/settings$/, methods: WRITE, permission: "settings.shop" },
   {
     pattern: /^\/api\/(shop|shipping|checkout|launch|storefront-preview|onboarding|health)(\/|$)/,

@@ -52,6 +52,14 @@ export const WEBHOOK_EVENTS = [
   "customer.created",
   "product.created",
   "product.updated",
+  // Phase 36d: GumaPay (written by queries/gumapay-events.ts; data.object is frozen when the event happens).
+  "payment.matched",
+  "payment.mismatched",
+  "payment.review_needed",
+  "payment.reversed",
+  "cod.remittance_short",
+  "cod.remittance_overdue",
+  "reconciliation.completed",
 ] as const;
 export type WebhookEventName = (typeof WEBHOOK_EVENTS)[number];
 
@@ -66,6 +74,13 @@ export const WEBHOOK_EVENT_LABELS: Record<WebhookEventName, string> = {
   "customer.created": "A new buyer appeared in your customer list.",
   "product.created": "A product was added (dashboard, import or API).",
   "product.updated": "A product's title, price, description, category or status changed.",
+  "payment.matched": "A line in your uploaded GCash/Maya/bank statement was matched to an order (still waiting for you to confirm).",
+  "payment.mismatched": "A statement line names an order but the amount is different (part payment or overpayment).",
+  "payment.review_needed": "A statement line could belong to more than one order and needs your eye.",
+  "payment.reversed": "A payment in your statement was reversed or sent back.",
+  "cod.remittance_short": "A courier remitted less COD cash for a parcel than the buyer paid.",
+  "cod.remittance_overdue": "A delivered COD parcel's cash is past the courier's remittance window.",
+  "reconciliation.completed": "You saved a payment reconciliation report (Reports → Payment reconciliation).",
 };
 
 export function isWebhookEvent(value: unknown): value is WebhookEventName {

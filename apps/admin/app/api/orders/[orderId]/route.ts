@@ -5,6 +5,7 @@ import {
   applyOrderAction,
   orderBucketOf,
   rejectManualPaymentProof,
+  rejectStatementMatches,
 } from "@gumakart/db";
 import { ApiAuthError, assertCan, requireTenantSession } from "@/lib/api-auth";
 import { recordActivity } from "@/lib/activity";
@@ -53,6 +54,9 @@ export async function PATCH(
       if (!rejected.ok) {
         return NextResponse.json({ ok: false, error: rejected.error }, { status: 400 });
       }
+      // Phase 36b: a statement payment proposed for this order goes to "Payments to check" instead,
+      // and is never proposed for this order again.
+      await rejectStatementMatches({ tenantId: session.tenantId, orderId, actorId: session.userId, actorLabel: session.email ?? null });
       await recordActivity(session, {
         action: "order.payment_rejected",
         entityType: "order",

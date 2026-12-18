@@ -3324,3 +3324,7 @@ export const shipmentEvents = pgTable(
     index("shipment_events_timeline_idx").on(table.shipmentId, table.occurredAt),
   ]
 );
+
+// ─── Phase 36: GumaPay (own Postgres schema `gumapay`, migration 0058+) ─────
+
+export * from "./gumapay";

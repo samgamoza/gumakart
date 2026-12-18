@@ -12,10 +12,12 @@
     "test": "tsx --test lib/image-sizes.test.ts lib/security-g1.test.ts lib/chat-product-match.test.ts lib/no-fake-proof.test.ts lib/link-preview.test.ts lib/structured-data.test.ts"
   },
   "dependencies": {
+    "qrcode": "^1.5.4",
     "@gumakart/ai": "workspace:*",
     "@gumakart/auth": "workspace:*",
     "@gumakart/db": "workspace:*",
     "@gumakart/events": "workspace:*",
+    "@gumakart/gumapay": "workspace:*",
     "@gumakart/plans": "workspace:*",
     "@gumakart/services": "workspace:*",
     "@gumakart/storefront-themes": "workspace:*",
@@ -38,6 +40,7 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@types/qrcode": "^1.5.5",
     "@cloudflare/workers-types": "^5.20260928.1",
     "@opennextjs/cloudflare": "^1.20.6",
     "@tailwindcss/postcss": "^4.2.0",

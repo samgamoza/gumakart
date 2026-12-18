@@ -4,6 +4,9 @@ import { useShopRole } from "@/lib/use-shop-role";
 import { OrderTools } from "@/components/order-tools";
 import { CourierCompare } from "@/components/courier-compare";
 import { PaymentCheckPanel, paymentCheckNeedsCare, type PaymentCheckView } from "@/components/payment-check-panel";
+import { StatementMatchLine, statementMatchCovers, type StatementMatchView } from "@/components/gumapay/statement-match-line";
+import { CodRemittanceLine, type CodRemittanceView } from "@/components/gumapay/cod-remittance-line";
+import { StatementPaymentsPanel, type LinkableOrder } from "@/components/gumapay/statement-payments-panel";
 import { ShipmentSummary, WaybillEditor, type ShipmentView } from "@/components/parcel-tracking";
 import { COURIERS } from "@gumakart/db/couriers";
 import Link from "next/link";
@@ -58,6 +61,10 @@ interface OrderRow {
   paymentProofUrl?: string | null;
   /** Phase 35a: automatic check of the latest payment screenshot. */
   paymentCheck?: PaymentCheckView | null;
+  /** Phase 36b: the payment found in the shop's statement. */
+  statementMatch?: StatementMatchView | null;
+  /** Phase 36c: for a delivered COD order, whether the courier remitted the cash. */
+  codRemittance?: CodRemittanceView | null;
   /** Parcel tracking: the live courier parcel on this order. */
   shipment?: ShipmentView | null;
   paymentGateway?: string | null;
@@ -602,6 +609,25 @@ Confirm anyway that you received ${what}? Check your ${paymentMethodLabel(order.
   }, [orders]);
 
   const allTags = useMemo(() => [...new Set(orders.flatMap((o) => o.tags ?? []))].sort(), [orders]);
+  // Phase 36b: open, not-yet-paid orders a statement payment can be linked to.
+  const linkableOrders = useMemo<LinkableOrder[]>(
+    () =>
+      orders
+        .filter(
+          (o) =>
+            o.orderState === "open" &&
+            ["unpaid", "pending_verification", "failed"].includes(o.paymentState) &&
+            o.paymentMethod !== "cod" &&
+            o.paymentGateway !== "paymongo"
+        )
+        .map((o) => ({
+          id: o.id,
+          orderNumber: o.orderNumber,
+          customerName: o.customerName,
+          dueCentavos: Math.round((Number(o.total) - Number(o.giftCardAmount ?? 0)) * 100),
+        })),
+    [orders]
+  );
   const visible = useMemo(
     () =>
       (tab === "all" ? orders : orders.filter((order) => order.bucket === tab)).filter(
@@ -650,6 +676,9 @@ Confirm anyway that you received ${what}? Check your ${paymentMethodLabel(order.
         })}
       </div>
       <p className="mb-4 text-sm text-muted-foreground">{TAB_HINT[tab]}</p>
+      {tab === "to_confirm" && perms.can("orders.payments") && (
+        <StatementPaymentsPanel linkableOrders={linkableOrders} onChanged={() => void load(true)} />
+      )}
 
       {(allTags.length > 0 || ((tab === "to_pack" || tab === "to_ship") && slipIds.length > 0)) && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -795,7 +824,9 @@ Confirm anyway that you received ${what}? Check your ${paymentMethodLabel(order.
             const confirmIsNext =
               confirmAllowed &&
               (order.paymentState === "pending_verification" ||
-                (order.paymentState === "cod_due" && order.fulfillmentState === "ready"));
+                (order.paymentState === "cod_due" && order.fulfillmentState === "ready") ||
+                // Phase 36b: the money was found in the shop's statement.
+                statementMatchCovers(order.statementMatch));
             const bookable = canBook(order);
             // One prominent next step per card; the rest are secondary or quiet.
             const primary: "confirm" | "next" | "book" | null = confirmIsNext
@@ -963,6 +994,13 @@ Confirm anyway that you received ${what}? Check your ${paymentMethodLabel(order.
                         <PaymentCheckPanel check={order.paymentCheck} />
                       </div>
                     ) : null}
+                    <StatementMatchLine match={order.statementMatch} />
+                    <CodRemittanceLine
+                      orderId={order.id}
+                      remittance={order.codRemittance}
+                      canDecide={perms.can("orders.payments")}
+                      onChanged={() => void load(true)}
+                    />
                     {(() => {
                       // Parcel tracking: courier waybill, latest scan, tracking link.
                       const canFulfil = perms.can("orders.fulfil");

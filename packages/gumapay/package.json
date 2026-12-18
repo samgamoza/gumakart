@@ -1,0 +1,19 @@
+{
+  "name": "@gumakart/gumapay",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "GumaPay engine (Phase 36): statement import, normalising and matching rules. Pure: imports nothing from GumaKart, so it can run on its own later.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "tsx --test src/csv.test.ts src/money.test.ts src/statements/dates.test.ts src/statements/normalize.test.ts src/accounts.test.ts src/checkout/qrph.test.ts src/match/match.test.ts src/cod.test.ts src/report.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
