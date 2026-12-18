@@ -1,16 +1,18 @@
 {
   "name": "gumakart-e2e",
   "private": true,
-  "description": "Smoke suite (money paths), the first-link signup walk, the every-page check and the language check. Not part of the pnpm workspace on purpose — install here with `npm install`.",
+  "description": "Smoke suite (money paths), the seller-to-buyer journey with database checks, the first-link signup walk, the every-page check and the language check. Not part of the pnpm workspace on purpose — install here with `npm install`.",
   "type": "module",
   "scripts": {
     "smoke": "node smoke.mjs",
     "first-link": "node first-link.mjs",
     "pages": "node pages.mjs",
     "language": "node language.mjs",
+    "journey": "node journey.mjs",
     "browsers": "playwright install chromium"
   },
   "devDependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "playwright": "1.56.0"
   }
 }

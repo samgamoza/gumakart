@@ -8,27 +8,34 @@ export function Field({
   label,
   hint,
   error,
+  htmlFor,
   children,
 }: {
   label: string;
   hint?: string;
   error?: string | null;
+  /** The control's id when it sits inside a wrapper (e.g. a select with a spinner beside it). */
+  htmlFor?: string;
   children: React.ReactNode;
 }) {
   // Tie the label, hint and error to the control so taps on the label focus it and
   // screen readers announce the name and the problem.
   const uid = React.useId();
   const noteId = error || hint ? `${uid}-note` : undefined;
-  const control = React.isValidElement<Record<string, unknown>>(children)
-    ? React.cloneElement(children, {
-        id: (children.props.id as string | undefined) ?? uid,
-        "aria-describedby": noteId,
-        "aria-invalid": error ? true : children.props["aria-invalid"],
-      })
-    : children;
-  const controlId = React.isValidElement<Record<string, unknown>>(children)
-    ? ((children.props.id as string | undefined) ?? uid)
-    : undefined;
+  // With htmlFor the child is a wrapper: the caller puts the id and aria props on the control.
+  const control =
+    !htmlFor && React.isValidElement<Record<string, unknown>>(children)
+      ? React.cloneElement(children, {
+          id: (children.props.id as string | undefined) ?? uid,
+          "aria-describedby": noteId,
+          "aria-invalid": error ? true : children.props["aria-invalid"],
+        })
+      : children;
+  const controlId =
+    htmlFor ??
+    (React.isValidElement<Record<string, unknown>>(children)
+      ? ((children.props.id as string | undefined) ?? uid)
+      : undefined);
   return (
     <div>
       <label className="k-label" htmlFor={controlId}>{label}</label>

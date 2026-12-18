@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
   loadBarangays,
@@ -51,6 +51,7 @@ export function AddressSelect({
   lang?: keyof typeof COPY;
 }) {
   const t = COPY[lang];
+  const brgyId = useId();
   const [index, setIndex] = useState<PhAddressIndex | null>(null);
   const [indexError, setIndexError] = useState<string | null>(null);
   const [brgys, setBrgys] = useState<Record<string, string[]> | null>(null);
@@ -156,9 +157,10 @@ export function AddressSelect({
         </select>
       </Field>
 
-      <Field label="Barangay" error={errors?.barangay}>
+      <Field label="Barangay" error={errors?.barangay} htmlFor={brgyId}>
         <div className="relative">
           <select
+            id={brgyId}
             className="k-input"
             value={value.barangay}
             disabled={!value.cityCode || brgyLoading}
