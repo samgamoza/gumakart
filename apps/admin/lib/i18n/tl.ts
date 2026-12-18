@@ -64,6 +64,7 @@ export const TL: Record<string, string> = {
   "Suki loyalty": "Suki loyalty",
   "Parcels & tracking": "Parcels at tracking",
   "Store look": "Itsura ng store",
+  "My shop": "Shop ko",
   SEO: "SEO",
   "Checkout & taxes": "Checkout at tax",
   Create: "Gumawa",
