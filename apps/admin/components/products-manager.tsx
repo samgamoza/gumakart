@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge, Button, Card, formatPrice } from "@gumakart/ui";
 import { ProductVariantsEditor } from "@/components/product-variants-editor";
 import { useShopRole } from "@/lib/use-shop-role";
-import { CaptionsButton } from "@/components/ai/captions-dialog";
+import { AddPhotoTile, ProductRowActions } from "@/components/product-row-actions";
 import {
   formatProductPriceLine,
   productPricingKindForCategory,
@@ -1437,9 +1437,7 @@ export function ProductsManager() {
                             className="h-20 w-20 shrink-0 rounded-xl border border-border object-cover"
                           />
                         ) : (
-                          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-xs text-slate-500">
-                            No photo
-                          </div>
+                          <AddPhotoTile size="lg" disabled={!canEdit} onClick={() => startEdit(main)} />
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
@@ -1463,39 +1461,18 @@ export function ProductsManager() {
                             {stockLine(main)}
                           </p>
                         </div>
-                        <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:shrink-0 sm:justify-end">
-                          {main.status === "active" && (
-                            <a
-                              href={`/checkout-links?product=${main.id}`}
-                              aria-label={`Make a checkout link for ${main.title}`}
-                              className="rounded-xl border border-primary/40 inline-flex min-h-[40px] items-center px-3 py-1.5 text-sm text-primary transition hover:bg-primary/10"
-                            >
-                              Share link
-                            </a>
-                          )}
-                          {pricingKind !== "service" && canEdit && (
-                            <button
-                              type="button"
-                              onClick={() => setVariantsFor(main)}
-                              className="rounded-xl border border-white/10 inline-flex min-h-[40px] items-center px-3 py-1.5 text-sm text-slate-300 transition hover:bg-white/[0.05]"
-                            >
-                              {main.hasOptions ? "Sizes & colours" : "Add sizes"}
-                            </button>
-                          )}
-                          {canMarket && main.status === "active" && (
-                            <CaptionsButton productId={main.id} title={main.title} className="inline-flex items-center gap-1 rounded-xl border border-violet-400/30 inline-flex min-h-[40px] items-center px-3 py-1.5 text-sm text-violet-200 transition hover:bg-violet-500/10" />
-                          )}
-                          {canEdit && (
-                            <button
-                              type="button"
-                              onClick={() => startEdit(main)}
-                              aria-label={`Edit ${main.title}`}
-                              className="rounded-xl border border-white/10 inline-flex min-h-[40px] items-center px-3 py-1.5 text-sm text-slate-300 transition hover:bg-white/[0.05]"
-                            >
-                              Edit
-                            </button>
-                          )}
-                        </div>
+                        <ProductRowActions
+                          product={main}
+                          isMain
+                          canEdit={canEdit}
+                          canMarket={canMarket}
+                          showSizes={pricingKind !== "service"}
+                          deleting={false}
+                          onEdit={() => startEdit(main)}
+                          onSetMain={() => undefined}
+                          onSizes={() => setVariantsFor(main)}
+                          onDelete={() => undefined}
+                        />
                       </div>
                     </Card>
                   ) : null}
@@ -1508,7 +1485,7 @@ export function ProductsManager() {
                       {main ? "Other products" : "Your products"}
                     </h3>
                     <p className="mt-0.5 text-sm text-slate-400">
-                      Tap Share link to sell one in a post or chat.
+                      Tap Share link to sell one in a post or chat. More options are under ⋯.
                     </p>
                   </div>
                   {catalog.length === 0 ? (
@@ -1529,9 +1506,7 @@ export function ProductsManager() {
                               className="h-16 w-16 shrink-0 rounded-xl border border-border object-cover"
                             />
                           ) : (
-                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-xs text-slate-500">
-                              No photo
-                            </div>
+                            <AddPhotoTile size="md" disabled={!canEdit} onClick={() => startEdit(product)} />
                           )}
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
@@ -1552,59 +1527,18 @@ export function ProductsManager() {
                               {stockLine(product)}
                             </p>
                           </div>
-                          <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:shrink-0 sm:justify-end">
-                            {product.status === "active" && (
-                              <a
-                                href={`/checkout-links?product=${product.id}`}
-                              aria-label={`Make a checkout link for ${product.title}`}
-                                className="rounded-xl border border-primary/40 inline-flex min-h-[40px] items-center px-3 py-1.5 text-sm text-primary transition hover:bg-primary/10"
-                              >
-                                Share link
-                              </a>
-                            )}
-                            {canEdit && (
-                              <button
-                                type="button"
-                                onClick={() => void setAsMainProduct(product)}
-                                className="rounded-xl border border-emerald-500/30 inline-flex min-h-[40px] items-center px-3 py-1.5 text-sm text-emerald-300 transition hover:bg-emerald-500/10"
-                              >
-                                Set as main
-                              </button>
-                            )}
-                            {pricingKind !== "service" && canEdit && (
-                              <button
-                                type="button"
-                                onClick={() => setVariantsFor(product)}
-                                className="rounded-xl border border-white/10 inline-flex min-h-[40px] items-center px-3 py-1.5 text-sm text-slate-300 transition hover:bg-white/[0.05]"
-                              >
-                                {product.hasOptions ? "Sizes & colours" : "Add sizes"}
-                              </button>
-                            )}
-                            {canMarket && product.status === "active" && (
-                              <CaptionsButton productId={product.id} title={product.title} className="inline-flex items-center gap-1 rounded-xl border border-violet-400/30 inline-flex min-h-[40px] items-center px-3 py-1.5 text-sm text-violet-200 transition hover:bg-violet-500/10" />
-                            )}
-                            {canEdit && (
-                              <button
-                                type="button"
-                                onClick={() => startEdit(product)}
-                              aria-label={`Edit ${product.title}`}
-                                className="rounded-xl border border-white/10 inline-flex min-h-[40px] items-center px-3 py-1.5 text-sm text-slate-300 transition hover:bg-white/[0.05]"
-                              >
-                                Edit
-                              </button>
-                            )}
-                            {canEdit && (
-                              <button
-                                type="button"
-                                onClick={() => handleDelete(product)}
-                                aria-label={`Delete ${product.title}`}
-                                disabled={deletingId === product.id}
-                                className="rounded-xl inline-flex min-h-[40px] items-center px-3 py-1.5 text-sm text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
-                              >
-                                {deletingId === product.id ? "Deleting…" : "Delete"}
-                              </button>
-                            )}
-                          </div>
+                          <ProductRowActions
+                            product={product}
+                            isMain={false}
+                            canEdit={canEdit}
+                            canMarket={canMarket}
+                            showSizes={pricingKind !== "service"}
+                            deleting={deletingId === product.id}
+                            onEdit={() => startEdit(product)}
+                            onSetMain={() => void setAsMainProduct(product)}
+                            onSizes={() => setVariantsFor(product)}
+                            onDelete={() => void handleDelete(product)}
+                          />
                         </Card>
                       ))}
                     </div>

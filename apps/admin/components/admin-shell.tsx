@@ -530,7 +530,7 @@ export function AdminShell({
               </a>
             ) : null}
             <span className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-slate-900 shadow-sm dark:bg-white/[0.06] dark:text-slate-100 dark:shadow-none">
-              <Store className="h-3.5 w-3.5 text-violet-600 dark:text-slate-400" />
+              <Store className="h-3.5 w-3.5 text-emerald-700 dark:text-slate-400" />
               {t("Dashboard")}
             </span>
           </div>
@@ -544,6 +544,18 @@ export function AdminShell({
                 <Gem className="h-3.5 w-3.5" />
                 {t("Upgrade")}
               </Link>
+            ) : null}
+            {slug ? (
+              <a
+                href="/api/storefront-preview"
+                target="_blank"
+                rel="noreferrer"
+                aria-label={t("Preview your shop draft (opens in a new tab)")}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 dark:border-white/10 dark:text-slate-200 sm:hidden"
+              >
+                <Monitor className="h-4 w-4" />
+                {t("Preview")}
+              </a>
             ) : null}
             {slug ? (
               <a

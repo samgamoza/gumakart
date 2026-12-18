@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { PatternAdminShell } from "@/components/pattern-admin-shell";
+import { ShopBrandPhotos } from "@/components/shop-brand-photos";
 import { Button, Card, fieldClassName } from "@gumakart/ui";
 import {
   BRAND_PALETTES,
@@ -25,6 +26,7 @@ const fieldHint = "text-sm text-slate-300";
 const sectionLabel = "text-sm font-semibold text-foreground";
 
 type Step = "dna" | "templates" | "personalize" | "preview" | "done";
+const STEP_ORDER: Step[] = ["dna", "templates", "personalize", "preview", "done"];
 
 const GOALS: { id: StoreGoal; label: string }[] = [
   { id: "launch_fast", label: "Launch fast" },
@@ -54,6 +56,10 @@ export function LaunchWizard() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<Step>("dna");
+  const [furthestStep, setFurthestStep] = useState(0);
+  useEffect(() => {
+    setFurthestStep((f) => Math.max(f, STEP_ORDER.indexOf(step)));
+  }, [step]);
   const [shopName, setShopName] = useState("");
   const [slug, setSlug] = useState("");
   const [urls, setUrls] = useState<{ storefront: string; preview: string } | null>(null);
@@ -292,6 +298,21 @@ export function LaunchWizard() {
     setStep("templates");
   }
 
+  /** Step chips: jump back to any step already reached. After publish, Look and Preview stay open. */
+  function goToStep(target: Step) {
+    if (target === step) return;
+    if (published && target === "templates") {
+      startTemplateChange();
+      return;
+    }
+    if (published && (target === "personalize" || target === "preview")) {
+      setRevisingAfterPublish(true);
+    }
+    if (target === "done" && revisingAfterPublish) setRevisingAfterPublish(false);
+    setError(null);
+    setStep(target);
+  }
+
   function applyPalette(id: string) {
     const palette = BRAND_PALETTES.find((p) => p.id === id);
     if (!palette) return;
@@ -334,21 +355,34 @@ export function LaunchWizard() {
               ["preview", "4. Preview"],
               ["done", "5. Published"],
             ] as const
-          ).map(([id, label]) => (
-            <li
-              key={id}
-              className={`rounded-full px-3 py-1 ${
-                step === id
-                  ? "bg-emerald-600 text-white"
-                  : "border border-border bg-secondary text-slate-300"
-              }`}
-            >
-              {label}
-            </li>
-          ))}
+          ).map(([id, label]) => {
+            const index = STEP_ORDER.indexOf(id);
+            const reachable =
+              index <= furthestStep || (published && id !== "dna") || (id === "done" && published);
+            const current = step === id;
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  disabled={!reachable || current || saving}
+                  aria-current={current ? "step" : undefined}
+                  onClick={() => goToStep(id)}
+                  className={`inline-flex min-h-[36px] items-center rounded-full px-3 transition ${
+                    current
+                      ? "bg-emerald-700 text-white"
+                      : reachable
+                        ? "border border-emerald-200 bg-emerald-50 text-emerald-900 hover:border-emerald-400"
+                        : "border border-border bg-secondary text-muted-foreground"
+                  } disabled:cursor-default`}
+                >
+                  {label}
+                </button>
+              </li>
+            );
+          })}
         </ol>
 
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
         {step === "dna" && (
           <Card className="space-y-5 p-5">
@@ -473,7 +507,7 @@ export function LaunchWizard() {
                   )}
               </p>
               {revisingAfterPublish && templateSwitch?.freeDuringSoftLaunch && (
-                <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
+                <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-100">
                   Soft launch: template switching is free while we test. After hard launch this becomes a Pro feature.
                 </p>
               )}
@@ -619,8 +653,13 @@ export function LaunchWizard() {
         {step === "personalize" && (
           <Card className="space-y-4 p-5">
             <h2 className="font-semibold text-foreground">Personalize</h2>
+            <div>
+              <p className="text-sm font-medium text-foreground">Logo and cover photo</p>
+              <p className="mb-3 text-xs text-muted-foreground">Saves right away. You can change it anytime in Settings → Business.</p>
+              <ShopBrandPhotos compact />
+            </div>
             <p className="text-sm text-muted-foreground">
-              Colors and copy only — the template layout stays intact.
+              Colors and words: the template layout stays the same.
               {selectedCatalogLabel ? (
                 <>
                   {" "}
@@ -658,7 +697,7 @@ export function LaunchWizard() {
                 Primary
                 <input
                   type="color"
-                  className="mt-1 h-10 w-full cursor-pointer rounded-xl border border-orange-300 bg-orange-50 p-1"
+                  className="mt-1 h-10 w-full cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50 p-1"
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
                 />
@@ -667,7 +706,7 @@ export function LaunchWizard() {
                 Accent
                 <input
                   type="color"
-                  className="mt-1 h-10 w-full cursor-pointer rounded-xl border border-orange-300 bg-orange-50 p-1"
+                  className="mt-1 h-10 w-full cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50 p-1"
                   value={accentColor}
                   onChange={(e) => setAccentColor(e.target.value)}
                 />
@@ -682,7 +721,7 @@ export function LaunchWizard() {
                 onChange={(e) => setTagline(e.target.value)}
               />
               {hintBrandGuardCopy(tagline).map((hint) => (
-                <p key={hint} className="mt-1 text-xs text-amber-200">
+                <p key={hint} className="mt-1 text-xs text-amber-800 dark:text-amber-200">
                   {hint}
                 </p>
               ))}
@@ -695,7 +734,7 @@ export function LaunchWizard() {
                 onChange={(e) => setPromoTitle(e.target.value)}
               />
               {hintBrandGuardCopy(promoTitle).map((hint) => (
-                <p key={hint} className="mt-1 text-xs text-amber-200">
+                <p key={hint} className="mt-1 text-xs text-amber-800 dark:text-amber-200">
                   {hint}
                 </p>
               ))}
@@ -708,7 +747,7 @@ export function LaunchWizard() {
                 onChange={(e) => setPromoSubtitle(e.target.value)}
               />
               {hintBrandGuardCopy(promoSubtitle).map((hint) => (
-                <p key={hint} className="mt-1 text-xs text-amber-200">
+                <p key={hint} className="mt-1 text-xs text-amber-800 dark:text-amber-200">
                   {hint}
                 </p>
               ))}
@@ -809,7 +848,7 @@ export function LaunchWizard() {
                     (templateSwitch?.requiredPlan === "pro" ? "pro" : "growth") as "growth" | "pro",
                     "launch-template-switch"
                   )}
-                  className="inline-flex items-center rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-100"
+                  className="inline-flex items-center rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-900 dark:text-amber-100"
                 >
                   Upgrade to {PLAN_DISPLAY[templateSwitch?.requiredPlan ?? "growth"]} to change
                   template

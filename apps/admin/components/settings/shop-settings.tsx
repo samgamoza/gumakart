@@ -12,6 +12,7 @@ import {
   useTenantSettings,
 } from "@/components/settings/settings-forms";
 import { BusinessCategoryPicker } from "@/components/business-category-picker";
+import { ShopBrandPhotos } from "@/components/shop-brand-photos";
 import { storefrontUrl } from "@/lib/utils";
 import { getShopTemplate, isShopTemplateId, SHOP_BUSINESS_CATEGORIES } from "@gumakart/storefront-themes";
 
@@ -83,6 +84,10 @@ export function ShopSettingsPage() {
       {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
 
       <div className="space-y-4">
+        <SettingsCard title="Logo and cover photo">
+          <ShopBrandPhotos />
+        </SettingsCard>
+
         <SettingsCard title="Business details">
           <SettingsField label="Shop name" hint="Buyers see this on your checkout links and SMS updates.">
             <input className={inputClassName()} value={name} onChange={(e) => setName(e.target.value)} />
@@ -125,8 +130,8 @@ export function ShopSettingsPage() {
                     onClick={() => toggleChannel(option.id)}
                     className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
                       on
-                        ? "border-violet-600 bg-violet-600 text-white"
-                        : "border-border bg-background text-foreground hover:border-violet-300"
+                        ? "border-emerald-700 bg-emerald-700 text-white"
+                        : "border-border bg-background text-foreground hover:border-emerald-300"
                     }`}
                   >
                     {option.label}

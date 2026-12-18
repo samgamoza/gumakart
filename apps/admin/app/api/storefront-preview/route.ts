@@ -21,6 +21,29 @@ export async function GET(request: Request) {
       return NextResponse.redirect(new URL("/login", request.url), 302);
     }
     console.error("[storefront-preview]", error);
-    return NextResponse.json({ ok: false, error: "Preview is unavailable right now." }, { status: 500 });
+    // This opens in a new tab, so show a page the seller can act on, not raw JSON.
+    return new NextResponse(PREVIEW_ERROR_HTML, {
+      status: 500,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+    });
   }
 }
+
+const PREVIEW_ERROR_HTML = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview didn't open</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fbfdfc;color:#0e1b16;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:22rem;padding:2rem 1.5rem;text-align:center}
+h1{font-size:1.375rem;margin:0 0 .5rem}
+p{margin:0 0 1.5rem;color:#4b5d55;line-height:1.5}
+a{display:inline-flex;min-height:44px;align-items:center;padding:0 1.25rem;border-radius:999px;font-weight:600;text-decoration:none}
+.primary{background:#047857;color:#fff}
+.secondary{color:#047857}
+</style></head>
+<body><main>
+<h1>Your preview didn't open</h1>
+<p>Try again in a moment. Your saved changes are safe.</p>
+<a class="primary" href="/api/storefront-preview">Try again</a><br>
+<a class="secondary" href="/launch">Back to Online store</a>
+</main></body></html>`;

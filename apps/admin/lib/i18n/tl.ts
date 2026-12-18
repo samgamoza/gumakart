@@ -44,6 +44,7 @@ export const TL: Record<string, string> = {
   Upgrade: "Mag-upgrade",
   "View shop": "Tingnan ang shop",
   "View your shop (opens in a new tab)": "Tingnan ang shop mo (bubukas sa bagong tab)",
+  "Preview your shop draft (opens in a new tab)": "I-preview ang draft ng shop mo (bubukas sa bagong tab)",
   "AI credits": "AI credits",
   "{n} AI generations left this month": "{n} AI generation pa ngayong buwan",
   "{plan} plan · {n} chats today": "{plan} plan · {n} chat ngayong araw",

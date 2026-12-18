@@ -16,6 +16,14 @@ import {
 import { ApiAuthError, requireTenantSession } from "@/lib/api-auth";
 import { storefrontBaseUrl } from "@/lib/utils";
 
+/** A full web address, or a photo uploaded through /api/products/upload (served by the storefront). */
+const shopPhotoUrl = z
+  .string()
+  .max(2048)
+  .refine((v) => /^https?:\/\//.test(v) || /^\/uploads\/products\/[\w-]+\/[\w.-]+$/.test(v), "Use an uploaded photo.")
+  .nullable()
+  .optional();
+
 const updateSchema = z.object({
   templateId: z.string().min(1).max(64).optional(),
   tagline: z.string().max(160).optional(),
@@ -25,8 +33,8 @@ const updateSchema = z.object({
   accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   displayFont: z.enum(["bricolage", "system", "mono-accent"]).optional(),
   paletteId: z.string().max(64).optional(),
-  coverUrl: z.string().url().nullable().optional(),
-  logoUrl: z.string().url().nullable().optional(),
+  coverUrl: shopPhotoUrl,
+  logoUrl: shopPhotoUrl,
 });
 
 export async function GET() {

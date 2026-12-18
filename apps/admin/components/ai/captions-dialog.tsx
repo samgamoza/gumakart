@@ -39,7 +39,7 @@ export function CaptionsButton({ productId, linkId, title, className = "" }: { p
   );
 }
 
-function CaptionsDialog({ productId, linkId, title, onClose }: { productId?: string; linkId?: string; title: string; onClose: () => void }) {
+export function CaptionsDialog({ productId, linkId, title, onClose }: { productId?: string; linkId?: string; title: string; onClose: () => void }) {
   const [notes, setNotes] = useState("");
   const [captions, setCaptions] = useState<Captions | null>(null);
   const [tab, setTab] = useState<Platform>("facebook");
