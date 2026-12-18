@@ -67,7 +67,7 @@ export function Switch({
 export function SectionTitle({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <h2 className="flex items-center gap-2 text-base font-extrabold tracking-tight">
-      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--kart-ink)] text-xs font-bold text-white">
+      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--kart-accent-dark)] text-xs font-bold text-white">
         {n}
       </span>
       {children}
@@ -78,7 +78,7 @@ export function SectionTitle({ n, children }: { n: number; children: React.React
 export function Pill({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "orange" | "green" }) {
   const cls =
     tone === "orange"
-      ? "bg-[color:var(--kart-orange-soft)] text-[color:var(--kart-orange-dark)]"
+      ? "bg-[color:var(--kart-accent-soft)] text-[color:var(--kart-accent-dark)]"
       : tone === "green"
       ? "bg-emerald-50 text-emerald-700"
       : "bg-slate-100 text-slate-700";
@@ -89,7 +89,7 @@ export function Pill({ children, tone = "neutral" }: { children: React.ReactNode
 export function ProductThumb({ size = 64 }: { size?: number }) {
   return (
     <div
-      className="flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-200 to-orange-300 text-orange-900"
+      className="flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-amber-100 text-emerald-800"
       style={{ width: size, height: size }}
       aria-hidden
     >

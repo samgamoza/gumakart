@@ -11,7 +11,7 @@ export function GumaIdSignIn({
   defaultPhone = "",
   onSignedIn,
   compact = false,
-  accent = "#0f172a",
+  accent = "#0d9669",
 }: {
   defaultPhone?: string;
   onSignedIn: (r: { isNew: boolean }) => void | Promise<void>;
@@ -56,7 +56,7 @@ export function GumaIdSignIn({
     }
   }
 
-  const input = "h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 outline-none focus:border-slate-500";
+  const input = "h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15";
   return (
     <div className={compact ? "space-y-3" : "space-y-4"} data-testid="guma-id-signin">
       {step === "phone" ? (
@@ -71,7 +71,7 @@ export function GumaIdSignIn({
             <span className="mb-1 block text-sm font-semibold text-slate-800">Mobile number</span>
             <input className={input} inputMode="tel" autoComplete="tel" placeholder="0917 123 4567" value={phone} onChange={(e) => setPhone(e.target.value)} aria-label="Mobile number" />
           </label>
-          <button type="submit" disabled={busy || phone.replace(/\D/g, "").length < 10} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl text-base font-bold text-white disabled:opacity-50" style={{ backgroundColor: accent }}>
+          <button type="submit" disabled={busy || phone.replace(/\D/g, "").length < 10} className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-base font-bold text-white transition hover:brightness-95 active:scale-[0.99] disabled:opacity-50 motion-reduce:transition-none" style={{ backgroundColor: accent }}>
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : null} I-text ang code
           </button>
         </form>
@@ -91,7 +91,7 @@ export function GumaIdSignIn({
           </p>
           {devCode && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Test mode (walang SMS): code ay <strong>{devCode}</strong></p>}
           <input className={`${input} text-center font-mono text-2xl tracking-[0.5em]`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label="6-digit code" autoFocus />
-          <button type="submit" disabled={busy || code.length !== 6} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl text-base font-bold text-white disabled:opacity-50" style={{ backgroundColor: accent }}>
+          <button type="submit" disabled={busy || code.length !== 6} className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-base font-bold text-white transition hover:brightness-95 active:scale-[0.99] disabled:opacity-50 motion-reduce:transition-none" style={{ backgroundColor: accent }}>
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : null} Mag-sign in
           </button>
           <button type="button" className="w-full text-sm text-slate-500 underline disabled:opacity-50" disabled={busy} onClick={() => void sendCode()}>
@@ -103,7 +103,7 @@ export function GumaIdSignIn({
       <p className="flex items-start gap-1.5 text-xs text-slate-500">
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 flex-none" />
         <span>
-          Guma ID: isang number para sa lahat ng Guma One shops. Ang shop ay makakakita lang ng detalyeng nasa order mo.{" "}
+          Guma ID: isang number para sa lahat ng GumaKart shops. Ang shop ay makakakita lang ng detalyeng nasa order mo.{" "}
           <a href="/privacy" className="underline">Privacy</a>
         </span>
       </p>

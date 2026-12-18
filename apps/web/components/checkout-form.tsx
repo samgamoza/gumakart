@@ -21,6 +21,12 @@ import {
   Tag,
   Trash2,
   User,
+  Wallet,
+  Landmark,
+  QrCode,
+  Banknote,
+  CreditCard,
+  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cartLineKey, useCart } from "@/lib/cart";
@@ -45,12 +51,12 @@ import {
 } from "@/components/ph-address-fields";
 
 const ALL_PAYMENT_METHODS = [
-  { id: "gcash", label: "GCash", icon: "💙", desc: "Send to shop GCash" },
-  { id: "paymaya", label: "Maya", icon: "💚", desc: "Send to shop Maya" },
-  { id: "bank", label: "Bank transfer", icon: "🏦", desc: "Direct bank deposit" },
-  { id: "qrph", label: "QR Ph", icon: "📱", desc: "Scan to pay (PayMongo)" },
-  { id: "cod", label: "Cash on Delivery", icon: "💵", desc: "Pay rider on arrival" },
-  { id: "card", label: "Card", icon: "💳", desc: "Visa / Mastercard (PayMongo)" },
+  { id: "gcash", label: "GCash", icon: Wallet, tile: "bg-[#007dfe] text-white", desc: "Send to shop GCash" },
+  { id: "paymaya", label: "Maya", icon: Wallet, tile: "bg-[#00b86b] text-white", desc: "Send to shop Maya" },
+  { id: "bank", label: "Bank transfer", icon: Landmark, tile: "bg-slate-100 text-slate-700", desc: "Direct bank deposit" },
+  { id: "qrph", label: "QR Ph", icon: QrCode, tile: "bg-slate-100 text-slate-700", desc: "Scan to pay (PayMongo)" },
+  { id: "cod", label: "Cash on Delivery", icon: Banknote, tile: "bg-emerald-50 text-emerald-700", desc: "Pay rider on arrival" },
+  { id: "card", label: "Card", icon: CreditCard, tile: "bg-slate-100 text-slate-700", desc: "Visa / Mastercard (PayMongo)" },
 ];
 
 const PH_MOBILE = /^(09\d{9}|\+639\d{9})$/;
@@ -79,7 +85,7 @@ function formatPrice(amount: number, currency = "PHP"): string {
 export function CheckoutForm({
   tenantSlug,
   storeSettings,
-  accent = "#7c3aed",
+  accent = "#0d9669",
 }: {
   tenantSlug: string;
   storeSettings: StorefrontStoreSettings;
@@ -480,7 +486,7 @@ export function CheckoutForm({
       )}
       <div className="flex items-end justify-between gap-4 border-t border-stone-200 pt-3">
         <span className="text-sm font-semibold text-stone-800">{giftApplied > 0 ? "Babayaran" : "Total Payment"}</span>
-        <span className="text-xl font-bold tracking-tight text-[var(--shop-accent,#7c3aed)]" data-testid="summary-due">
+        <span className="text-xl font-bold tracking-tight text-[var(--shop-accent,#0d9669)]" data-testid="summary-due">
           {formatPrice(amountDue, storeSettings.currency)}
         </span>
       </div>
@@ -496,8 +502,8 @@ export function CheckoutForm({
   if (cart.ready && cart.items.length === 0) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-6 text-center" style={accentStyle}>
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--shop-accent,#7c3aed)_12%,white)]">
-          <ShoppingBag className="h-7 w-7 text-[var(--shop-accent,#7c3aed)]" />
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--shop-accent,#0d9669)_12%,white)]">
+          <ShoppingBag className="h-7 w-7 text-[var(--shop-accent,#0d9669)]" />
         </div>
         <h1 className="mt-4 text-xl font-bold text-stone-900">Your cart is empty</h1>
         <p className="mt-2 max-w-xs text-sm text-stone-500">
@@ -506,7 +512,7 @@ export function CheckoutForm({
         <Link href={`/${tenantSlug}`} className="mt-6">
           <Button
             size="lg"
-            className="gap-2 bg-[var(--shop-accent,#7c3aed)] text-[var(--shop-accent-ink,#fff)] hover:bg-[#d73211]"
+            className="gap-2 bg-[var(--shop-accent,#0d9669)] text-[var(--shop-accent-ink,#fff)] hover:brightness-95"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to shop
@@ -536,7 +542,7 @@ export function CheckoutForm({
           </div>
           <div className="hidden text-right text-xs text-stone-500 sm:block">
             <p className="font-semibold text-stone-800">{cart.count} item{cart.count === 1 ? "" : "s"}</p>
-            <p className="font-bold text-[var(--shop-accent,#7c3aed)]">
+            <p className="font-bold text-[var(--shop-accent,#0d9669)]">
               {formatPrice(amountDue, storeSettings.currency)}
             </p>
           </div>
@@ -554,7 +560,7 @@ export function CheckoutForm({
           {/* Products */}
           <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04),0_10px_30px_-18px_rgba(15,23,42,.18)]">
             <div className="flex items-center gap-2 border-b border-stone-100 px-4 py-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--shop-accent,#7c3aed)] text-[11px] font-bold text-[var(--shop-accent-ink,#fff)]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--shop-accent,#0d9669)] text-[11px] font-bold text-[var(--shop-accent-ink,#fff)]">
                 1
               </span>
               <h2 className="text-sm font-bold text-stone-900">
@@ -585,7 +591,7 @@ export function CheckoutForm({
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm font-medium text-stone-900">{item.title}</p>
                     {item.variantTitle ? <p className="text-xs text-stone-500">{item.variantTitle}</p> : null}
-                    <p className="mt-0.5 text-sm font-bold text-[var(--shop-accent,#7c3aed)]">
+                    <p className="mt-0.5 text-sm font-bold text-[var(--shop-accent,#0d9669)]">
                       {formatPrice(item.price, storeSettings.currency)}
                     </p>
                   </div>
@@ -623,7 +629,7 @@ export function CheckoutForm({
           {storeSettings.delivery.pickupEnabled && (
             <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04),0_10px_30px_-18px_rgba(15,23,42,.18)]">
               <div className="flex items-center gap-2 border-b border-stone-100 px-4 py-3">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--shop-accent,#7c3aed)] text-[11px] font-bold text-[var(--shop-accent-ink,#fff)]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--shop-accent,#0d9669)] text-[11px] font-bold text-[var(--shop-accent-ink,#fff)]">
                   2
                 </span>
                 <h2 className="text-sm font-bold text-stone-900">Delivery Option</h2>
@@ -634,17 +640,17 @@ export function CheckoutForm({
                   onClick={() => setFulfillment("delivery")}
                   className={`relative rounded-lg border-2 p-3 text-left transition ${
                     fulfillment === "delivery"
-                      ? "border-[var(--shop-accent,#7c3aed)] bg-[color-mix(in_srgb,var(--shop-accent,#7c3aed)_7%,white)]"
+                      ? "border-[var(--shop-accent,#0d9669)] bg-[color-mix(in_srgb,var(--shop-accent,#0d9669)_7%,white)]"
                       : "border-stone-200 bg-white hover:border-stone-300"
                   }`}
                 >
                   {fulfillment === "delivery" && (
-                    <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--shop-accent,#7c3aed)]">
+                    <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--shop-accent,#0d9669)]">
                       <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />
                     </span>
                   )}
                   <MapPin
-                    className={`h-5 w-5 ${fulfillment === "delivery" ? "text-[var(--shop-accent,#7c3aed)]" : "text-stone-400"}`}
+                    className={`h-5 w-5 ${fulfillment === "delivery" ? "text-[var(--shop-accent,#0d9669)]" : "text-stone-400"}`}
                   />
                   <p className="mt-2 text-sm font-bold text-stone-900">Delivery</p>
                   <p className="mt-0.5 text-[11px] text-stone-500">Ship to your address</p>
@@ -654,17 +660,17 @@ export function CheckoutForm({
                   onClick={() => setFulfillment("pickup")}
                   className={`relative rounded-lg border-2 p-3 text-left transition ${
                     fulfillment === "pickup"
-                      ? "border-[var(--shop-accent,#7c3aed)] bg-[color-mix(in_srgb,var(--shop-accent,#7c3aed)_7%,white)]"
+                      ? "border-[var(--shop-accent,#0d9669)] bg-[color-mix(in_srgb,var(--shop-accent,#0d9669)_7%,white)]"
                       : "border-stone-200 bg-white hover:border-stone-300"
                   }`}
                 >
                   {fulfillment === "pickup" && (
-                    <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--shop-accent,#7c3aed)]">
+                    <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--shop-accent,#0d9669)]">
                       <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />
                     </span>
                   )}
                   <Store
-                    className={`h-5 w-5 ${fulfillment === "pickup" ? "text-[var(--shop-accent,#7c3aed)]" : "text-stone-400"}`}
+                    className={`h-5 w-5 ${fulfillment === "pickup" ? "text-[var(--shop-accent,#0d9669)]" : "text-stone-400"}`}
                   />
                   <p className="mt-2 text-sm font-bold text-stone-900">Store Pickup</p>
                   <p className="mt-0.5 text-[11px] font-medium text-emerald-700">No shipping fee</p>
@@ -676,7 +682,7 @@ export function CheckoutForm({
           {/* Contact + address */}
           <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04),0_10px_30px_-18px_rgba(15,23,42,.18)]">
             <div className="flex items-center gap-2 border-b border-stone-100 px-4 py-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--shop-accent,#7c3aed)] text-[11px] font-bold text-[var(--shop-accent-ink,#fff)]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--shop-accent,#0d9669)] text-[11px] font-bold text-[var(--shop-accent-ink,#fff)]">
                 {storeSettings.delivery.pickupEnabled ? "3" : "2"}
               </span>
               <h2 className="text-sm font-bold text-stone-900">
@@ -688,8 +694,8 @@ export function CheckoutForm({
                 <div className="rounded-lg border border-dashed border-stone-300 p-3 text-sm" data-testid="guma-id-bar">
                   {!gidOpen ? (
                     <button type="button" className="flex w-full items-center justify-between gap-2 text-left" onClick={() => setGidOpen(true)}>
-                      <span>⚡ <strong>May Guma ID ka?</strong> <span className="text-stone-500">Auto-fill ang detalye mo.</span></span>
-                      <span className="font-semibold text-[var(--shop-accent,#7c3aed)] underline">Sign in</span>
+                      <span><Zap className="mr-1 inline h-4 w-4 -translate-y-px" aria-hidden /><strong>May Guma ID ka?</strong> <span className="text-stone-500">Auto-fill ang detalye mo.</span></span>
+                      <span className="font-semibold text-[var(--shop-accent,#0d9669)] underline">Sign in</span>
                     </button>
                   ) : (
                     <GumaIdSignIn compact accent={accent} defaultPhone={phone} onSignedIn={() => gid.refresh()} />
@@ -698,7 +704,7 @@ export function CheckoutForm({
               )}
               {gid.buyer && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-                  <span>✓ Guma ID: {maskPhone(gid.buyer.phone)} — na-fill na ang detalye mo.</span>
+                  <span><Check className="mr-1 inline h-4 w-4 -translate-y-px" strokeWidth={3} aria-hidden />Guma ID: {maskPhone(gid.buyer.phone)} — na-fill na ang detalye mo.</span>
                   {gid.addresses.length > 1 && fulfillment === "delivery" && (
                     <select
                       className="h-8 rounded-md border border-emerald-300 bg-white px-2 text-sm text-stone-800"
@@ -740,7 +746,7 @@ export function CheckoutForm({
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     autoComplete="name"
-                    className="h-11 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-sm text-stone-900 placeholder:text-slate-400 outline-none focus:border-[var(--shop-accent,#7c3aed)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--shop-accent,#7c3aed)_22%,transparent)]"
+                    className="h-11 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-sm text-stone-900 placeholder:text-slate-400 outline-none focus:border-[var(--shop-accent,#0d9669)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--shop-accent,#0d9669)_22%,transparent)]"
                   />
                 </div>
                 {touched && fieldErrors.name && (
@@ -759,7 +765,7 @@ export function CheckoutForm({
                     onChange={(event) => setPhone(event.target.value)}
                     inputMode="tel"
                     autoComplete="tel"
-                    className="h-11 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-sm text-stone-900 placeholder:text-slate-400 outline-none focus:border-[var(--shop-accent,#7c3aed)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--shop-accent,#7c3aed)_22%,transparent)]"
+                    className="h-11 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-sm text-stone-900 placeholder:text-slate-400 outline-none focus:border-[var(--shop-accent,#0d9669)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--shop-accent,#0d9669)_22%,transparent)]"
                   />
                 </div>
                 {touched && fieldErrors.phone && (
@@ -773,7 +779,7 @@ export function CheckoutForm({
                     type="checkbox"
                     checked={smsConsent}
                     onChange={(event) => setSmsConsent(event.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-stone-300 accent-[var(--shop-accent,#7c3aed)]"
+                    className="mt-0.5 h-4 w-4 rounded border-stone-300 accent-[var(--shop-accent,#0d9669)]"
                   />
                   <span>
                     Text me reminders about this order (e.g. if I don&apos;t finish paying). Every
@@ -791,7 +797,7 @@ export function CheckoutForm({
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   autoComplete="email"
-                  className="h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-stone-900 placeholder:text-slate-400 outline-none focus:border-[var(--shop-accent,#7c3aed)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--shop-accent,#7c3aed)_22%,transparent)]"
+                  className="h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-stone-900 placeholder:text-slate-400 outline-none focus:border-[var(--shop-accent,#0d9669)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--shop-accent,#0d9669)_22%,transparent)]"
                 />
                 {touched && fieldErrors.email && (
                   <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>
@@ -822,19 +828,19 @@ export function CheckoutForm({
                   placeholder="e.g. Near barangay hall, blue gate"
                   value={notes}
                   onChange={(event) => setNotes(event.target.value)}
-                  className="h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-stone-900 placeholder:text-slate-400 outline-none focus:border-[var(--shop-accent,#7c3aed)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--shop-accent,#7c3aed)_22%,transparent)]"
+                  className="h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-stone-900 placeholder:text-slate-400 outline-none focus:border-[var(--shop-accent,#0d9669)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--shop-accent,#0d9669)_22%,transparent)]"
                 />
               </div>
               {gid.buyer ? (
                 fulfillment === "delivery" && !fromSaved && (
                   <label className="flex items-start gap-2 text-xs text-stone-600">
-                    <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-stone-300 accent-[var(--shop-accent,#7c3aed)]" />
+                    <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-stone-300 accent-[var(--shop-accent,#0d9669)]" />
                     <span>I-save ang address na ito sa Guma ID ko.</span>
                   </label>
                 )
               ) : (
                 <label className="flex items-start gap-2 text-xs text-stone-600" data-testid="remember-me">
-                  <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-stone-300 accent-[var(--shop-accent,#7c3aed)]" />
+                  <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-stone-300 accent-[var(--shop-accent,#0d9669)]" />
                   <span>
                     Tandaan ang detalye ko sa device na ito para mabilis sa susunod. <span className="text-stone-400">(Sa phone/computer mo lang naka-save. Huwag i-check kung shared ang device.)</span>
                   </span>
@@ -846,7 +852,7 @@ export function CheckoutForm({
           {/* Payment */}
           <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04),0_10px_30px_-18px_rgba(15,23,42,.18)]">
             <div className="flex items-center gap-2 border-b border-stone-100 px-4 py-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--shop-accent,#7c3aed)] text-[11px] font-bold text-[var(--shop-accent-ink,#fff)]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--shop-accent,#0d9669)] text-[11px] font-bold text-[var(--shop-accent-ink,#fff)]">
                 {storeSettings.delivery.pickupEnabled ? "4" : "3"}
               </span>
               <h2 className="text-sm font-bold text-stone-900">Payment Method</h2>
@@ -861,12 +867,12 @@ export function CheckoutForm({
                     onClick={() => setPayment(m.id)}
                     className={`relative flex items-center gap-3 rounded-lg border-2 px-3 py-3 text-left transition ${
                       selected
-                        ? "border-[var(--shop-accent,#7c3aed)] bg-[color-mix(in_srgb,var(--shop-accent,#7c3aed)_7%,white)]"
+                        ? "border-[var(--shop-accent,#0d9669)] bg-[color-mix(in_srgb,var(--shop-accent,#0d9669)_7%,white)]"
                         : "border-stone-200 bg-white hover:border-stone-300"
                     }`}
                   >
-                    <span className="text-xl leading-none" aria-hidden>
-                      {m.icon}
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${m.tile}`} aria-hidden>
+                      <m.icon className="h-5 w-5" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold text-stone-900">{m.label}</span>
@@ -875,7 +881,7 @@ export function CheckoutForm({
                     <span
                       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
                         selected
-                          ? "border-[var(--shop-accent,#7c3aed)] bg-[var(--shop-accent,#7c3aed)]"
+                          ? "border-[var(--shop-accent,#0d9669)] bg-[var(--shop-accent,#0d9669)]"
                           : "border-stone-300 bg-white"
                       }`}
                     >
@@ -890,7 +896,7 @@ export function CheckoutForm({
           {/* Voucher */}
           <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04),0_10px_30px_-18px_rgba(15,23,42,.18)]">
             <div className="flex items-center gap-2 px-4 py-3">
-              <Tag className="h-4 w-4 text-[var(--shop-accent,#7c3aed)]" />
+              <Tag className="h-4 w-4 text-[var(--shop-accent,#0d9669)]" />
               <h2 className="text-sm font-bold text-stone-900">Shop Voucher</h2>
             </div>
             <div className="border-t border-stone-100 px-4 py-3">
@@ -899,7 +905,7 @@ export function CheckoutForm({
                   placeholder="Enter voucher / coupon code"
                   value={couponCode}
                   onChange={(event) => setCouponCode(event.target.value.toUpperCase())}
-                  className="h-11 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-3 text-sm font-semibold tracking-wide text-stone-900 placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 outline-none focus:border-[var(--shop-accent,#7c3aed)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--shop-accent,#7c3aed)_22%,transparent)]"
+                  className="h-11 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-3 text-sm font-semibold tracking-wide text-stone-900 placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 outline-none focus:border-[var(--shop-accent,#0d9669)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--shop-accent,#0d9669)_22%,transparent)]"
                 />
                 {totals.couponCode && (
                   <span className="inline-flex h-11 items-center rounded-md bg-emerald-50 px-3 text-xs font-bold text-emerald-700">
@@ -944,7 +950,7 @@ export function CheckoutForm({
               <div className="px-4 py-3">{summaryBlock}</div>
               <div className="border-t border-stone-100 p-4">
                 <Button
-                  className="h-12 w-full gap-2 bg-[var(--shop-accent,#7c3aed)] text-base font-bold text-[var(--shop-accent-ink,#fff)] hover:bg-[#d73211] disabled:opacity-60"
+                  className="h-12 w-full gap-2 bg-[var(--shop-accent,#0d9669)] text-base font-bold text-[var(--shop-accent-ink,#fff)] hover:brightness-95 disabled:opacity-60"
                   size="lg"
                   onClick={handleCheckout}
                   disabled={!canPlaceOrder}
@@ -973,12 +979,12 @@ export function CheckoutForm({
         <div className="mx-auto flex max-w-5xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] text-stone-500">{giftApplied > 0 ? "Babayaran" : "Total Payment"}</p>
-            <p className="truncate text-lg font-bold leading-tight text-[var(--shop-accent,#7c3aed)]">
+            <p className="truncate text-lg font-bold leading-tight text-[var(--shop-accent,#0d9669)]">
               {formatPrice(amountDue, storeSettings.currency)}
             </p>
           </div>
           <Button
-            className="h-12 min-w-[9.5rem] shrink-0 gap-2 bg-[var(--shop-accent,#7c3aed)] px-5 text-sm font-bold text-[var(--shop-accent-ink,#fff)] hover:bg-[#d73211] disabled:opacity-60"
+            className="h-12 min-w-[9.5rem] shrink-0 gap-2 bg-[var(--shop-accent,#0d9669)] px-5 text-sm font-bold text-[var(--shop-accent-ink,#fff)] hover:brightness-95 disabled:opacity-60"
             size="lg"
             onClick={handleCheckout}
             disabled={!canPlaceOrder}

@@ -6,7 +6,7 @@ import { FreeDeliveryNudge } from "@/components/free-delivery-nudge";
 import { forgetRememberedBuyer, readRememberedBuyer, saveRememberedBuyer } from "@/lib/remembered-buyer";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Loader2, MapPin, Minus, Plus, ShieldCheck, Store, Truck } from "lucide-react";
+import { Check, Loader2, MapPin, Minus, Plus, ShieldCheck, Store, Truck, Zap } from "lucide-react";
 import { computeCheckoutTotals, type TenantCheckoutJson } from "@gumakart/db/checkout";
 import { AddressSelect } from "@/components/kart/address-select";
 import { GumaIdSignIn } from "@/components/guma-id/sign-in";
@@ -351,7 +351,7 @@ export function LinkCheckout({ data }: { data: LinkCheckoutData }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={sizedImageUrl(data.shop.logoUrl, 36)} alt="" width={36} height={36} decoding="async" className="h-9 w-9 rounded-full object-cover" />
         ) : (
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--kart-orange-soft)] text-sm font-extrabold text-[color:var(--kart-orange-dark)]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--kart-accent-soft)] text-sm font-extrabold text-[color:var(--kart-accent-dark)]">
             {data.shop.name.slice(0, 1).toUpperCase()}
           </span>
         )}
@@ -449,7 +449,7 @@ export function LinkCheckout({ data }: { data: LinkCheckoutData }) {
         </button>
         {methodLabel && <p className="mt-2 hidden text-center text-xs text-[color:var(--kart-muted)] lg:block">Bayad: {methodLabel}</p>}
         {belowMinimum && (
-          <p className="mt-3 rounded-xl bg-[color:var(--kart-orange-soft)] px-4 py-3 text-xs font-medium text-[color:var(--kart-orange-dark)]">
+          <p className="mt-3 rounded-xl bg-[color:var(--kart-accent-soft)] px-4 py-3 text-xs font-medium text-[color:var(--kart-accent-dark)]">
             {peso(data.minOrderAmount)} ang minimum order ng shop na ito. Magdagdag pa para tumuloy.
           </p>
         )}
@@ -474,7 +474,7 @@ export function LinkCheckout({ data }: { data: LinkCheckoutData }) {
             {!gidOpen ? (
               <button type="button" className="flex w-full items-center justify-between gap-2 text-left text-sm" onClick={() => setGidOpen(true)}>
                 <span>
-                  <span className="font-semibold">⚡ May Guma ID ka?</span>{" "}
+                  <span className="font-semibold"><Zap className="mr-1 inline h-4 w-4 -translate-y-px text-[color:var(--kart-accent)]" aria-hidden />May Guma ID ka?</span>{" "}
                   <span className="text-[color:var(--kart-muted)]">Mag-sign in para auto-fill ang detalye mo.</span>
                 </span>
                 <span className="shrink-0 font-semibold underline">Sign in</span>
@@ -487,7 +487,7 @@ export function LinkCheckout({ data }: { data: LinkCheckoutData }) {
         {gid.buyer && (
           <div className="k-card flex flex-wrap items-center justify-between gap-2 p-3 text-sm" data-testid="guma-id-signed-in">
             <span>
-              ✓ Guma ID: <strong>{maskPhone(gid.buyer.phone)}</strong>
+              <Check className="mr-1 inline h-4 w-4 -translate-y-px text-emerald-600" strokeWidth={3} aria-hidden />Guma ID: <strong>{maskPhone(gid.buyer.phone)}</strong>
             </span>
             {gid.addresses.length > 1 && fulfillment === "delivery" && (
               <select
@@ -535,7 +535,7 @@ export function LinkCheckout({ data }: { data: LinkCheckoutData }) {
             />
           </Field>
           {pre && (pre.name || pre.phone || pre.addressLine) && (
-            <p className="rounded-xl bg-violet-50 px-3 py-2 text-sm text-violet-900" data-testid="chat-prefill-banner">
+            <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900" data-testid="chat-prefill-banner">
               Na-fill mula sa chat mo with {data.shop.name}. Pakicheck at kumpletuhin ang city at barangay.
             </p>
           )}
@@ -640,7 +640,7 @@ export function LinkCheckout({ data }: { data: LinkCheckoutData }) {
           </>
         ) : (
           <div className="k-card flex items-start gap-3 p-4">
-            <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[color:var(--kart-orange-dark)]" />
+            <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[color:var(--kart-accent-dark)]" />
             <div className="text-sm">
               <p className="font-bold">Kunin sa {data.shop.name}</p>
               <p className="text-[color:var(--kart-muted)]">
@@ -692,7 +692,7 @@ export function LinkCheckout({ data }: { data: LinkCheckoutData }) {
             type="checkbox"
             checked={smsConsent}
             onChange={(e) => setSmsConsent(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-[#ff6b00]"
+            className="mt-0.5 h-4 w-4 accent-[var(--kart-accent)]"
           />
           <span>
             I-text ako ng paalala tungkol sa order na ito (hal. kung hindi ko pa natapos magbayad). May link sa

@@ -41,7 +41,7 @@ export function TrackView() {
 
   return (
     <div className="mx-auto w-full max-w-md pb-28">
-      <section className="m-3 rounded-2xl p-5 text-white" style={{ background: "var(--kart-ink)" }}>
+      <section className="m-3 rounded-2xl bg-[linear-gradient(160deg,hsl(160_40%_14%),hsl(160_30%_8%)_60%)] p-5 text-white">
         <p className="text-xs font-semibold uppercase tracking-wider text-white/60">Order {order.number}</p>
         <h1 className="mt-1 text-2xl font-extrabold leading-tight">
           {arrived ? "Delivered. Salamat po!" : idx >= 2 ? "Your parcel is with BayanGo." : "Order locked in."}

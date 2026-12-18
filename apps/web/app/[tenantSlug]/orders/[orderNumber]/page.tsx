@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AlertTriangle, Check, CheckCircle2, Clock, Lock, PartyPopper, XCircle } from "lucide-react";
 import {
   getBuyerPaymentShortNotice,
   getOrderLoyalty,
@@ -34,8 +35,8 @@ function OrderLinkRequired({ tenantSlug, orderNumber }: { tenantSlug: string; or
     <div className="min-h-screen bg-gray-50 p-4">
       <div className="mx-auto max-w-lg">
         <Card className="text-center">
-          <div className="text-4xl">🔒</div>
-          <h1 className="mt-3 text-xl font-bold">Open your order from your SMS</h1>
+          <StatusIcon tone="lock" />
+          <h1 className="mt-3 font-display text-2xl font-bold tracking-tight">Open your order from your SMS</h1>
           <p className="mx-auto mt-2 max-w-sm text-sm text-gray-600">
             To keep your details private, order #{orderNumber} can only be viewed with the
             personal link we sent to your phone after checkout.
@@ -45,6 +46,24 @@ function OrderLinkRequired({ tenantSlug, orderNumber }: { tenantSlug: string; or
           </Link>
         </Card>
       </div>
+    </div>
+  );
+}
+
+const STATUS_ICON = {
+  lock: { Icon: Lock, cls: "bg-slate-100 text-slate-700" },
+  bad: { Icon: XCircle, cls: "bg-red-50 text-red-600" },
+  wait: { Icon: Clock, cls: "bg-amber-50 text-amber-700" },
+  warn: { Icon: AlertTriangle, cls: "bg-amber-50 text-amber-700" },
+  done: { Icon: PartyPopper, cls: "bg-emerald-50 text-emerald-700" },
+  ok: { Icon: CheckCircle2, cls: "bg-emerald-50 text-emerald-700" },
+} as const;
+
+function StatusIcon({ tone }: { tone: keyof typeof STATUS_ICON }) {
+  const { Icon, cls } = STATUS_ICON[tone];
+  return (
+    <div className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${cls}`} aria-hidden>
+      <Icon className="h-7 w-7" strokeWidth={2} />
     </div>
   );
 }
@@ -237,10 +256,10 @@ export default async function OrderTrackingPage({ params, searchParams }: PagePr
       <OrderAutoRefresh active={inMotion} />
       <div className="mx-auto max-w-lg space-y-4">
         <Card className="text-center">
-          <div className="text-4xl">
-            {isCancelled ? "❌" : awaitingPayment || checkingPayment ? "⏳" : deliveryProblem ? "⚠️" : isDone ? "🎉" : "✅"}
-          </div>
-          <h1 className="mt-3 text-xl font-bold">
+          <StatusIcon
+            tone={isCancelled ? "bad" : awaitingPayment || checkingPayment ? "wait" : deliveryProblem ? "warn" : isDone ? "done" : "ok"}
+          />
+          <h1 className="mt-3 font-display text-2xl font-bold tracking-tight">
             {isCancelled
               ? facts.paymentState === "refunded"
                 ? tx("Order refunded", "Na-refund ang order")
@@ -378,7 +397,7 @@ export default async function OrderTrackingPage({ params, searchParams }: PagePr
                           : "bg-gray-100 text-gray-400"
                     }`}
                   >
-                    {step.done ? "✓" : "·"}
+                    {step.done ? <Check className="h-4 w-4" strokeWidth={3} aria-hidden /> : "·"}
                   </div>
                   <span className={step.done || step.active ? "font-medium" : "text-gray-400"}>
                     {fromLink ? (TL_STEP[step.label] ?? step.label) : step.label}

@@ -78,7 +78,7 @@ export function TriggerSetupCard() {
         {/* Safety toggle — sticky on phones so it is never scrolled away */}
         <div
           className={`sticky bottom-3 z-10 flex items-center gap-4 rounded-2xl border-2 p-4 shadow-lg shadow-black/5 ${
-            cfg.listenerOn ? "border-[color:var(--kart-orange)] bg-[color:var(--kart-orange-soft)]" : "border-[color:var(--kart-line)] bg-white"
+            cfg.listenerOn ? "border-[color:var(--kart-accent)] bg-[color:var(--kart-accent-soft)]" : "border-[color:var(--kart-line)] bg-white"
           }`}
         >
           <div className="flex-1">
@@ -92,7 +92,7 @@ export function TriggerSetupCard() {
           <Switch on={cfg.listenerOn} onChange={(v) => valid && set({ listenerOn: v })} label="Activate Auto-DM Listener" />
         </div>
         {!valid && (
-          <p className="-mt-2 flex items-center gap-1.5 text-xs font-medium text-[color:var(--kart-orange-dark)]">
+          <p className="-mt-2 flex items-center gap-1.5 text-xs font-medium text-[color:var(--kart-accent-dark)]">
             <AlertTriangle className="h-3.5 w-3.5" /> Fill in keyword, title, price and stock to arm the listener.
           </p>
         )}

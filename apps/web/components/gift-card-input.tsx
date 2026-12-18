@@ -26,7 +26,7 @@ export function GiftCardInput({
   const [error, setError] = useState<string | null>(null);
   const field =
     tone === "orange"
-      ? "border-slate-200 bg-white focus:border-[var(--shop-accent,#7c3aed)] focus:ring-[color-mix(in_srgb,var(--shop-accent,#7c3aed)_22%,transparent)]"
+      ? "border-slate-200 bg-white focus:border-[var(--shop-accent,#0d9669)] focus:ring-[color-mix(in_srgb,var(--shop-accent,#0d9669)_22%,transparent)]"
       : "border-stone-300 bg-white focus:border-stone-500 focus:ring-stone-400/30";
 
   async function apply() {

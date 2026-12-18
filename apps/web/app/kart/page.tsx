@@ -6,7 +6,7 @@ type Status = "today" | "partly" | "soon";
 const STATUS_LABEL: Record<Status, string> = { today: "Works today", partly: "Partly live", soon: "Coming soon" };
 const STATUS_STYLE: Record<Status, string> = {
   today: "bg-emerald-50 text-emerald-700",
-  partly: "bg-[color:var(--kart-orange-soft)] text-[color:var(--kart-orange-dark)]",
+  partly: "bg-[color:var(--kart-accent-soft)] text-[color:var(--kart-accent-dark)]",
   soon: "bg-slate-100 text-slate-700",
 };
 
@@ -28,7 +28,7 @@ const SCREENS = [
 export default function KartHub() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--kart-orange)" }}>
+      <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--kart-accent)" }}>
         Social automated checkout · Philippines first
       </p>
       <h1 className="mt-2 max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -57,7 +57,7 @@ export default function KartHub() {
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {SCREENS.map((s) => (
           <Link key={s.href} href={s.href} className="k-card group flex items-start gap-4 p-5 transition-colors hover:border-slate-400">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--kart-orange-soft)", color: "var(--kart-orange-dark)" }}>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--kart-accent-soft)", color: "var(--kart-accent-dark)" }}>
               <s.icon className="h-5 w-5" />
             </span>
             <span className="flex-1">

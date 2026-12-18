@@ -102,7 +102,7 @@ export function Checkout() {
           <p className="mt-1 text-base font-extrabold">{peso(PRODUCT.price)}</p>
         </div>
         <div className="text-right">
-          <p className="flex items-center justify-end gap-1 text-[11px] font-semibold text-[color:var(--kart-orange-dark)]">
+          <p className="flex items-center justify-end gap-1 text-[11px] font-semibold text-[color:var(--kart-accent-dark)]">
             <Clock className="h-3.5 w-3.5" aria-hidden /> {expired ? "Released" : "Reserved"}
           </p>
           <p
@@ -156,7 +156,7 @@ export function Checkout() {
         <PaymentPicker value={method} onChange={setMethod} />
         {errors.method && <p role="alert" className="-mt-2 text-xs font-medium text-[color:var(--kart-danger)]">{errors.method}</p>}
         {method === "cod" && (
-          <p className="rounded-xl bg-[color:var(--kart-orange-soft)] px-4 py-3 text-xs font-medium text-[color:var(--kart-orange-dark)]">
+          <p className="rounded-xl bg-[color:var(--kart-accent-soft)] px-4 py-3 text-xs font-medium text-[color:var(--kart-accent-dark)]">
             COD adds a {peso(totals.codFee)} handling fee. Please prepare exact cash for the rider.
           </p>
         )}

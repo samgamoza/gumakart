@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Download, Loader2, LogOut, MapPin, Package, Settings, ShieldCheck, Trash2 } from "lucide-react";
+import { Check, Download, Loader2, LogOut, MapPin, Package, Settings, ShieldCheck, Trash2 } from "lucide-react";
 import { AddressSelect } from "@/components/kart/address-select";
 import { EMPTY_ADDRESS, formatAddress, isAddressComplete, type KartAddress } from "@/lib/kart/ph-address";
 import { GumaIdSignIn } from "./sign-in";
 import { maskPhone, toKartAddress, useGumaId } from "./use-guma-id";
 
 /**
- * Phase 12 — Guma ID home (kart.guma.one/account): every order from every Guma One shop,
+ * Phase 12 — Guma ID home (kart.guma.one/account): every order from every GumaKart shop,
  * saved addresses, profile, reminder texts per shop, and privacy (export / delete).
  */
 
@@ -57,7 +57,7 @@ export function GumaIdAccount() {
   const [tab, setTab] = useState<Tab>("orders");
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[hsl(150_20%_99%)] text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
           <Link href="/" className="text-lg font-black tracking-tight">
@@ -73,24 +73,24 @@ export function GumaIdAccount() {
           <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Sandali lang…</p>
         ) : !id.available ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h1 className="text-xl font-bold">Malapit na ang Guma ID</h1>
+            <h1 className="font-display text-2xl font-bold tracking-tight">Malapit na ang Guma ID</h1>
             <p className="mt-2 text-sm text-slate-600">
-              Isang mobile number para sa lahat ng Guma One shops — mabilis na checkout at lahat ng order mo sa isang lugar. Hindi pa ito naka-on. Puwede ka pa ring mag-order gaya ng dati, walang account na kailangan.
+              Isang mobile number para sa lahat ng GumaKart shops — mabilis na checkout at lahat ng order mo sa isang lugar. Hindi pa ito naka-on. Puwede ka pa ring mag-order gaya ng dati, walang account na kailangan.
             </p>
           </div>
         ) : !id.buyer ? (
           <div className="grid gap-6 md:grid-cols-[1fr_360px]">
             <div>
-              <h1 className="text-2xl font-black">Lahat ng order mo, isang number lang.</h1>
-              <ul className="mt-4 space-y-2 text-sm text-slate-700">
-                <li>✓ Auto-fill ang pangalan at address sa kahit anong Guma One shop</li>
-                <li>✓ Makita at i-track ang lahat ng order mo, kahit iba-ibang shop</li>
-                <li>✓ I-on o i-off ang reminder texts kada shop</li>
-                <li>✓ Walang password — code sa text lang</li>
+              <h1 className="font-display text-3xl font-bold leading-tight tracking-tight">Lahat ng order mo, <span className="text-emerald-700">isang number lang.</span></h1>
+              <ul className="mt-5 space-y-3 text-[15px] text-slate-700">
+                <li className="flex items-start gap-2.5"><Check className="mt-0.5 h-4 w-4 flex-none text-emerald-600" strokeWidth={3} aria-hidden /><span>Auto-fill ang pangalan at address sa kahit anong GumaKart shop</span></li>
+                <li className="flex items-start gap-2.5"><Check className="mt-0.5 h-4 w-4 flex-none text-emerald-600" strokeWidth={3} aria-hidden /><span>Makita at i-track ang lahat ng order mo, kahit iba-ibang shop</span></li>
+                <li className="flex items-start gap-2.5"><Check className="mt-0.5 h-4 w-4 flex-none text-emerald-600" strokeWidth={3} aria-hidden /><span>I-on o i-off ang reminder texts kada shop</span></li>
+                <li className="flex items-start gap-2.5"><Check className="mt-0.5 h-4 w-4 flex-none text-emerald-600" strokeWidth={3} aria-hidden /><span>Walang password — code sa text lang</span></li>
               </ul>
               <p className="mt-4 text-xs text-slate-500">Ang shop ay makakakita lang ng detalyeng nasa order mo sa kanila. Puwede mong i-download o burahin ang Guma ID mo kahit kailan.</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="self-start rounded-[24px] border border-emerald-100 bg-white p-5 shadow-[0_24px_48px_-32px_hsl(160_30%_8%/0.35)]">
               <GumaIdSignIn onSignedIn={() => id.refresh()} />
             </div>
           </div>
@@ -109,7 +109,7 @@ export function GumaIdAccount() {
                   key={key}
                   type="button"
                   onClick={() => setTab(key)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${tab === key ? "bg-slate-900 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"}`}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${tab === key ? "bg-emerald-700 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"}`}
                 >
                   <Icon className="h-4 w-4" /> {label}
                 </button>

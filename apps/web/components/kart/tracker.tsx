@@ -21,16 +21,16 @@ export function Tracker({ current }: { current: TrackStepKey }) {
               <span
                 aria-hidden
                 className={`absolute left-[15px] top-8 h-[calc(100%-8px)] w-0.5 sm:left-1/2 sm:top-4 sm:h-0.5 sm:w-full ${
-                  done ? "bg-[color:var(--kart-orange)]" : "bg-slate-200"
+                  done ? "bg-[color:var(--kart-accent)]" : "bg-slate-200"
                 }`}
               />
             )}
             <span
               className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 ${
                 done
-                  ? "border-[color:var(--kart-orange)] bg-[color:var(--kart-orange)] text-white"
+                  ? "border-[color:var(--kart-accent)] bg-[color:var(--kart-accent)] text-white"
                   : active
-                  ? "border-[color:var(--kart-orange)] bg-white text-[color:var(--kart-orange)]"
+                  ? "border-[color:var(--kart-accent)] bg-white text-[color:var(--kart-accent)]"
                   : "border-slate-200 bg-white text-slate-300"
               }`}
             >

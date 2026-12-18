@@ -23,7 +23,7 @@ export function PaymentPicker({ value, onChange }: { value: PaymentMethod | null
             <BrandMark method={m.id} />
             <span className="flex-1">
               <span className="block text-sm font-bold">{m.label}</span>
-              <span className={`block text-xs ${m.id === "cod" ? "font-medium text-[color:var(--kart-orange-dark)]" : "text-[color:var(--kart-muted)]"}`}>
+              <span className={`block text-xs ${m.id === "cod" ? "font-medium text-[color:var(--kart-accent-dark)]" : "text-[color:var(--kart-muted)]"}`}>
                 {m.note}
               </span>
             </span>

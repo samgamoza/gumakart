@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Zap } from "lucide-react";
 import { GumaIdSignIn } from "./sign-in";
 import { useGumaId } from "./use-guma-id";
 
@@ -21,8 +22,8 @@ export function GumaIdOrderPrompt() {
     <div className="rounded-xl border border-neutral-200 bg-white p-4 text-sm" data-testid="guma-id-order-prompt">
       {!open ? (
         <button type="button" className="w-full text-left" onClick={() => setOpen(true)}>
-          <span className="font-semibold">⚡ Mas mabilis sa susunod</span>
-          <span className="block text-neutral-500">I-verify ang number mo sa Guma ID: auto-fill sa lahat ng Guma One shops at makita ang lahat ng order mo.</span>
+          <span className="font-semibold"><Zap className="mr-1 inline h-4 w-4 -translate-y-px text-emerald-600" aria-hidden />Mas mabilis sa susunod</span>
+          <span className="block text-neutral-500">I-verify ang number mo sa Guma ID: auto-fill sa lahat ng GumaKart shops at makita ang lahat ng order mo.</span>
         </button>
       ) : (
         <GumaIdSignIn compact onSignedIn={() => { window.location.assign("/account"); }} />
