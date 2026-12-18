@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ExternalLink, Loader2, Monitor, RefreshCw, Smartphone } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Eye, EyeOff, ExternalLink, Loader2, Monitor, RefreshCw, Smartphone } from "lucide-react";
 import { Card, fieldClassName } from "@gumakart/ui";
-import { BRAND_PALETTES, hintBrandGuardCopy } from "@gumakart/storefront-themes";
+import { BRAND_PALETTES, hintBrandGuardCopy, type OrderedShopSection } from "@gumakart/storefront-themes";
 import { PatternAdminShell } from "@/components/pattern-admin-shell";
 import { ShopBrandPhotos } from "@/components/shop-brand-photos";
 
@@ -15,6 +15,8 @@ type Look = {
   primaryColor: string;
   accentColor: string;
   paletteId: string | null;
+  /** Null when this look's layout is fixed. */
+  sections: OrderedShopSection[] | null;
 };
 
 type SaveState = "idle" | "waiting" | "saving" | "saved" | "error";
@@ -64,7 +66,7 @@ export function ShopEditor() {
         setShopName(data.name ?? "");
         setIsLive(data.status === "active");
         setHasTemplate(Boolean(data.hasTemplate));
-        setLook(data.look);
+        setLook({ ...data.look, sections: data.sections ?? null });
       })
       .catch(() => !cancelled && setLoadError("Couldn't open your shop. Check your connection."))
       .finally(() => !cancelled && setLoading(false));
@@ -84,7 +86,11 @@ export function ShopEditor() {
         const res = await fetch("/api/shop/look", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...look, paletteId: look.paletteId ?? undefined }),
+          body: JSON.stringify({
+            ...look,
+            paletteId: look.paletteId ?? undefined,
+            sections: look.sections?.map((s) => (s.hidden ? { id: s.id, hidden: true } : { id: s.id })),
+          }),
         });
         const data = await res.json().catch(() => null);
         if (seq !== saveSeq.current) return; // a newer save is on its way
@@ -239,6 +245,8 @@ export function ShopEditor() {
               </details>
             </Card>
 
+            <SectionsCard sections={look.sections} onChange={(sections) => change({ sections })} />
+
             <Card className="space-y-4 p-5">
               <SectionTitle
                 title="Words"
@@ -300,6 +308,106 @@ function SectionTitle({ title, hint }: { title: string; hint: string }) {
       <h2 className="text-base font-semibold text-foreground">{title}</h2>
       <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>
     </div>
+  );
+}
+
+/**
+ * The template's blocks, top to bottom. Up / Down buttons rather than dragging: they
+ * work with a thumb on a small screen and with a keyboard or screen reader.
+ */
+function SectionsCard({
+  sections,
+  onChange,
+}: {
+  sections: OrderedShopSection[] | null;
+  onChange: (next: OrderedShopSection[]) => void;
+}) {
+  const [moved, setMoved] = useState<string | null>(null);
+
+  if (!sections) {
+    return (
+      <Card className="space-y-2 p-5">
+        <SectionTitle title="Sections" hint="This look's layout is fixed, so its sections can't be moved yet." />
+        <Link href="/launch?changeTemplate=1" className="inline-flex min-h-[44px] items-center text-sm font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-400">
+          Try another look
+        </Link>
+      </Card>
+    );
+  }
+
+  const visibleProducts = sections.filter((s) => s.products && !s.hidden).length;
+
+  function move(index: number, by: -1 | 1) {
+    const target = index + by;
+    if (target < 0 || target >= sections!.length) return;
+    const next = [...sections!];
+    [next[index], next[target]] = [next[target]!, next[index]!];
+    setMoved(next[target]!.id);
+    onChange(next);
+  }
+
+  function toggle(index: number) {
+    onChange(sections!.map((s, i) => (i === index ? { ...s, hidden: !s.hidden } : s)));
+  }
+
+  const iconBtn =
+    "inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground disabled:opacity-30 disabled:hover:bg-transparent";
+
+  return (
+    <Card className="space-y-3 p-5">
+      <SectionTitle title="Sections" hint="Top to bottom, the way buyers scroll. Move a section or hide it." />
+      <ol className="space-y-2">
+        {sections.map((section, index) => {
+          const lastProducts = section.products && !section.hidden && visibleProducts <= 1;
+          return (
+            <li
+              key={section.id}
+              className={`flex items-center gap-1 rounded-xl border px-3 py-1 transition ${
+                section.hidden ? "border-dashed border-border bg-secondary/40" : "border-border"
+              } ${moved === section.id ? "ring-2 ring-emerald-500/60" : ""}`}
+            >
+              <span className="w-5 text-sm tabular-nums text-muted-foreground" aria-hidden>
+                {index + 1}
+              </span>
+              <span className={`min-w-0 flex-1 break-words py-2 text-sm font-medium leading-snug ${section.hidden ? "text-muted-foreground line-through" : "text-foreground"}`}>
+                {section.label}
+                {section.hidden && <span className="sr-only"> (hidden)</span>}
+              </span>
+              <button
+                type="button"
+                onClick={() => move(index, -1)}
+                disabled={index === 0}
+                aria-label={`Move ${section.label} up`}
+                className={iconBtn}
+              >
+                <ArrowUp className="h-4 w-4" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => move(index, 1)}
+                disabled={index === sections.length - 1}
+                aria-label={`Move ${section.label} down`}
+                className={iconBtn}
+              >
+                <ArrowDown className="h-4 w-4" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => toggle(index)}
+                disabled={lastProducts}
+                aria-pressed={!section.hidden}
+                aria-label={section.hidden ? `Show ${section.label}` : `Hide ${section.label}`}
+                title={lastProducts ? "Your shop needs one section with products" : undefined}
+                className={iconBtn}
+              >
+                {section.hidden ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="text-xs text-muted-foreground">Your header and footer stay at the top and bottom.</p>
+    </Card>
   );
 }
 

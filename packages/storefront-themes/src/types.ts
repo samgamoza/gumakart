@@ -73,6 +73,8 @@ export interface TenantThemeJson {
    * Partial is allowed in stored JSON; resolveShopTheme normalizes.
    */
   storeLook?: Partial<import("./store-look").StoreLook>;
+  /** My shop editor: order of the template's blocks, and which are hidden. */
+  sections?: import("./sections").ShopSectionSetting[];
   /** Free Bundle curated pick (proposedId) — may differ from live templateId. */
   catalogId?: string;
   catalogLabel?: string;
@@ -141,4 +143,6 @@ export interface ResolvedShopTheme {
   previewGradient: string;
   /** Within-template look knobs — omitted on older demos; normalize at render. */
   storeLook?: import("./store-look").StoreLook;
+  /** Seller's block order and hidden blocks (cleaned). Empty = template default. */
+  sections?: import("./sections").ShopSectionSetting[];
 }

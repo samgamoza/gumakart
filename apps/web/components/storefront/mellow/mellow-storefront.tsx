@@ -10,6 +10,7 @@ import { MellowHero } from "./mellow-hero";
 import { MellowRooms } from "./mellow-rooms";
 import { MellowServices } from "./mellow-services";
 import "./mellow-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function MellowStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -25,11 +26,17 @@ export function MellowStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <MellowHeader tenant={tenant} />
       <main>
-        <MellowHero tenant={tenant} />
-        <MellowAbout tenant={tenant} />
-        <MellowRooms tenant={tenant} />
-        <MellowGallery />
-        <MellowServices />
+        <ShopSections
+          renderer="mellow"
+          tenant={tenant}
+          blocks={{
+            hero: <MellowHero tenant={tenant} />,
+            about: <MellowAbout tenant={tenant} />,
+            rooms: <MellowRooms tenant={tenant} />,
+            gallery: <MellowGallery />,
+            services: <MellowServices />,
+          }}
+        />
       </main>
       <MellowFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

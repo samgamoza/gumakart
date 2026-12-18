@@ -8,6 +8,7 @@ import { FurnishHeader } from "./furnish-header";
 import { FurnishHero } from "./furnish-hero";
 import { FurnishProductGrid } from "./furnish-product-grid";
 import "./furnish-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function FurnishStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -23,9 +24,15 @@ export function FurnishStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <FurnishHeader tenant={tenant} />
       <main>
-        <FurnishHero tenant={tenant} />
-        <FurnishProductGrid tenant={tenant} />
-        <FurnishNewsletter tenant={tenant} />
+        <ShopSections
+          renderer="furnish"
+          tenant={tenant}
+          blocks={{
+            hero: <FurnishHero tenant={tenant} />,
+            products: <FurnishProductGrid tenant={tenant} />,
+            newsletter: <FurnishNewsletter tenant={tenant} />,
+          }}
+        />
       </main>
       <FurnishFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

@@ -3,7 +3,12 @@ import { z } from "zod";
 import { getLaunchTenantState, saveThemeDraft } from "@gumakart/db";
 import {
   brandGuardHasErrors,
+  getStorePattern,
+  normalizeSectionSettings,
+  orderShopSections,
   resolveShopTheme,
+  resolveStorePattern,
+  sectionsForRenderer,
   validateBrandGuardPersonalize,
 } from "@gumakart/storefront-themes";
 import { ApiAuthError, requireTenantSession } from "@/lib/api-auth";
@@ -21,7 +26,17 @@ const lookSchema = z.object({
   primaryColor: hex.optional(),
   accentColor: hex.optional(),
   paletteId: z.string().max(64).optional(),
+  sections: z
+    .array(z.object({ id: z.string().max(40), hidden: z.boolean().optional() }))
+    .max(40)
+    .optional(),
 });
+
+/** The template's blocks in the seller's order, or null when this look's layout is fixed. */
+function sectionsFor(draft: Parameters<typeof resolveStorePattern>[0]) {
+  const defs = sectionsForRenderer(getStorePattern(resolveStorePattern(draft)).storefrontRenderer);
+  return defs ? orderShopSections(defs, draft?.sections) : null;
+}
 
 export async function GET() {
   try {
@@ -43,6 +58,7 @@ export async function GET() {
         accentColor: draft.accentColor ?? "#f59e0b",
         paletteId: draft.paletteId ?? null,
       },
+      sections: sectionsFor(draft),
     });
   } catch (error) {
     return failure(error, "[shop look GET]");
@@ -85,11 +101,13 @@ export async function PATCH(request: Request) {
       ...(body.primaryColor !== undefined ? { primaryColor: body.primaryColor } : {}),
       ...(body.accentColor !== undefined ? { accentColor: body.accentColor } : {}),
       ...(body.paletteId !== undefined ? { paletteId: body.paletteId } : {}),
+      ...(body.sections !== undefined ? { sections: normalizeSectionSettings(body.sections) } : {}),
     };
     await saveThemeDraft(session.tenantId, draft);
     return NextResponse.json({
       ok: true,
       theme: resolveShopTheme(draft, state.name),
+      sections: sectionsFor(draft),
       brandGuardIssues,
     });
   } catch (error) {

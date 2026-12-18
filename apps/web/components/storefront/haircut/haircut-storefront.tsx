@@ -11,6 +11,7 @@ import {
   HaircutServices,
 } from "./haircut-sections";
 import "./haircut-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function HaircutStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -26,10 +27,16 @@ export function HaircutStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <HaircutHeader tenant={tenant} />
       <main>
-        <HaircutHero tenant={tenant} />
-        <HaircutAbout tenant={tenant} />
-        <HaircutServices tenant={tenant} />
-        <HaircutPricing tenant={tenant} />
+        <ShopSections
+          renderer="haircut"
+          tenant={tenant}
+          blocks={{
+            hero: <HaircutHero tenant={tenant} />,
+            about: <HaircutAbout tenant={tenant} />,
+            services: <HaircutServices tenant={tenant} />,
+            pricing: <HaircutPricing tenant={tenant} />,
+          }}
+        />
       </main>
       <HaircutFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

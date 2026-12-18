@@ -8,6 +8,7 @@ import { FoodmartHeader } from "./foodmart-header";
 import { FoodmartHero } from "./foodmart-hero";
 import { FoodmartProductGrid } from "./foodmart-product-grid";
 import "./foodmart-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function FoodmartStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -23,9 +24,15 @@ export function FoodmartStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <FoodmartHeader tenant={tenant} />
       <main>
-        <FoodmartHero tenant={tenant} />
-        <FoodmartCategories tenant={tenant} />
-        <FoodmartProductGrid tenant={tenant} />
+        <ShopSections
+          renderer="foodmart"
+          tenant={tenant}
+          blocks={{
+            hero: <FoodmartHero tenant={tenant} />,
+            categories: <FoodmartCategories tenant={tenant} />,
+            products: <FoodmartProductGrid tenant={tenant} />,
+          }}
+        />
       </main>
       <FoodmartFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

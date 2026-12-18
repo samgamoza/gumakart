@@ -11,6 +11,7 @@ import {
   CarservServices,
 } from "./carserv-sections";
 import "./carserv-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function CarservStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -26,10 +27,16 @@ export function CarservStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <CarservHeader tenant={tenant} />
       <main>
-        <CarservHero tenant={tenant} />
-        <CarservServices />
-        <CarservProducts tenant={tenant} />
-        <CarservBooking tenant={tenant} />
+        <ShopSections
+          renderer="carserv"
+          tenant={tenant}
+          blocks={{
+            hero: <CarservHero tenant={tenant} />,
+            services: <CarservServices />,
+            products: <CarservProducts tenant={tenant} />,
+            booking: <CarservBooking tenant={tenant} />,
+          }}
+        />
       </main>
       <CarservFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

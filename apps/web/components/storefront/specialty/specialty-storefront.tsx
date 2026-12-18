@@ -10,6 +10,7 @@ import {
   SpecialtySecondary,
 } from "./specialty-sections";
 import "./specialty-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function SpecialtyStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -42,9 +43,15 @@ export function SpecialtyStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <SpecialtyHeader tenant={tenant} />
       <main>
-        <SpecialtyHero tenant={tenant} />
-        <SpecialtySecondary tenant={tenant} />
-        <SpecialtyAbout tenant={tenant} />
+        <ShopSections
+          renderer="specialty"
+          tenant={tenant}
+          blocks={{
+            hero: <SpecialtyHero tenant={tenant} />,
+            secondary: <SpecialtySecondary tenant={tenant} />,
+            about: <SpecialtyAbout tenant={tenant} />,
+          }}
+        />
       </main>
       <SpecialtyFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

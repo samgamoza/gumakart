@@ -9,6 +9,7 @@ import { ElectroHero } from "./electro-hero";
 import { ElectroProductGrid } from "./electro-product-grid";
 import { ElectroServices } from "./electro-services";
 import "./electro-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function ElectroStorefront({ tenant }: { tenant: DemoTenant }) {
   // Pale theme picks (e.g. #eff2f5) make orange/white CTAs vanish — keep electro buttons readable.
@@ -25,9 +26,15 @@ export function ElectroStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <ElectroHeader tenant={tenant} />
       <main>
-        <ElectroHero tenant={tenant} />
-        <ElectroServices />
-        <ElectroProductGrid tenant={tenant} />
+        <ShopSections
+          renderer="electro"
+          tenant={tenant}
+          blocks={{
+            hero: <ElectroHero tenant={tenant} />,
+            services: <ElectroServices />,
+            products: <ElectroProductGrid tenant={tenant} />,
+          }}
+        />
       </main>
       <ElectroFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

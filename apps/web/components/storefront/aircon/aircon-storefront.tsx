@@ -13,6 +13,7 @@ import {
 } from "./aircon-sections";
 import { AIRCON_DEFAULT_ACCENT, AIRCON_DEFAULT_PRIMARY } from "./aircon-utils";
 import "./aircon-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function AirconStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor || AIRCON_DEFAULT_PRIMARY;
@@ -28,11 +29,17 @@ export function AirconStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <AirconHeader tenant={tenant} />
       <main>
-        <AirconHero tenant={tenant} />
-        <AirconAbout tenant={tenant} />
-        <AirconServices />
-        <AirconProducts tenant={tenant} />
-        <AirconQuote tenant={tenant} />
+        <ShopSections
+          renderer="aircon"
+          tenant={tenant}
+          blocks={{
+            hero: <AirconHero tenant={tenant} />,
+            about: <AirconAbout tenant={tenant} />,
+            services: <AirconServices />,
+            products: <AirconProducts tenant={tenant} />,
+            quote: <AirconQuote tenant={tenant} />,
+          }}
+        />
       </main>
       <AirconFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

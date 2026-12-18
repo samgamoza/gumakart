@@ -5,6 +5,7 @@ import {
   SHOP_TEMPLATES,
 } from "./templates";
 import { normalizeStoreLook } from "./store-look";
+import { normalizeSectionSettings } from "./sections";
 import type { ResolvedShopTheme, ShopTemplateId, TenantThemeJson } from "./types";
 
 const DEFAULT_TEMPLATE_ID: ShopTemplateId = "clean-guma";
@@ -57,6 +58,7 @@ export function resolveShopTheme(
     displayFont: themeJson?.displayFont ?? template.tokens.displayFont,
     previewGradient: template.previewGradient,
     storeLook: normalizeStoreLook(themeJson?.storeLook),
+    sections: normalizeSectionSettings(themeJson?.sections),
   };
 }
 

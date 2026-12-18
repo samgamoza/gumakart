@@ -8,6 +8,7 @@ import { ZayHeader } from "./zay-header";
 import { ZayHero } from "./zay-hero";
 import { ZayProductGrid } from "./zay-product-grid";
 import "./zay-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function ZayStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -24,9 +25,15 @@ export function ZayStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <ZayHeader tenant={tenant} />
       <main>
-        <ZayHero tenant={tenant} />
-        <ZayCategories tenant={tenant} />
-        <ZayProductGrid tenant={tenant} />
+        <ShopSections
+          renderer="zay"
+          tenant={tenant}
+          blocks={{
+            hero: <ZayHero tenant={tenant} />,
+            categories: <ZayCategories tenant={tenant} />,
+            products: <ZayProductGrid tenant={tenant} />,
+          }}
+        />
       </main>
       <ZayFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

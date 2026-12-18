@@ -9,6 +9,7 @@ import { StylishHero } from "./stylish-hero";
 import { StylishProductGrid } from "./stylish-product-grid";
 import { StylishPromo } from "./stylish-promo";
 import "./stylish-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function StylishStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -24,10 +25,16 @@ export function StylishStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <StylishHeader tenant={tenant} />
       <main>
-        <StylishHero tenant={tenant} />
-        <StylishPromo tenant={tenant} />
-        <StylishProductGrid tenant={tenant} />
-        <StylishCollection tenant={tenant} />
+        <ShopSections
+          renderer="stylish"
+          tenant={tenant}
+          blocks={{
+            hero: <StylishHero tenant={tenant} />,
+            promo: <StylishPromo tenant={tenant} />,
+            products: <StylishProductGrid tenant={tenant} />,
+            collection: <StylishCollection tenant={tenant} />,
+          }}
+        />
       </main>
       <StylishFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

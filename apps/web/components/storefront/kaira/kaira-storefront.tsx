@@ -11,6 +11,7 @@ import { KairaHero } from "./kaira-hero";
 import { KairaNewsletter } from "./kaira-newsletter";
 import { KairaProductRow } from "./kaira-product-row";
 import "./kaira-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function KairaStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -26,19 +27,29 @@ export function KairaStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <KairaHeader tenant={tenant} />
       <main>
-        <KairaHero tenant={tenant} />
-        <KairaFeatures />
-        <KairaCategoryBanners tenant={tenant} />
-        <KairaProductRow
+        <ShopSections
+          renderer="kaira"
           tenant={tenant}
-          title="Our New Arrivals"
-          filter={(products) => products.filter((p) => p.tags.includes("new"))}
-        />
-        <KairaCollection tenant={tenant} />
-        <KairaProductRow
-          tenant={tenant}
-          title="Best Selling Items"
-          filter={(products) => products.filter((p) => p.tags.includes("bestseller"))}
+          blocks={{
+            hero: <KairaHero tenant={tenant} />,
+            features: <KairaFeatures />,
+            categoryBanners: <KairaCategoryBanners tenant={tenant} />,
+            newArrivals: (
+              <KairaProductRow
+                tenant={tenant}
+                title="Our New Arrivals"
+                filter={(products) => products.filter((p) => p.tags.includes("new"))}
+              />
+            ),
+            collection: <KairaCollection tenant={tenant} />,
+            bestSellers: (
+              <KairaProductRow
+                tenant={tenant}
+                title="Best Selling Items"
+                filter={(products) => products.filter((p) => p.tags.includes("bestseller"))}
+              />
+            ),
+          }}
         />
       </main>
       <KairaNewsletter />

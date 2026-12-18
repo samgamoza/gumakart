@@ -202,3 +202,14 @@ export {
   type BrandGuardPersonalizeInput,
   type BrandGuardSeverity,
 } from "./brand-guard";
+export {
+  RENDERER_SECTIONS,
+  normalizeSectionSettings,
+  orderShopSections,
+  sectionsForRenderer,
+  type OrderedShopSection,
+  type SectionIdOf,
+  type SectionRenderer,
+  type ShopSectionDef,
+  type ShopSectionSetting,
+} from "./sections";

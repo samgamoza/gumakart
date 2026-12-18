@@ -9,6 +9,7 @@ import { MinistoreMobileProducts, MinistoreWatches } from "./ministore-product-r
 import { MinistoreSaleBanner } from "./ministore-sale-banner";
 import { MinistoreServices } from "./ministore-services";
 import "./ministore-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function MinistoreStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -24,11 +25,17 @@ export function MinistoreStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <MinistoreHeader tenant={tenant} />
       <main>
-        <MinistoreHero tenant={tenant} />
-        <MinistoreServices />
-        <MinistoreMobileProducts tenant={tenant} />
-        <MinistoreWatches tenant={tenant} />
-        <MinistoreSaleBanner tenant={tenant} />
+        <ShopSections
+          renderer="ministore"
+          tenant={tenant}
+          blocks={{
+            hero: <MinistoreHero tenant={tenant} />,
+            services: <MinistoreServices />,
+            products: <MinistoreMobileProducts tenant={tenant} />,
+            featured: <MinistoreWatches tenant={tenant} />,
+            saleBanner: <MinistoreSaleBanner tenant={tenant} />,
+          }}
+        />
       </main>
       <MinistoreFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

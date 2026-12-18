@@ -7,6 +7,7 @@ import { SweetHero } from "./sweet-hero";
 import { SweetNavbar } from "./sweet-navbar";
 import { SweetProductGrid } from "./sweet-product-grid";
 import "./sweet-kitchen-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function SweetKitchenStorefront({ tenant }: { tenant: DemoTenant }) {
   const accent = tenant.shopTheme.primaryColor;
@@ -23,8 +24,14 @@ export function SweetKitchenStorefront({ tenant }: { tenant: DemoTenant }) {
         accent={accent}
       />
       <main>
-        <SweetHero tenant={tenant} />
-        <SweetProductGrid tenant={tenant} />
+        <ShopSections
+          renderer="sweet-kitchen"
+          tenant={tenant}
+          blocks={{
+            hero: <SweetHero tenant={tenant} />,
+            products: <SweetProductGrid tenant={tenant} />,
+          }}
+        />
       </main>
       <SweetFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

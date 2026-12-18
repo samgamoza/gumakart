@@ -8,6 +8,7 @@ import { storefrontUrl } from "@/lib/utils";
 import { SarabHero, SarabMarquee, SarabNavbar, SarabTopbar } from "./sarab-sections";
 import { SarabFooter, SarabMenu } from "./sarab-menu-footer";
 import "./sarab-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function SarabStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -31,9 +32,15 @@ export function SarabStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <SarabTopbar tenant={tenant} />
       <SarabNavbar tenant={tenant} />
-      <SarabHero tenant={tenant} />
-      <SarabMarquee tenant={tenant} />
-      <SarabMenu tenant={tenant} />
+      <ShopSections
+        renderer="sarab"
+        tenant={tenant}
+        blocks={{
+          hero: <SarabHero tenant={tenant} />,
+          marquee: <SarabMarquee tenant={tenant} />,
+          menu: <SarabMenu tenant={tenant} />,
+        }}
+      />
       <SarabFooter tenant={tenant} />
       <StorefrontCartBar tenantSlug={tenant.slug} accent={primary} />
       <ShopAssistant

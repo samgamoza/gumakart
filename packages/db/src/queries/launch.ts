@@ -24,6 +24,8 @@ export type ThemeJson = {
     radiusTone?: "soft" | "sharp";
   };
   /** Free Bundle curated pick — may differ from live templateId. */
+  /** My shop editor: block order and hidden blocks. */
+  sections?: { id: string; hidden?: boolean }[];
   catalogId?: string;
   catalogLabel?: string;
 };

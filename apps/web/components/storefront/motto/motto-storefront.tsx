@@ -10,6 +10,7 @@ import {
   MottoProducts,
 } from "./motto-sections";
 import "./motto-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function MottoStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -25,9 +26,15 @@ export function MottoStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <MottoHeader tenant={tenant} />
       <main>
-        <MottoHero tenant={tenant} />
-        <MottoCategories tenant={tenant} />
-        <MottoProducts tenant={tenant} />
+        <ShopSections
+          renderer="motto"
+          tenant={tenant}
+          blocks={{
+            hero: <MottoHero tenant={tenant} />,
+            categories: <MottoCategories tenant={tenant} />,
+            products: <MottoProducts tenant={tenant} />,
+          }}
+        />
       </main>
       <MottoFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (

@@ -10,6 +10,7 @@ import { FruitablesHero } from "./fruitables-hero";
 import { FruitablesProductGrid, FruitablesVegetableScroll } from "./fruitables-product-grid";
 import { FruitablesPromos } from "./fruitables-promos";
 import "./fruitables-theme.css";
+import { ShopSections } from "@/components/storefront/shop-sections";
 
 export function FruitablesStorefront({ tenant }: { tenant: DemoTenant }) {
   const primary = tenant.shopTheme.primaryColor;
@@ -25,12 +26,18 @@ export function FruitablesStorefront({ tenant }: { tenant: DemoTenant }) {
     >
       <FruitablesHeader tenant={tenant} />
       <main>
-        <FruitablesHero tenant={tenant} />
-        <FruitablesFeatures />
-        <FruitablesProductGrid tenant={tenant} />
-        <FruitablesPromos tenant={tenant} />
-        <FruitablesVegetableScroll tenant={tenant} />
-        <FruitablesBanner tenant={tenant} />
+        <ShopSections
+          renderer="fruitables"
+          tenant={tenant}
+          blocks={{
+            hero: <FruitablesHero tenant={tenant} />,
+            features: <FruitablesFeatures />,
+            products: <FruitablesProductGrid tenant={tenant} />,
+            promos: <FruitablesPromos tenant={tenant} />,
+            scroll: <FruitablesVegetableScroll tenant={tenant} />,
+            banner: <FruitablesBanner tenant={tenant} />,
+          }}
+        />
       </main>
       <FruitablesFooter tenant={tenant} />
       {(tenant.storeSettings.shopAssistant.enabled || tenant.storeSettings.shopAssistant.humanInbox !== false) && (
