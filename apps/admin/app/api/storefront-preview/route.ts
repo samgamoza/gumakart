@@ -7,16 +7,32 @@ import { storefrontBaseUrl } from "@/lib/utils";
  * Opens the signed-in seller's draft storefront. The storefront is on another
  * host, so we hand it a short-lived signed token instead of a session cookie.
  * Anyone can still see the live shop; only drafts need this.
+ *
+ * `?format=json` returns the address instead of redirecting, for the My shop editor's
+ * preview frame; that address carries `embed=1` so the storefront allows the frame.
  */
 export async function GET(request: Request) {
+  const wantsJson = new URL(request.url).searchParams.get("format") === "json";
   try {
     const session = await requireTenantSession();
     const token = signStorefrontPreviewToken(session.tenantSlug);
     const target = new URL(`${storefrontBaseUrl}/${encodeURIComponent(session.tenantSlug)}`);
     target.searchParams.set("preview", "1");
     target.searchParams.set("pt", token);
+    if (wantsJson) {
+      target.searchParams.set("embed", "1");
+      return NextResponse.json(
+        { ok: true, url: target.toString() },
+        { headers: { "Cache-Control": "no-store" } }
+      );
+    }
     return NextResponse.redirect(target.toString(), 302);
   } catch (error) {
+    if (wantsJson) {
+      const status = error instanceof ApiAuthError ? error.status : 500;
+      if (!(error instanceof ApiAuthError)) console.error("[storefront-preview]", error);
+      return NextResponse.json({ ok: false, error: "Preview didn't load. Try again." }, { status });
+    }
     if (error instanceof ApiAuthError) {
       return NextResponse.redirect(new URL("/login", request.url), 302);
     }

@@ -20,7 +20,14 @@ function initialsOf(name: string): string {
  * Logo and cover photo for the seller's shop. Saves as soon as a photo is uploaded or removed,
  * so it works the same inside Settings and the Online store setup.
  */
-export function ShopBrandPhotos({ compact = false }: { compact?: boolean }) {
+export function ShopBrandPhotos({
+  compact = false,
+  onSaved,
+}: {
+  compact?: boolean;
+  /** Called after a photo is saved or removed (the My shop editor reloads its preview). */
+  onSaved?: () => void;
+}) {
   const [name, setName] = useState("");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
@@ -57,6 +64,7 @@ export function ShopBrandPhotos({ compact = false }: { compact?: boolean }) {
     if (slot === "logo") setLogoUrl(url);
     else setCoverUrl(url);
     setSaved(slot);
+    onSaved?.();
     window.setTimeout(() => setSaved((s) => (s === slot ? null : s)), 2500);
   }
 

@@ -161,6 +161,7 @@ export const DASHBOARD_NAV: DashboardNavGroup[] = [
         icon: Store,
         description: "Optional: a full shop page with your look, search listing, checkout and taxes.",
         tabs: [
+          { label: "My shop", href: "/launch/edit" },
           { label: "Store look", href: "/launch" },
           { label: "SEO", href: "/workspace/seo" },
           { label: "Checkout & taxes", href: "/workspace/checkout" },

@@ -69,6 +69,38 @@ const SECURITY_HEADERS = [
   },
 ];
 
+/**
+ * The seller console's My shop editor shows the draft shop in a frame. Only a
+ * `?preview=1&embed=1` shop page may be framed, and only by the console; the page
+ * still shows nothing private without a valid signed preview token.
+ */
+function sellerConsoleOrigins(): string {
+  const origins = new Set<string>();
+  try {
+    if (process.env.NEXT_PUBLIC_ADMIN_URL) origins.add(new URL(process.env.NEXT_PUBLIC_ADMIN_URL).origin);
+  } catch {
+    // A bad value just means no console can frame the preview.
+  }
+  if (process.env.NODE_ENV !== "production") origins.add("http://localhost:*");
+  return origins.size ? [...origins].join(" ") : "'none'";
+}
+
+const EMBEDDED_PREVIEW_HEADERS = [
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  {
+    key: "Content-Security-Policy",
+    value: `frame-ancestors ${sellerConsoleOrigins()}; base-uri 'self'; object-src 'none'; form-action 'self' https://accounts.google.com`,
+  },
+  { key: "Referrer-Policy", value: "no-referrer" },
+  {
+    key: "Content-Security-Policy-Report-Only",
+    value: (SECURITY_HEADERS.find((h) => h.key === "Content-Security-Policy-Report-Only")?.value ?? "").replace(
+      "frame-ancestors 'none'",
+      `frame-ancestors ${sellerConsoleOrigins()}`
+    ),
+  },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   transpilePackages: [
@@ -101,6 +133,15 @@ const nextConfig: NextConfig = {
       // Order and account pages carry tokens in the URL: never let a tracking pixel or a link see them.
       { source: "/:tenantSlug/orders/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       { source: "/account/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      // Last, so it replaces the "no framing" headers above for the editor's preview only.
+      {
+        source: "/:tenantSlug",
+        has: [
+          { type: "query", key: "preview", value: "1" },
+          { type: "query", key: "embed", value: "1" },
+        ],
+        headers: EMBEDDED_PREVIEW_HEADERS,
+      },
     ];
   },
 };

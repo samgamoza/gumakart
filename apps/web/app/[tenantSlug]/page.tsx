@@ -98,7 +98,8 @@ export default async function StorefrontPage({ params, searchParams }: PageProps
 
   return (
     <>
-      {isPreview && (
+      {/* Inside the My shop editor's frame the editor shows its own draft label. */}
+      {isPreview && query.embed !== "1" && (
         <div className="sticky top-0 z-50 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 bg-amber-500 px-4 py-2 text-center text-sm font-semibold text-amber-950">
           <span>Draft preview — not live to buyers until you publish &amp; activate</span>
           <span className="flex items-center gap-2">
@@ -109,7 +110,7 @@ export default async function StorefrontPage({ params, searchParams }: PageProps
               ← Back to dashboard
             </a>
             <a
-              href={`${adminUrl}/launch`}
+              href={`${adminUrl}/launch/edit`}
               className="inline-flex items-center gap-1 rounded-full bg-amber-950 px-2.5 py-0.5 text-xs text-amber-50 transition hover:bg-amber-900"
             >
               Edit shop

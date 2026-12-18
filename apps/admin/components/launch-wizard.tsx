@@ -840,6 +840,12 @@ export function LaunchWizard() {
               <code className="rounded bg-muted px-1 text-xs">/{slug}</code> from the dashboard.
             </p>
             <div className="flex flex-wrap gap-2">
+              <Link
+                href="/launch/edit"
+                className="inline-flex items-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+              >
+                Edit my shop
+              </Link>
               {templateSwitch?.allowed !== false ? (
                 <Button onClick={startTemplateChange}>Change storefront template</Button>
               ) : (

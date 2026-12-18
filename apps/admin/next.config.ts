@@ -41,6 +41,17 @@ loadRootEnv();
  * for hydration, so 'unsafe-inline' stays until nonces are wired; watch the
  * browser console for a week, then move it to Content-Security-Policy.
  */
+function storefrontFrameOrigins(): string {
+  const origins = new Set<string>();
+  try {
+    origins.add(new URL(process.env.NEXT_PUBLIC_STOREFRONT_URL ?? "https://kart.guma.one").origin);
+  } catch {
+    origins.add("https://kart.guma.one");
+  }
+  if (process.env.NODE_ENV !== "production") origins.add("http://localhost:*");
+  return [...origins].join(" ");
+}
+
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -60,7 +71,8 @@ const SECURITY_HEADERS = [
       "media-src 'self' blob: https:",
       "font-src 'self' data: https://fonts.gstatic.com",
       "connect-src 'self' https://*.google-analytics.com https://www.facebook.com https://analytics.tiktok.com https://maps.googleapis.com https://api.paymongo.com https://accounts.google.com",
-      "frame-src https://accounts.google.com https://checkout.paymongo.com",
+      // The storefront: the My shop editor shows the draft shop in a frame.
+      `frame-src https://accounts.google.com https://checkout.paymongo.com ${storefrontFrameOrigins()}`,
       "worker-src 'self' blob:",
       "manifest-src 'self'",
       "frame-ancestors 'none'",
