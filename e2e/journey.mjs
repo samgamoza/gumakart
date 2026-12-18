@@ -37,7 +37,7 @@
  * the signup code comes back to the page. Each run leaves one "Journey Test …" shop behind.
  * Exit code 0 = every check passed. Failures are listed; screenshots land in e2e/out/.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { neon } from "@neondatabase/serverless";
@@ -131,7 +131,28 @@ function note(name, detail) {
 }
 const money = (v) => Math.round(Number(v ?? 0) * 100) / 100;
 
-const browser = await chromium.launch({ headless: process.env.SMOKE_HEADED !== "1", executablePath: process.env.PW_CHROMIUM || undefined });
+// Use Playwright's own browser when it's downloaded; otherwise any Chromium a newer Playwright left
+// in the same folder, so the run doesn't need a separate download.
+function findChromium() {
+  if (process.env.PW_CHROMIUM) return process.env.PW_CHROMIUM;
+  if (existsSync(chromium.executablePath())) return undefined;
+  const root = process.env.PLAYWRIGHT_BROWSERS_PATH || path.join(process.env.LOCALAPPDATA ?? path.join(process.env.HOME ?? "", ".cache"), "ms-playwright");
+  if (!existsSync(root)) return undefined;
+  const builds = readdirSync(root).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1]));
+  for (const d of builds) {
+    for (const rel of ["chrome-win64/chrome.exe", "chrome-win/chrome.exe", "chrome-linux64/chrome", "chrome-linux/chrome", "chrome-mac/Chromium.app/Contents/MacOS/Chromium"]) {
+      const exe = path.join(root, d, rel);
+      if (existsSync(exe)) return exe;
+    }
+  }
+  return undefined;
+}
+const executablePath = findChromium();
+if (executablePath) verbose(`browser: ${executablePath}`);
+const browser = await chromium.launch({ headless: process.env.SMOKE_HEADED !== "1", executablePath }).catch((e) => {
+  console.error(`Couldn't start a browser. Download one once with:  npx playwright install chromium\n${String(e.message).split("\n")[0]}`);
+  process.exit(2);
+});
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const sellerCtx = await browser.newContext(phone);
 const buyerCtx = await browser.newContext(phone);
