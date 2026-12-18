@@ -5,7 +5,7 @@ type Item = {
   href: string;
   label: string;
   count: number;
-  tone: "rose" | "amber" | "sky" | "violet";
+  tone: "rose" | "amber" | "sky" | "teal";
 };
 
 export function AttentionStrip({ attention }: { attention: PlatformAttention }) {
@@ -48,7 +48,7 @@ export function AttentionStrip({ attention }: { attention: PlatformAttention }) 
         href: "/templates",
         label: "Stock drafts to publish",
         count: attention.stockDrafts,
-        tone: "violet" as const,
+        tone: "teal" as const,
       },
     ] satisfies Item[]
   ).filter((i) => i.count > 0);
@@ -66,7 +66,7 @@ export function AttentionStrip({ attention }: { attention: PlatformAttention }) 
     rose: "border-rose-200 bg-rose-50 text-rose-950 hover:bg-rose-100",
     amber: "border-amber-200 bg-amber-50 text-amber-950 hover:bg-amber-100",
     sky: "border-sky-200 bg-sky-50 text-sky-950 hover:bg-sky-100",
-    violet: "border-violet-200 bg-violet-50 text-violet-950 hover:bg-violet-100",
+    teal: "border-teal-200 bg-teal-50 text-teal-950 hover:bg-teal-100",
   };
 
   return (

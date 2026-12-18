@@ -441,7 +441,7 @@ export function InventoryManager() {
         )}
       </Card>
 
-      {canAdjust && <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0A0F1D]/95 px-4 py-3 backdrop-blur">
+      {canAdjust && <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#08120F]/95 px-4 py-3 backdrop-blur">
         <label className="flex items-center gap-2 text-sm text-slate-300">
           Low-stock alert at
           <input

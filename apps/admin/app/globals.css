@@ -38,28 +38,29 @@
   }
 
   html[data-theme="dark"] {
-    --background: 160 30% 7%;
+    /* Dark console in the GumaKart look: green-black surfaces, emerald accent (no navy) */
+    --background: 160 30% 6%;
     --foreground: 150 20% 95%;
-    --card: 160 25% 10%;
+    --card: 160 24% 9%;
     --card-foreground: 150 20% 95%;
-    --popover: 160 25% 9%;
+    --popover: 160 24% 9%;
     --popover-foreground: 150 20% 95%;
     --primary: 158 64% 52%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 222 30% 18%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 222 30% 16%;
-    /* Slightly brighter secondary text for dark-console readability */
-    --muted-foreground: 215 18% 72%;
-    --accent: 222 30% 18%;
-    --accent-foreground: 210 40% 96%;
+    /* Dark ink on the bright dark-mode emerald (white would be ~2:1) */
+    --primary-foreground: 160 40% 6%;
+    --secondary: 160 18% 14%;
+    --secondary-foreground: 150 20% 95%;
+    --muted: 160 18% 13%;
+    --muted-foreground: 150 10% 70%;
+    --accent: 160 30% 15%;
+    --accent-foreground: 152 60% 85%;
     --destructive: 350 89% 66%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 215 20% 30%;
-    --input: 215 20% 24%;
+    --destructive-foreground: 160 40% 6%;
+    --border: 160 14% 20%;
+    --input: 160 14% 24%;
     --ring: 158 64% 52%;
-    --radius: 0.875rem;
-    --page-bg: #0b1612;
+    --radius: 1rem;
+    --page-bg: #08120f;
     --page-ink: #e6efea;
     color-scheme: dark;
   }
@@ -96,24 +97,35 @@
 
 @layer base {
   /*
-   * High-contrast form fields in the seller console main pane.
-   * Light orange surface + dark ink so typed/autofilled text never disappears
-   * on the dark dashboard (Launch personalize, products, settings, etc.).
+   * High-contrast form fields in the dark seller console main pane.
+   * Explicit surface + ink (with !important) so typed/autofilled text never
+   * disappears behind leftover light utilities (Launch, products, settings, etc.).
    */
   html[data-theme="dark"] .guma-console-main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="color"]):not([type="range"]):not([type="submit"]):not([type="button"]):not([type="image"]),
   html[data-theme="dark"] .guma-console-main textarea,
   html[data-theme="dark"] .guma-console-main select {
     /* !important beats leftover bg-card/text-foreground utilities during soft-launch review */
-    background-color: #fff7ed !important;
-    color: #1c1917 !important;
-    border-color: #fdba74 !important;
-    caret-color: #1c1917;
+    background-color: #0f1d18 !important;
+    color: #eef6f2 !important;
+    border-color: #2b4a3f !important;
+    caret-color: #34d399;
+  }
+
+  html[data-theme="dark"] .guma-console-main input:focus,
+  html[data-theme="dark"] .guma-console-main textarea:focus,
+  html[data-theme="dark"] .guma-console-main select:focus {
+    border-color: #34d399 !important;
   }
 
   .guma-console-main input::placeholder,
   .guma-console-main textarea::placeholder {
     color: #78716c !important;
     opacity: 1;
+  }
+
+  html[data-theme="dark"] .guma-console-main input::placeholder,
+  html[data-theme="dark"] .guma-console-main textarea::placeholder {
+    color: #8aa198 !important;
   }
 
   .guma-console-main input:-webkit-autofill,
@@ -123,13 +135,20 @@
   .guma-console-main select:-webkit-autofill {
     -webkit-text-fill-color: #1c1917;
     caret-color: #1c1917;
-    box-shadow: 0 0 0 1000px #fff7ed inset;
+    box-shadow: 0 0 0 1000px #ecfdf5 inset;
     transition: background-color 99999s ease-out;
   }
 
+  html[data-theme="dark"] .guma-console-main input:-webkit-autofill,
+  html[data-theme="dark"] .guma-console-main textarea:-webkit-autofill {
+    -webkit-text-fill-color: #eef6f2;
+    caret-color: #34d399;
+    box-shadow: 0 0 0 1000px #0f1d18 inset;
+  }
+
   .guma-console-main input[type="color"] {
-    background-color: #fff7ed;
-    border: 1px solid #fdba74;
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
     border-radius: 0.75rem;
     padding: 0.25rem;
     cursor: pointer;
@@ -144,16 +163,16 @@
 
   /* Frosted glass panels */
   .glass {
-    background: rgba(15, 23, 42, 0.6);
+    background: rgba(11, 24, 19, 0.6);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
-    border: 1px solid rgba(148, 163, 184, 0.14);
+    border: 1px solid rgba(134, 179, 160, 0.14);
   }
   .glass-strong {
-    background: rgba(13, 19, 34, 0.82);
+    background: rgba(9, 20, 16, 0.82);
     backdrop-filter: blur(24px) saturate(160%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
-    border: 1px solid rgba(148, 163, 184, 0.16);
+    border: 1px solid rgba(134, 179, 160, 0.16);
   }
 
   /* Holographic gradient text */
@@ -321,8 +340,8 @@
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-black/20"] { background-color: #f1f5f9; }
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-black/30"] { background-color: #f1f5f9; }
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-slate-900"] { background-color: #ffffff; }
-  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-[#0A0F1D]"] { background-color: #f8fafc; }
-  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-[#0d1224]"] { background-color: #ffffff; }
+  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-[#08120F]"] { background-color: #f8fafc; }
+  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-[#0F1D18]"] { background-color: #ffffff; }
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-[#111827]"] { background-color: #ffffff; }
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-[#1a1012]"] { background-color: #fff7ed; }
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="hover:bg-white/[0.03]"]:hover { background-color: #f8fafc; }
@@ -471,7 +490,7 @@
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-white"][class*="bg-primary/"],
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-white"][class*="-500/"],
   html:not([data-theme="dark"]) :not([class*="dark:"])[class~="text-white"][class*="-400/"] { color: #1e293b; }
-  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-[#0A0F1D]/95"], html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-[#0d1224]/90"] { background-color: rgba(255,255,255,.94); box-shadow: 0 -8px 24px -16px rgba(15,23,42,.25); }
+  html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-[#08120F]/95"], html:not([data-theme="dark"]) :not([class*="dark:"])[class~="bg-[#0F1D18]/90"] { background-color: rgba(255,255,255,.94); box-shadow: 0 -8px 24px -16px rgba(15,23,42,.25); }
 }
 
 /*
@@ -508,3 +527,18 @@
   to { opacity: 1; transform: translateY(0); }
 }
 .gk-rise { animation: gk-rise 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/*
+ * Dark theme: older screens hard-code navy surfaces (bg-[#08120F], bg-slate-900…).
+ * Map them to the GumaKart green-black so the dark console reads as one palette.
+ */
+html[data-theme="dark"] [class~="bg-[#08120F]"] { background-color: #08120f; }
+html[data-theme="dark"] [class~="bg-slate-950"] { background-color: #08120f; }
+html[data-theme="dark"] [class~="bg-slate-900"],
+html[data-theme="dark"] [class~="bg-[#0F1D18]"],
+html[data-theme="dark"] [class~="bg-[#111827]"],
+html[data-theme="dark"] [class~="bg-[#0F1D18]"],
+html[data-theme="dark"] [class~="bg-[#0F1D18]"] { background-color: #0f1d18; }
+html[data-theme="dark"] [class~="bg-slate-800"] { background-color: #16271f; }
+html[data-theme="dark"] [class~="border-slate-800"],
+html[data-theme="dark"] [class~="border-slate-700"] { border-color: #213a31; }

@@ -49,13 +49,13 @@ export function StatCard({
   value: string | number;
   sub?: ReactNode;
   icon?: ReactNode;
-  tone?: "emerald" | "sky" | "amber" | "violet" | "rose";
+  tone?: "emerald" | "sky" | "amber" | "teal" | "rose";
 }) {
   const tones: Record<string, string> = {
     emerald: "bg-emerald-500/10 text-emerald-600",
     sky: "bg-sky-500/10 text-sky-600",
     amber: "bg-amber-500/10 text-amber-600",
-    violet: "bg-violet-500/10 text-violet-600",
+    teal: "bg-teal-500/10 text-teal-700",
     rose: "bg-rose-500/10 text-rose-600",
   };
   return (
@@ -137,7 +137,7 @@ export function PlanBadge({ plan }: { plan: string }) {
   const tones: Record<string, string> = {
     free: "border-slate-200 bg-slate-50 text-slate-600",
     starter: "border-sky-200 bg-sky-50 text-sky-700",
-    growth: "border-violet-200 bg-violet-50 text-violet-700",
+    growth: "border-teal-200 bg-teal-50 text-teal-800",
     pro: "border-amber-200 bg-amber-50 text-amber-700",
   };
   const tone = tones[plan] ?? tones.free;

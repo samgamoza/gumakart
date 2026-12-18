@@ -557,7 +557,7 @@ function SendPicker({ kind, onClose, onPick, busy }: { kind: "product" | "link";
   const filtered = useMemo(() => (products ?? []).filter((p) => p.title.toLowerCase().includes(q.trim().toLowerCase())), [products, q]);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-[#0f1424] p-4 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-[#0F1D18] p-4 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
           <p className="font-semibold">{kind === "product" ? "Send a product" : "Send a checkout link"}</p>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1 hover:bg-white/10">

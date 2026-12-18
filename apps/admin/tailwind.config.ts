@@ -63,9 +63,9 @@ const config: Config = {
           700: "#047857",
         },
         guma: {
-          navy: "#0A0F1D",
-          ink: "#0E1424",
-          panel: "#101A30",
+          navy: "#08120F",
+          ink: "#0B1813",
+          panel: "#12241D",
           // The console now follows kart.guma.one: the old violet accents are GumaKart emerald.
           purple: "#059669",
           indigo: "#10B981",

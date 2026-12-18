@@ -38,7 +38,7 @@ export default async function ModerationPage({ searchParams }: PageProps) {
       user={{ displayName: session.displayName, email: session.email }}
     >
       <div className="mb-4 grid gap-4 sm:grid-cols-3">
-        <StatCard label="Total content" value={counts.total} tone="violet" />
+        <StatCard label="Total content" value={counts.total} tone="teal" />
         <StatCard label="Awaiting review" value={counts.pending} tone="amber" />
         <StatCard
           label="Flagged"

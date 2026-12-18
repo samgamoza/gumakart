@@ -108,7 +108,7 @@ export function NewOrderAlerts() {
         onClick={toggle}
         title={on ? "New-order alerts on (tap to mute)" : "New-order alerts off"}
         aria-label={on ? "Mute new-order alerts" : "Turn on new-order alerts"}
-        className="fixed bottom-20 right-5 z-40 hidden h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#0d1224]/90 text-slate-300 shadow-lg hover:text-white md:flex"
+        className="fixed bottom-20 right-5 z-40 hidden h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#0F1D18]/90 text-slate-300 shadow-lg hover:text-white md:flex"
         data-testid="order-alerts-toggle"
       >
         {on ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}

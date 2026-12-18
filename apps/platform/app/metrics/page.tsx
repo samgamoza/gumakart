@@ -12,7 +12,7 @@ interface PageProps {
 const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : "—");
 const hours = (h: number | null) => (h == null ? "—" : h < 1 ? `${Math.round(h * 60)} min` : h < 48 ? `${h.toFixed(1)} h` : `${(h / 24).toFixed(1)} days`);
 const CHANNEL_LABEL: Record<string, string> = { checkout_link: "Checkout links", storefront: "Online store", pos: "POS" };
-const CHANNEL_COLOR: Record<string, string> = { checkout_link: "#8b5cf6", storefront: "#0ea5e9", pos: "#10b981" };
+const CHANNEL_COLOR: Record<string, string> = { checkout_link: "#f59e0b", storefront: "#0ea5e9", pos: "#10b981" };
 
 /**
  * Plan §14 — is V1 working? Activation, conversion, fulfilment, messaging,

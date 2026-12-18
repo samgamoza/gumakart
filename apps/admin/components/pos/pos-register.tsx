@@ -247,7 +247,7 @@ function Modal({ title, onClose, children, wide }: { title: string; onClose?: ()
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className={`max-h-[94vh] w-full overflow-y-auto rounded-t-2xl border border-white/10 bg-[#0f1528] p-5 text-slate-100 sm:rounded-2xl ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}>
+      <div className={`max-h-[94vh] w-full overflow-y-auto rounded-t-2xl border border-white/10 bg-[#0F1D18] p-5 text-slate-100 sm:rounded-2xl ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>
           {onClose && (
@@ -860,7 +860,7 @@ export function PosRegister() {
 
   if (loadError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0A0F1D] p-6 text-slate-100">
+      <div className="flex min-h-screen items-center justify-center bg-[#08120F] p-6 text-slate-100">
         <div className="max-w-sm text-center">
           <p>{loadError}</p>
           <button type="button" className={`${btnGhost} mt-4`} onClick={() => void load()}>
@@ -872,7 +872,7 @@ export function PosRegister() {
   }
   if (!state) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0A0F1D] text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#08120F] text-slate-400">
         <Loader2 className="h-6 w-6 animate-spin" />
       </div>
     );
@@ -881,7 +881,7 @@ export function PosRegister() {
   const isOwner = state.actor.role === "owner";
 
   return (
-    <div className="min-h-screen bg-[#0A0F1D] text-slate-100">
+    <div className="min-h-screen bg-[#08120F] text-slate-100">
       <style>{`
         @media print {
           body * { visibility: hidden !important; }
@@ -892,7 +892,7 @@ export function PosRegister() {
       `}</style>
 
       {/* Header */}
-      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b border-white/10 bg-[#0A0F1D]/95 px-3 py-2 backdrop-blur sm:px-4">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b border-white/10 bg-[#08120F]/95 px-3 py-2 backdrop-blur sm:px-4">
         {isOwner && (
           <Link href="/" className="rounded-lg p-2 text-slate-400 hover:bg-white/10" aria-label="Back to dashboard">
             <ArrowLeft className="h-5 w-5" />
@@ -1137,7 +1137,7 @@ export function PosRegister() {
           </aside>
 
           {/* Phone: sticky bar → cart sheet */}
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0A0F1D]/95 p-3 backdrop-blur lg:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#08120F]/95 p-3 backdrop-blur lg:hidden">
             <div className="flex gap-2">
               <button type="button" className={`${btnGhost} flex-1 justify-between`} onClick={() => setModal("cart")} disabled={itemCount === 0}>
                 <span className="flex items-center gap-2">

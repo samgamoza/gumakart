@@ -43,7 +43,7 @@ export default async function SubscriptionsPage() {
             value={formatNumber(stats.paidTenantCount)}
             sub={`of ${formatNumber(stats.tenantCount)} total`}
             icon={<Users className="h-5 w-5" />}
-            tone="violet"
+            tone="teal"
           />
           <StatCard
             label="ARPU"

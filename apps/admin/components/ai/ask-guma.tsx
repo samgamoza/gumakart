@@ -72,7 +72,7 @@ export function AskGuma() {
         <div
           role="dialog"
           aria-label="Ask Guma"
-          className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 flex max-h-[75vh] lg:bottom-3 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0d1224] shadow-2xl sm:inset-x-auto sm:right-5 sm:w-[400px]"
+          className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 flex max-h-[75vh] lg:bottom-3 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0F1D18] shadow-2xl sm:inset-x-auto sm:right-5 sm:w-[400px]"
           data-testid="ask-guma"
         >
           <div className="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-violet-600/30 to-indigo-600/20 px-4 py-3">

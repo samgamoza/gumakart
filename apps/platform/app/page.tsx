@@ -34,7 +34,7 @@ import { formatMoney, formatNumber, timeAgo } from "@/lib/format";
 const PLAN_COLORS: Record<string, string> = {
   free: "#94a3b8",
   starter: "#0ea5e9",
-  growth: "#8b5cf6",
+  growth: "#14b8a6",
   pro: "#f59e0b",
 };
 
@@ -86,7 +86,7 @@ export default async function DashboardPage() {
               </span>
             }
             icon={<Store className="h-5 w-5" />}
-            tone="violet"
+            tone="teal"
           />
           <StatCard
             label="Users"

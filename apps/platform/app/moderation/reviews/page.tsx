@@ -41,7 +41,7 @@ export default async function ReviewReportsPage({ searchParams }: PageProps) {
           <Link
             key={t.id}
             href={`/moderation/reviews?status=${t.id}`}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${status === t.id ? "bg-violet-600 text-white" : "bg-muted text-muted-foreground"}`}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${status === t.id ? "bg-emerald-700 text-white" : "bg-muted text-muted-foreground"}`}
           >
             {t.label}
           </Link>

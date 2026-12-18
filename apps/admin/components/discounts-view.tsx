@@ -288,7 +288,7 @@ export function DiscountsView() {
         )}
       </Card>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-[#0A0F1D]/95 p-3 backdrop-blur lg:left-64">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-[#08120F]/95 p-3 backdrop-blur lg:left-64">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
           <p className={`text-sm ${msg ? (msg.ok ? "text-emerald-300" : "text-red-300") : "text-muted-foreground"}`} data-testid="discounts-msg">
             {msg?.text ?? (dirty ? "Unsaved changes" : "All saved")}

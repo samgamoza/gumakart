@@ -57,8 +57,8 @@ export default async function HelpdeskPage({ searchParams }: PageProps) {
     >
       <div className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Open" value={counts.open} tone="amber" />
-        <StatCard label="In progress" value={counts.inProgress} tone="violet" />
-        <StatCard label="Pending reply" value={counts.pending} tone="violet" />
+        <StatCard label="In progress" value={counts.inProgress} tone="teal" />
+        <StatCard label="Pending reply" value={counts.pending} tone="teal" />
         <StatCard
           label="SLA breached"
           value={counts.breached}

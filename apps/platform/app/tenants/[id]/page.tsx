@@ -116,7 +116,7 @@ export default async function TenantDetailPage({ params }: PageProps) {
             label="All products"
             value={tenant.productCount}
             icon={<Package className="h-5 w-5" />}
-            tone="violet"
+            tone="teal"
           />
         </div>
 

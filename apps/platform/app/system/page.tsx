@@ -66,7 +66,7 @@ export default async function SystemPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label="Order events waiting" value={snap.outbox.pending} sub={snap.outbox.stuck ? `${snap.outbox.stuck} gave up` : snap.outbox.pending ? `oldest ${snap.outbox.oldestPendingMinutes} min` : "none stuck"} tone={snap.outbox.stuck ? "rose" : "emerald"} />
           <StatCard label="Webhook queue" value={snap.webhooks.unfanned + snap.webhooks.pendingDeliveries} sub={`${snap.webhooks.pendingDeliveries} deliveries retrying`} tone="sky" />
-          <StatCard label="SMS last hour" value={smsTotal} sub={smsTotal ? `${snap.sms.failed1h} failed` : "none sent"} tone={smsTotal && snap.sms.failed1h / smsTotal > 0.25 ? "rose" : "violet"} />
+          <StatCard label="SMS last hour" value={smsTotal} sub={smsTotal ? `${snap.sms.failed1h} failed` : "none sent"} tone={smsTotal && snap.sms.failed1h / smsTotal > 0.25 ? "rose" : "teal"} />
           <StatCard label="Open server errors" value={snap.errors.open} sub={`${snap.errors.last15m} seen in 15 min`} tone={snap.errors.last15m ? "amber" : "emerald"} />
         </div>
 

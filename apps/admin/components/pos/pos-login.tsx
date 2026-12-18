@@ -70,7 +70,7 @@ export function PosLogin() {
   });
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#0A0F1D] p-4 text-slate-100">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#08120F] p-4 text-slate-100">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-600/25">

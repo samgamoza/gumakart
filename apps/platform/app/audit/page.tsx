@@ -15,7 +15,7 @@ import { formatDateTime } from "@/lib/format";
 
 function actionIcon(action: string) {
   if (action.startsWith("tenant_plan") || action.includes("plan"))
-    return <CreditCard className="h-4 w-4 text-violet-600" />;
+    return <CreditCard className="h-4 w-4 text-teal-700" />;
   if (action.startsWith("tenant_suspend") || action.includes("suspend"))
     return <Ban className="h-4 w-4 text-rose-600" />;
   if (action.startsWith("tenant"))

@@ -15,7 +15,7 @@ const bricolage = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "Guma One — Platform Console",
+  title: "GumaKart Ops — Platform Console",
   description: "Super-admin console for tenants, subscriptions, users, and moderation.",
 };
 
