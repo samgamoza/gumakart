@@ -6,7 +6,7 @@ import { CourierCompare } from "@/components/courier-compare";
 import { PaymentCheckPanel, paymentCheckNeedsCare, type PaymentCheckView } from "@/components/payment-check-panel";
 import { StatementMatchLine, statementMatchCovers, type StatementMatchView } from "@/components/gumapay/statement-match-line";
 import { CodRemittanceLine, type CodRemittanceView } from "@/components/gumapay/cod-remittance-line";
-import { StatementPaymentsPanel, type LinkableOrder } from "@/components/gumapay/statement-payments-panel";
+import { StatementPaymentsPanel, fetchStatementReviewSummary, type LinkableOrder, type StatementReviewSummary } from "@/components/gumapay/statement-payments-panel";
 import { ShipmentSummary, WaybillEditor, type ShipmentView } from "@/components/parcel-tracking";
 import { COURIERS } from "@gumakart/db/couriers";
 import Link from "next/link";
@@ -378,6 +378,25 @@ export function OrdersManager() {
     return () => window.clearInterval(interval);
   }, [load]);
 
+  // Payments found in statements count on the To confirm tab, even when the buyer never tapped "I paid".
+  const canReviewPayments = perms.can("orders.payments");
+  const [statementReview, setStatementReview] = useState<StatementReviewSummary | null>(null);
+  useEffect(() => {
+    if (!canReviewPayments) return;
+    let stopped = false;
+    const refresh = async () => {
+      const summary = await fetchStatementReviewSummary();
+      if (summary && !stopped) setStatementReview(summary);
+    };
+    void refresh();
+    // New matches come from a job that runs every 5 minutes.
+    const interval = window.setInterval(() => void refresh(), 5 * 60_000);
+    return () => {
+      stopped = true;
+      window.clearInterval(interval);
+    };
+  }, [canReviewPayments]);
+
   async function runAction(order: OrderRow, action: SellerAction, extra?: { note?: string; reason?: string }) {
     setUpdatingId(order.id);
     setError(null);
@@ -605,8 +624,21 @@ Confirm anyway that you received ${what}? Check your ${paymentMethodLabel(order.
     const map = new Map<TabId, number>();
     map.set("all", orders.length);
     for (const order of orders) map.set(order.bucket, (map.get(order.bucket) ?? 0) + 1);
+    if (statementReview) {
+      // Each order counts once: skip those already in this tab, and those paid since the list was read.
+      const byId = new Map(orders.map((o) => [o.id, o]));
+      const found = statementReview.orderIds.filter((id) => {
+        const order = byId.get(id);
+        return !order || (order.bucket !== "to_confirm" && order.paymentState !== "paid");
+      }).length;
+      const extra = found + statementReview.lines;
+      if (extra > 0) map.set("to_confirm", (map.get("to_confirm") ?? 0) + extra);
+    }
     return map;
-  }, [orders]);
+  }, [orders, statementReview]);
+  const paymentsFound = Boolean(
+    canReviewPayments && statementReview && statementReview.orderIds.length + statementReview.lines + statementReview.reversed > 0
+  );
 
   const allTags = useMemo(() => [...new Set(orders.flatMap((o) => o.tags ?? []))].sort(), [orders]);
   // Phase 36b: open, not-yet-paid orders a statement payment can be linked to.
@@ -677,7 +709,7 @@ Confirm anyway that you received ${what}? Check your ${paymentMethodLabel(order.
       </div>
       <p className="mb-4 text-sm text-muted-foreground">{TAB_HINT[tab]}</p>
       {tab === "to_confirm" && perms.can("orders.payments") && (
-        <StatementPaymentsPanel linkableOrders={linkableOrders} onChanged={() => void load(true)} />
+        <StatementPaymentsPanel linkableOrders={linkableOrders} onChanged={() => void load(true)} onSummary={setStatementReview} />
       )}
 
       {(allTags.length > 0 || ((tab === "to_pack" || tab === "to_ship") && slipIds.length > 0)) && (
@@ -775,14 +807,20 @@ Confirm anyway that you received ${what}? Check your ${paymentMethodLabel(order.
         <Card className="text-center">
           <ReceiptText className="mx-auto h-9 w-9 text-violet-500" aria-hidden />
           <h2 className="mt-3 font-semibold">
-            {orders.length === 0 ? "No orders yet" : TAB_EMPTY[tab] ?? "Nothing here right now"}
+            {orders.length === 0
+              ? "No orders yet"
+              : tab === "to_confirm" && paymentsFound
+                ? "No buyers waiting for you to check a payment"
+                : TAB_EMPTY[tab] ?? "Nothing here right now"}
           </h2>
           <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
             {orders.length === 0
               ? "Share a checkout link in your Facebook post, TikTok bio or Messenger chat. Orders appear here the moment a buyer checks out."
               : tagFilter
                 ? `No orders tagged #${tagFilter} in this list.`
-                : "Orders move here on their own as they reach this step."}
+                : tab === "to_confirm" && paymentsFound
+                  ? "Payments found in your statements are listed above. Check those."
+                  : "Orders move here on their own as they reach this step."}
           </p>
           {orders.length === 0 ? (
             <Link

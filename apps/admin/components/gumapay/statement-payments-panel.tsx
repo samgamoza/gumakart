@@ -43,6 +43,34 @@ interface Review {
   reversedPaid: Array<{ order: ReviewOrder; line: ReviewLine }>;
 }
 
+/** What the panel lists, for the To confirm tab's number and its empty message. */
+export interface StatementReviewSummary {
+  /** Orders with money found that still need the seller's Confirm. */
+  orderIds: string[];
+  /** Payments that fit no single order: the seller picks one. */
+  lines: number;
+  /** Paid orders whose money went back out. Listed, but not counted: there is no tap that clears them. */
+  reversed: number;
+}
+
+/** Reads the same list the panel shows. Null when it can't be read; the panel shows its own error. */
+export async function fetchStatementReviewSummary(): Promise<StatementReviewSummary | null> {
+  try {
+    const json = await (await fetch("/api/gumapay/matches")).json();
+    return json.ok ? summarize(json as Review) : null;
+  } catch {
+    return null;
+  }
+}
+
+function summarize(review: Review): StatementReviewSummary {
+  return {
+    orderIds: [...review.ready, ...review.partial].map((g) => g.order.id),
+    lines: review.review.length,
+    reversed: review.reversedPaid.length,
+  };
+}
+
 /** An order the seller can link a payment to (open, not yet paid). */
 export interface LinkableOrder {
   id: string;
@@ -104,10 +132,13 @@ function LineFacts({ line }: { line: ReviewLine }) {
 export function StatementPaymentsPanel({
   linkableOrders,
   onChanged,
+  onSummary,
 }: {
   linkableOrders: LinkableOrder[];
   /** Called after a decision changed orders, so the order list reloads. */
   onChanged: () => void;
+  /** Called each time the list loads, so the tab's number matches what is shown here. */
+  onSummary?: (summary: StatementReviewSummary) => void;
 }) {
   const [data, setData] = useState<Review | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -124,6 +155,7 @@ export function StatementPaymentsPanel({
       const json = await res.json();
       if (json.ok) {
         setData(json as Review);
+        onSummary?.(summarize(json as Review));
         setLoadError(null);
       } else {
         setLoadError(json.error ?? "Could not load statement payments.");
@@ -131,7 +163,7 @@ export function StatementPaymentsPanel({
     } catch {
       setLoadError("Could not load statement payments. Check your connection.");
     }
-  }, []);
+  }, [onSummary]);
 
   useEffect(() => {
     void load();

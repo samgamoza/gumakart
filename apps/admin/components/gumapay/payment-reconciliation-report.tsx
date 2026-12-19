@@ -16,6 +16,7 @@ import {
   RECON_LINE_LABELS,
   RECON_ORDER_CATEGORIES,
   RECON_ORDER_LABELS,
+  RECON_ORDER_TO_CHECK,
   type ReconBucket,
   type ReconGroup,
   type ReconciliationReport,
@@ -101,6 +102,7 @@ function GroupTable({ title, groups }: { title: string; groups: ReconGroup[] }) 
             <th className="py-1 text-right font-normal">Orders</th>
             <th className="py-1 text-right font-normal">From statement</th>
             <th className="py-1 text-right font-normal">By hand</th>
+            <th className="py-1 text-right font-normal">Not paid yet</th>
             <th className="py-1 text-right font-normal">To check</th>
             <th className="py-1 text-right font-normal">Total</th>
           </tr>
@@ -108,13 +110,14 @@ function GroupTable({ title, groups }: { title: string; groups: ReconGroup[] }) 
         <tbody>
           {groups.map((g) => {
             const o = g.orders;
-            const toCheck = o.partial.count + o.reversed.count + o.waiting.count + o.unpaid.count;
+            const toCheck = RECON_ORDER_TO_CHECK.reduce((n, c) => n + o[c].count, 0);
             return (
               <tr key={g.key ?? "none"} className="border-t border-white/5">
                 <td className="py-1 pr-2">{g.label}</td>
                 <td className="py-1 text-right tabular-nums">{o.all.count}</td>
                 <td className="py-1 text-right tabular-nums">{o.statement.count}</td>
                 <td className="py-1 text-right tabular-nums">{o.by_hand.count}</td>
+                <td className="py-1 text-right tabular-nums">{o.unpaid.count}</td>
                 <td className={`py-1 text-right tabular-nums ${toCheck ? "text-amber-300" : ""}`}>{toCheck}</td>
                 <td className="py-1 text-right tabular-nums">{peso(o.all.centavos)}</td>
               </tr>
@@ -128,7 +131,7 @@ function GroupTable({ title, groups }: { title: string; groups: ReconGroup[] }) 
 
 function ReportView({ report }: { report: ReconciliationReport }) {
   const t = report.totals;
-  const attention = report.rows.orders.filter((o) => o.category === "partial" || o.category === "reversed").slice(0, 20);
+  const attention = report.rows.orders.filter((o) => RECON_ORDER_TO_CHECK.includes(o.category));
   const showBranches = report.byBranch.some((g) => g.key !== null);
   return (
     <div className="mt-4 space-y-5">
@@ -159,7 +162,7 @@ function ReportView({ report }: { report: ReconciliationReport }) {
         <div className="rounded-lg border border-amber-400/30 bg-amber-500/5 p-3">
           <p className="text-sm font-medium">To check ({attention.length})</p>
           <ul className="mt-2 space-y-1 text-sm">
-            {attention.map((o) => (
+            {attention.slice(0, 20).map((o) => (
               <li key={o.orderId}>
                 <Link href={`/orders?order=${o.orderId}`} className="text-violet-300 hover:underline">
                   {o.orderNumber}
@@ -170,6 +173,7 @@ function ReportView({ report }: { report: ReconciliationReport }) {
               </li>
             ))}
           </ul>
+          {attention.length > 20 ? <p className="mt-2 text-xs text-muted-foreground">Showing 20. Download the CSV for all of them.</p> : null}
         </div>
       ) : null}
 

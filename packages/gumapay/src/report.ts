@@ -57,6 +57,12 @@ export function categorizeOrder(o: ReconOrderFacts): ReconOrderCategory {
 
 // ─── Incoming statement lines ───────────────────────────────────────────────
 
+/**
+ * Orders the seller should look at: money found but not confirmed, only part of it, or sent back. An order
+ * with no payment yet is the buyer's move, so it isn't one. Every "To check" in the report uses this list.
+ */
+export const RECON_ORDER_TO_CHECK: readonly ReconOrderCategory[] = ["waiting", "partial", "reversed"];
+
 export type ReconLineCategory = "matched" | "waiting" | "partial" | "review" | "unmatched" | "ignored" | "reversed";
 export const RECON_LINE_CATEGORIES: readonly ReconLineCategory[] = ["matched", "waiting", "partial", "review", "unmatched", "ignored", "reversed"];
 

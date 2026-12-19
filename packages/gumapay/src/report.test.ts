@@ -4,6 +4,7 @@ import {
   RECON_COD_CATEGORIES,
   RECON_LINE_CATEGORIES,
   RECON_ORDER_CATEGORIES,
+  RECON_ORDER_TO_CHECK,
   buildReconciliationReport,
   categorizeLine,
   categorizeOrder,
@@ -46,6 +47,13 @@ test("order categories, row by row", () => {
   assert.equal(categorizeOrder(order({ confirmedCentavos: 50_000, proposedCentavos: 75_000 })), "waiting");
   assert.equal(categorizeOrder(order()), "unpaid");
   assert.equal(categorizeOrder(order({ paid: true, confirmedCentavos: 125_000, reversed: true })), "reversed");
+});
+
+test("to check: found, part paid or reversed; never an order that simply isn't paid yet", () => {
+  assert.deepEqual(
+    RECON_ORDER_CATEGORIES.filter((c) => RECON_ORDER_TO_CHECK.includes(c)),
+    ["waiting", "partial", "reversed"]
+  );
 });
 
 test("a free order (nothing due) that was paid counts as by hand, not statement", () => {

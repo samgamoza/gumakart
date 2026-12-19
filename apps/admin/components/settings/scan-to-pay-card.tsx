@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { SettingsCard } from "@/components/settings/settings-forms";
+import { readQrFromImage } from "@/lib/qr-image";
 
 type Account = { key: "gcash" | "maya" | "bank"; label: string };
 type Source = {
@@ -18,27 +19,6 @@ type Source = {
   verifiedAt: string | null;
   testPayload: string | null;
 };
-
-/** The browser's built-in QR reader (Chrome on Android and desktop; not Safari). */
-type BarcodeDetectorLike = { detect: (source: ImageBitmap) => Promise<Array<{ rawValue: string }>> };
-type BarcodeDetectorCtor = new (opts: { formats: string[] }) => BarcodeDetectorLike;
-
-function detectorCtor(): BarcodeDetectorCtor | null {
-  const ctor = (globalThis as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector;
-  return typeof ctor === "function" ? ctor : null;
-}
-
-async function readQrFromImage(file: File): Promise<string | null> {
-  const Ctor = detectorCtor();
-  if (!Ctor) throw new Error("no_detector");
-  const bitmap = await createImageBitmap(file);
-  try {
-    const found = await new Ctor({ formats: ["qr_code"] }).detect(bitmap);
-    return found[0]?.rawValue ?? null;
-  } finally {
-    bitmap.close();
-  }
-}
 
 function TestQr({ payload, label }: { payload: string; label: string }) {
   const [src, setSrc] = useState<string | null>(null);
@@ -68,16 +48,7 @@ function AccountRow({ account, source, onChanged }: { account: Account; source: 
     setBusy(true);
     setError(null);
     try {
-      let payload: string | null = null;
-      try {
-        payload = await readQrFromImage(file);
-      } catch (e) {
-        if (e instanceof Error && e.message === "no_detector") {
-          setError("This browser can't read QR images. Open this page in Chrome (Android phone or computer) and try again.");
-          return;
-        }
-        throw e;
-      }
+      const payload = await readQrFromImage(file);
       if (!payload) {
         setError("No QR code found in that image. Use a clear screenshot of the QR only.");
         return;

@@ -781,9 +781,9 @@ cascades to its own codes only; all 10 GumaPay indexes present.
 
 - **The ₱1 test is per code, done by the seller**, not by us per issuer. A replaced code starts untested
   again. Until it's turned on, buyers see exactly what they see today.
-- **Reading the QR image uses the browser's built-in reader** (Chrome on Android and desktop). Safari
-  (iPhone, Mac) has none: the card says to use Chrome. Supporting Safari needs a QR-reading dependency
-  (e.g. jsQR) — a decision for Sam.
+- **Reading the QR image** uses the browser's built-in reader when there is one (Chrome on Android and
+  Mac) and the jsQR library otherwise. Added 2026-12-19 at Sam's request after a screen check: Chrome on
+  Windows has no built-in reader either, so uploads failed there (`apps/admin/lib/qr-image.ts`).
 - P2P/P2M detection uses the GUIDs `com.p2pqrpay` / `ph.ppmi.p2m`; it's informational only. Confirm with
   real codes.
 - Whether the order number reaches the shop's statement line is still unknown per issuer; 36b matches on
