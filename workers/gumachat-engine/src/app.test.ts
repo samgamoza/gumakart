@@ -8,7 +8,7 @@ test("health reports the service, its mode and slice", async () => {
   const body = (await res.json()) as Record<string, unknown>;
   assert.equal(body.service, "gumachat-engine");
   assert.equal(body.mode, "off");
-  assert.equal(body.slice, 1);
+  assert.equal(body.slice, 2);
 });
 
 test("other routes answer 503 while the engine is off", async () => {
@@ -18,9 +18,19 @@ test("other routes answer 503 while the engine is off", async () => {
   }
 });
 
-test("other routes answer 404 when on, because slice 1 has none", async () => {
-  const res = await app.request("/webhooks/meta", {}, { GUMACHAT_ENGINE: "1" });
+test("unknown routes answer 404 when on", async () => {
+  const res = await app.request("/api/anything", {}, { GUMACHAT_ENGINE: "1" });
   assert.equal(res.status, 404);
+});
+
+test("webhooks are wired in when on, and answer 503 until secrets and admin's address are set", async () => {
+  for (const path of ["/webhooks/meta", "/webhooks/whatsapp"]) {
+    const res = await app.request(path, { method: "POST", body: "{}" }, { GUMACHAT_ENGINE: "1" });
+    assert.equal(res.status, 503, path);
+    assert.equal(((await res.json()) as { error: string }).error, "Not configured");
+    const verify = await app.request(path + "?hub.mode=subscribe&hub.verify_token=x", {}, { GUMACHAT_ENGINE: "1" });
+    assert.equal(verify.status, 403, path);
+  }
 });
 
 test("db health is hidden without an admin key and refuses a wrong one", async () => {

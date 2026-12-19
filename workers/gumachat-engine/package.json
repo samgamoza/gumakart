@@ -9,7 +9,7 @@
     "dev:local": "node scripts/dev-local.mjs",
     "deploy": "node scripts/deploy-guard.mjs && wrangler deploy",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/lib/mode.test.ts src/db-context.test.ts src/app.test.ts"
+    "test": "tsx --test src/lib/mode.test.ts src/db-context.test.ts src/app.test.ts src/webhooks.test.ts"
   },
   "dependencies": {
     "@gumakart/db": "workspace:*",

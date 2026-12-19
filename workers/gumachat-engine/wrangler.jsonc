@@ -1,6 +1,8 @@
 {
   // GumaChat engine: GumaKart's AI and messaging backend (docs/GUMACHAT-ENGINE-SPEC.md).
-  // Slice 1: health only. Deploy is guarded (scripts/deploy-guard.mjs).
+  // Slice 2: Meta and WhatsApp webhooks are checked and forwarded to admin. Deploy is guarded (scripts/deploy-guard.mjs).
+  // Secrets (wrangler secret put): META_APP_SECRET, META_VERIFY_TOKEN, and WHATSAPP_APP_SECRET /
+  // WHATSAPP_VERIFY_TOKEN if WhatsApp uses its own Meta app. Same values as admin's. ENGINE_ADMIN_KEY guards /health/db.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gumachat-engine",
   "main": "src/index.ts",
@@ -15,8 +17,10 @@
   "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "49c1d9115ace4ed0adf541b086e1ed1f" }],
   "vars": {
     "NODE_ENV": "production",
-    // Fail closed: only the exact value "1" turns the engine on. Slice 1 has nothing to turn on yet.
-    "GUMACHAT_ENGINE": "0"
+    // Fail closed: only the exact value "1" turns the engine on.
+    "GUMACHAT_ENGINE": "0",
+    // Admin's existing webhook routes receive every event: <origin>/api/webhooks/meta and /whatsapp.
+    "ADMIN_WEBHOOK_ORIGIN": "https://admin.guma.one"
   }
   // Slice 3 adds the inbound queue:
   // "queues": { "producers": [{ "binding": "MESSAGE_QUEUE", "queue": "gumachat-engine-inbound" }],

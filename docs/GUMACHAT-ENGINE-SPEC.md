@@ -1,6 +1,6 @@
 # GumaChat engine: GumaChat's worker as GumaKart's AI and messaging backend
 
-Spec · 19 December 2026 · Not built yet
+Spec · 19 December 2026 · Slices 1 and 2 built, not deployed
 
 ## The decision (19 December 2026)
 
@@ -78,7 +78,7 @@ GumaKart admin ────► unchanged screens; reads the same tables
 | --- | --- | --- |
 | 0 | Standalone copy saved | The VS Code agent has copied GumaChat to a new folder, ideally as a git repository |
 | 1 | Import the worker | `workers/gumachat-engine` builds with GumaKart's packages and answers `GET /` with its mode. Deploy stays guarded |
-| 2 | Receive and forward | The engine verifies and saves messages and forwards every event to admin. Buyers see no change |
+| 2 | Receive and forward | The engine verifies every event and forwards the original signed body to admin. Buyers see no change. It does not save messages yet: admin skips messages already saved, so saving first would stop its replies. Saving moves to the engine per tenant in slice 3 |
 | 3 | Queue and closer | For `engine` tenants the queue runs the closer and replies. Measure time-to-reply and failures against admin |
 | 4 | Safety net | The unanswered-chat sweep and cart nudges run in the engine for `engine` tenants |
 | 5 | New features | Canned replies, notes, queues and assignment, intent and lead score, in the inbox |
