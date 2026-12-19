@@ -1,0 +1,13 @@
+{
+  "id": "P080",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "convenience",
+  "reason": "Libre naman, so I'd try it. If I can just paste one link when someone asks 'magkano po?' or 'available pa?', I'd stop losing the buyers who leave while I'm at work.",
+  "objection": "My buyers are used to chatting and paying COD. I'm not sure they'll actually tap a link and fill in a form, and if the price or stock on the page is wrong they'll blame me, not GumaKart.",
+  "would_change_my_mind": "If my buyers ignore the link and keep asking in chat anyway, I'd drop it after a few weeks.",
+  "price_too_cheap": 20,
+  "price_cheap": 99,
+  "price_expensive": 249,
+  "price_too_expensive": 499
+}

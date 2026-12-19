@@ -1,0 +1,13 @@
+{
+  "id": "P093",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My buyers type 'mine' in the live comments and then chat me to settle, and they get scared of links from shops they've never heard of. Free and no fee on GCash is nice, but if it makes my buyers hesitate I lose the sale right there in the live.",
+  "objection": "My buyers won't trust a link they don't know; they want to chat with me, not fill in a page from a new company.",
+  "would_change_my_mind": "If it could take the 'mine' comments from my live and turn them into orders automatically while my buyers still just chat with me, and other live sellers in Pampanga showed their buyers actually pay through it.",
+  "price_too_cheap": 50,
+  "price_cheap": 100,
+  "price_expensive": 250,
+  "price_too_expensive": 400
+}

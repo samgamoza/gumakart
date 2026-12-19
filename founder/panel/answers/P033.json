@@ -1,0 +1,13 @@
+{
+  "id": "P033",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Nobody in my seller groups uses GumaKart yet, and I don't try new apps until someone I know vouches for them. At under 30 orders a month, my GCash screenshots and chat work fine, and I'd still be checking payments myself anyway.",
+  "objection": "It's a new company I've never heard of. If I send my buyers to their link and it breaks or they disappear, my customers lose trust in me, not in them. And if I ever used their online payment, 2.5% + ₱5 on top of GCash's fee eats my small margin.",
+  "would_change_my_mind": "A seller friend or someone in my Facebook seller group showing me it works for them and that the free, direct GCash option really stays free.",
+  "price_too_cheap": 20,
+  "price_cheap": 50,
+  "price_expensive": 150,
+  "price_too_expensive": 300
+}

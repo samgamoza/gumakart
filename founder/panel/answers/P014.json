@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My suki already send GCash to my number and I check my own app before I ship, so a link adds a step for them and for me. If I still have to confirm the payment myself, it does not stop the fake screenshots that burned me.",
+  "objection": "The only option that checks the payment for me costs almost 5% plus 5 pesos per order, which on 150 orders a month eats my margin. The free option is the same manual checking I already do, from a new company I do not know yet.",
+  "would_change_my_mind": "If it confirms a GCash or Maya payment really landed in my own account by itself, with no per-order fee, so I never ship on a fake screenshot again.",
+  "price_too_cheap": 99,
+  "price_cheap": 199,
+  "price_expensive": 499,
+  "price_too_expensive": 999
+}

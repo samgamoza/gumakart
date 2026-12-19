@@ -1,0 +1,13 @@
+{
+  "id": "P092",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "convenience",
+  "reason": "I lose buyers because I can't answer 'magkano po?' fast enough, so a free link with my prices and stocks that I can paste in every chat is worth a try. My buyers can still GCash to my own number, so nothing changes for them except they see the price themselves.",
+  "objection": "My buyers are used to just chatting and sending GCash to my number; I'm not sure they'll bother opening a link and filling in a form, and it's a new company I've never heard of.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 49,
+  "price_cheap": 99,
+  "price_expensive": 249,
+  "price_too_expensive": 399
+}

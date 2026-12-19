@@ -12,6 +12,20 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@gumakart/web", "dev"],
       "port": 3010
+    },
+    {
+      "name": "guma-one-site-build",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "preview", "D:/All Apps/gumaone-grok", "--port", "4173", "--strictPort"],
+      "port": 4173,
+      "autoPort": false
+    },
+    {
+      "name": "gumachat-engine",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["D:/All Apps/gumakart/workers/gumachat-engine/scripts/dev-local.mjs"],
+      "port": 8790,
+      "autoPort": false
     }
   ]
 }

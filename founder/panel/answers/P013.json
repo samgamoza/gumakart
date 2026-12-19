@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "With 150+ orders a month and helpers who already know our system, I'm not moving my customers to a new link from a company nobody in my seller groups has tried yet. If it breaks or shows a wrong price, I'm the one who loses the order and the suki.",
+  "objection": "New company, still testing, and no one I know uses it. I worry it will show my buyers something wrong or lose orders, and I can't afford that with my volume.",
+  "would_change_my_mind": "A seller in one of my Facebook groups with a similar volume posting that they've used it for a couple of months without problems.",
+  "price_too_cheap": 99,
+  "price_cheap": 299,
+  "price_expensive": 999,
+  "price_too_expensive": 1999
+}

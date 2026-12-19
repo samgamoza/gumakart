@@ -1,0 +1,13 @@
+{
+  "id": "P028",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Twenty-something orders a month, I handle them fine in Messenger and my suki just send GCash. A shop link is nice but I'd still be checking screenshots and booking J&T myself, so it doesn't save me much.",
+  "objection": "The 2.5% + ₱5 on top of the GCash fee eats my small margin, and a new company I've never heard of could change the free part anytime once I'm used to it.",
+  "would_change_my_mind": "If booking Lalamove or J&T straight from the order actually worked and saved me time every day, I'd try the free version with direct GCash.",
+  "price_too_cheap": 20,
+  "price_cheap": 49,
+  "price_expensive": 150,
+  "price_too_expensive": 250
+}

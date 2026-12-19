@@ -1,0 +1,13 @@
+{
+  "id": "P050",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "convenience",
+  "reason": "At 150+ orders a month my helpers lose track of chats and screenshots, so one order list is worth trying if GCash still goes straight to my number with no fee. I would try the free version only, and never turn on the 2.5% online payment.",
+  "objection": "My buyers already send GCash to my number. If they get confused by a link or think it is a scam they will just message me anyway, and then the link only adds a step. I also worry that free now means a percentage fee later, like Shopee.",
+  "would_change_my_mind": "If buyers complain about the link, or a fee shows up on the direct GCash orders, I stop using it.",
+  "price_too_cheap": 99,
+  "price_cheap": 199,
+  "price_expensive": 499,
+  "price_too_expensive": 999
+}

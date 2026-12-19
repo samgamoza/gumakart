@@ -1,0 +1,13 @@
+{
+  "id": "P027",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Nobody in my seller groups has used GumaKart yet, and it's a new company still testing. With 150+ orders a month and helpers trained on my current setup, I won't move my shop to something no one I know can vouch for.",
+  "objection": "If it breaks or the company folds, my orders and buyers are stuck in it. And the 2.5% + ₱5 on top of the GCash fee eats my margin, so I'd only use the direct GCash and COD part anyway.",
+  "would_change_my_mind": "Two or three sellers in my Facebook groups with similar volume posting that they've used it for a few months and orders didn't get lost.",
+  "price_too_cheap": 99,
+  "price_cheap": 299,
+  "price_expensive": 799,
+  "price_too_expensive": 1500
+}

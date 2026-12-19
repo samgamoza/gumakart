@@ -1,0 +1,13 @@
+{
+  "id": "P055",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My real problem is fake GCash screenshots, and this says I still confirm the payment myself, so it's the same headache with a new link. The online payment option fixes that, but almost 5% on 150+ orders a month is too much, and I already have a system with my helpers.",
+  "objection": "A new company still in testing. If the page goes down or an order gets lost during a busy week, my customers blame me, not them, and switching my helpers to a new order list takes time.",
+  "would_change_my_mind": "If it auto-checked that the GCash or Maya payment really landed in my account before an order shows as paid, without the 2.5% + ₱5 fee, and sellers I trust in my FB groups vouched for it.",
+  "price_too_cheap": 99,
+  "price_cheap": 299,
+  "price_expensive": 799,
+  "price_too_expensive": 1500
+}

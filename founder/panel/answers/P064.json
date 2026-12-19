@@ -1,0 +1,13 @@
+{
+  "id": "P064",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "convenience",
+  "reason": "If GCash and COD go straight to me with no fee, I'll try the free shop link to cut the back-and-forth in Messenger. I won't touch the 2.5% online payment though, and it doesn't bring me buyers the way Shopee or TikTok did, so it only helps with orders I already get.",
+  "objection": "Free now, but 'paid plan not priced yet' worries me. Once my buyers are used to the link, I'm scared they'll add fees or a percentage like Shopee did. And it's a new company, so what if it shuts down?",
+  "would_change_my_mind": "A written promise that direct GCash, Maya and COD orders stay free with no percentage, plus a fixed monthly price announced up front.",
+  "price_too_cheap": 49,
+  "price_cheap": 99,
+  "price_expensive": 299,
+  "price_too_expensive": 500
+}

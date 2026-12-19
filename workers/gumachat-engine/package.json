@@ -1,0 +1,25 @@
+{
+  "name": "@gumakart/gumachat-engine",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "GumaChat engine: GumaKart's AI and messaging backend on Cloudflare Workers (docs/GUMACHAT-ENGINE-SPEC.md)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:local": "node scripts/dev-local.mjs",
+    "deploy": "node scripts/deploy-guard.mjs && wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/lib/mode.test.ts src/db-context.test.ts src/app.test.ts"
+  },
+  "dependencies": {
+    "@gumakart/db": "workspace:*",
+    "drizzle-orm": "^0.38.3",
+    "hono": "^4.12.27"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "wrangler": "^4.142.0"
+  }
+}

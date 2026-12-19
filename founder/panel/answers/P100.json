@@ -1,0 +1,13 @@
+{
+  "id": "P100",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Free is nice, but I have 150+ orders a month and helpers who already know our GCash-and-spreadsheet routine. Nobody in my seller groups uses GumaKart yet, and I won't move my whole order flow onto a brand-new company just to test it.",
+  "objection": "It's new and still testing. If the link goes down during a busy sale or an order gets lost, my customers blame me, not Guma One. And the 2.5% + ₱5 on top of the gateway fee eats my margin, so I'd only use direct GCash anyway.",
+  "would_change_my_mind": "A few sellers in my Facebook seller group using it for months and saying it saved them time without problems.",
+  "price_too_cheap": 49,
+  "price_cheap": 149,
+  "price_expensive": 399,
+  "price_too_expensive": 699
+}

@@ -1,0 +1,279 @@
+{
+ "business": "GumaKart (a shop link and seller console for Filipino social sellers). All money in Philippine pesos: income is yearly household income in pesos, prices are pesos.",
+ "seed": 515332,
+ "dealt": 100,
+ "answered": 100,
+ "skipped": [],
+ "buys": 21,
+ "passes": 79,
+ "buy_rate": 0.21,
+ "by_segment": [
+  [
+   "Home-based full-time seller (selling is the main household income, 30 to 150 orders a month)",
+   35,
+   0.3142857142857143
+  ],
+  [
+   "Live seller (sells mainly through Facebook or TikTok live sessions)",
+   5,
+   0.2
+  ],
+  [
+   "Side-hustle seller (sells part-time next to a job or school, under 30 orders a month)",
+   40,
+   0.15
+  ],
+  [
+   "Small shop owner with a physical store or helpers, also selling online (150+ orders a month)",
+   20,
+   0.15
+  ]
+ ],
+ "by_behaviour": [
+  [
+   "Busy and buried in chats",
+   8,
+   0.75
+  ],
+  [
+   "Tool tryer",
+   10,
+   0.4
+  ],
+  [
+   "Fee-shy",
+   18,
+   0.2777777777777778
+  ],
+  [
+   "Got burned by fake proof",
+   12,
+   0.16666666666666666
+  ],
+  [
+   "All by hand",
+   28,
+   0.14285714285714285
+  ],
+  [
+   "Marketplace seller",
+   12,
+   0.0
+  ],
+  [
+   "Asks other sellers first",
+   12,
+   0.0
+  ]
+ ],
+ "by_income": [
+  [
+   "$777,000 and up",
+   34,
+   0.3235294117647059
+  ],
+  [
+   "under $341,000",
+   33,
+   0.21212121212121213
+  ],
+  [
+   "$341,000 to $777,000",
+   33,
+   0.09090909090909091
+  ]
+ ],
+ "why_not": [
+  [
+   "trust",
+   35,
+   [
+    "Free and no fee if GCash goes straight to me sounds nice, but I've never heard of Guma One and it's still testing. With under 30 orders a month my buyers just message me and send GCash, so I'm not putting my shop on something new until I see it's legit.",
+    "My buyers come from my weekend lives and they type 'mine' then chat me for the total; if I send them a link from a company nobody has heard of, half will ask if it's a scam and the other half will just not finish. My system is slow but it works and my suki trust it."
+   ],
+   [
+    "P001",
+    "P004"
+   ]
+  ],
+  [
+   "habit",
+   31,
+   [
+    "My suki already know to just message me and send the GCash screenshot, and it works. I still have to confirm payment myself on this page, so the screenshot checking I hate does not really go away, and I'm not moving my buyers to a link from a company I never heard of.",
+    "My suki already send GCash straight to my number and it works. If I still have to confirm every payment myself, this link just adds a step for my buyers and doesn't take the screenshot checking off my plate."
+   ],
+   [
+    "P007",
+    "P009"
+   ]
+  ],
+  [
+   "need",
+   8,
+   [
+    "Most of my orders already come through Shopee and TikTok Shop, where checkout, payment and couriers are handled for me. My Facebook side orders are few and I just take GCash in chat, so another shop link is one more app eating my data for little gain.",
+    "I only get maybe 15 to 20 orders a month and I handle them fine in Messenger with GCash screenshots. A shop link doesn't bring me new buyers like Shopee or TikTok Shop does, so it's just one more app to set up."
+   ],
+   [
+    "P006",
+    "P008"
+   ]
+  ],
+  [
+   "convenience",
+   3,
+   [
+    "Free is nice, but I have a day job and under 30 orders a month, so I'm not going to sit down and type in all my products and prices. Replying 'magkano po' in Messenger is annoying, but at least it already works.",
+    "I already tried Page365 and Take App and dropped both because encoding all my products took forever and my buyers still just chatted me anyway. This sounds like the same thing, and the courier booking isn't even working yet, so it doesn't save me the Lalamove and J&T hassle I deal with every day."
+   ],
+   [
+    "P003",
+    "P005"
+   ]
+  ],
+  [
+   "price",
+   2,
+   [
+    "The only option that actually protects me from fake GCash screenshots is the online payment, and 2.5% + ₱5 on top of 2.2% is almost 5% gone from orders where I only make maybe ₱80-150. The free GCash option still makes me check my own app like I already do, so it doesn't fix my real problem.",
+    "I left Shopee because of the cuts, and here I see 2.5% + ₱5 plus 2.2% again. Yes, direct GCash and COD say no fee, but 'free for now' and a paid plan with no price yet sounds like the same story before the commissions come. My Messenger and GCash setup already works and costs me nothing."
+   ],
+   [
+    "P002",
+    "P031"
+   ]
+  ]
+ ],
+ "why_yes": [
+  [
+   "convenience",
+   15,
+   [
+    "Free to start, so I'll try it on my Facebook and Messenger buyers since that's where I drown in 'magkano po' chats and GCash screenshots. Shopee and TikTok Shop stay, this is only for the chat buyers who don't go through them.",
+    "I lose buyers every day because I can't answer 'magkano po?' fast enough, so a free link with my prices and the GCash going straight to my number is worth trying. If it doesn't cut my chat load in two weeks, I'll stop using it."
+   ],
+   [
+    "P022",
+    "P032"
+   ]
+  ],
+  [
+   "price",
+   3,
+   [
+    "Free to start, and GCash or COD goes straight to my own account with no cut, so I lose nothing by trying it on part of my orders. I left Shopee because of commissions, so a shop link with no percentage on direct payments is exactly what I want, but I will keep my old way running alongside until it proves itself.",
+    "I'd sign up for the free page only because GCash goes straight to my own account with no fee from them, and COD works too. I'd never touch the 2.5% + ₱5 online payment; on my small orders that plus the GCash fee eats my margin."
+   ],
+   [
+    "P034",
+    "P066"
+   ]
+  ],
+  [
+   "need",
+   2,
+   [
+    "Ang dami kong nawawalang buyer kasi hindi ko agad nasasagot ang 'magkano po?' at 'available pa?'. Kung isang link lang na may presyo na at sila na ang mag-o-order, susubukan ko kasi libre naman at diretso sa GCash ko ang bayad.",
+    "It's free, and the online payment option means I can stop trusting GCash screenshots for my Facebook and Messenger buyers. I'd try it on those buyers, but Shopee and TikTok Shop stay where they are because that's where buyers find me."
+   ],
+   [
+    "P023",
+    "P036"
+   ]
+  ],
+  [
+   "trust",
+   1,
+   [
+    "Ang habol ko lang talaga yung online payment na dumadaan sa GumaKart, kasi doon hindi ako maloloko ng fake GCash screenshot. Libre naman magsimula, so susubukan ko sa ilang buyers pero GCash to my number pa rin ang karamihan."
+   ],
+   [
+    "P077"
+   ]
+  ]
+ ],
+ "flip": [
+  "Seeing sellers I know in my local buy-and-sell groups using it for a few months without problems, and a clear promise that the direct GCash/COD option stays free.",
+  "If it could automatically confirm that a direct GCash or Maya payment really landed in my account, with no per-order fee, so I stop getting fooled by edited screenshots.",
+  "If it could build my shop for me from my existing Facebook posts or photos in a few minutes on my phone, without using much data, I'd try it.",
+  "Seeing other big live sellers in Pampanga using it with their buyers actually paying through the link, and the link working inside Messenger so the buyer still feels they are talking to me.",
+  "If they import my products for me from my Facebook posts or catalog, and courier booking (including J&T) works straight from the order list.",
+  "If courier booking actually worked from the order and it kept my social orders and marketplace orders in one list, with the paid plan price shown upfront.",
+  "If it matched GCash and Maya payments to orders for me automatically so I stop checking screenshots by eye, and a seller I know nearby was using it without problems.",
+  "If courier booking from the order actually worked and saved me time, or if other sellers in my buy-and-sell groups were already using it and getting more orders.",
+  "If it matched my GCash and Maya payments to orders automatically with no percentage fee, so I could stop checking screenshots one by one.",
+  "If it checks GCash payments automatically and tells me for sure the money landed before I ship, with no fee when they pay to my own number.",
+  "If it actually brought me new buyers, or if the free GCash-to-my-own-account version is promised to stay free and booking a Lalamove from the order works so it saves me real time after a live.",
+  "Seeing sellers in my own Facebook groups, my size, say it actually cut the 'magkano/available pa' chats and got them more orders, plus proof the free part stays free.",
+  "A seller in one of my Facebook groups with a similar volume posting that they've used it for a couple of months without problems.",
+  "If it confirms a GCash or Maya payment really landed in my own account by itself, with no per-order fee, so I never ship on a fake screenshot again.",
+  "A seller I know in Pampanga using it for a few months with no problems, and showing me the GCash goes straight to her account and nothing gets held.",
+  "Seeing other full-time sellers in Pampanga or Bulacan I know using it for a few months with no payout problems, and courier booking already working so it actually saves me time on my Messenger orders.",
+  "If it could import my products straight from my Shopee or TikTok Shop in one tap, and people in my seller Facebook groups said it got them more direct orders without marketplace fees.",
+  "Seeing a seller I know here in Pampanga using it for a few months without problems, or meeting the Guma One team in person, and the courier booking actually working.",
+  "Seeing another Pampanga seller my size use it for a month without problems, and Lalamove booking working from the order so I stop copying addresses by hand.",
+  "If it took my live-selling 'mine' comments and turned them into orders and courier bookings automatically, so I don't have to tally by hand, with a written promise that direct GCash stays free with no percentage fee.",
+  "If my social media orders grew to a real share of my sales and booking Lalamove or Grab from the order actually worked, so it saved me real time each day.",
+  "A seller I know in Pampanga using it for a few months and telling me her buyers trusted the link and her GCash money came in straight with no problem.",
+  "A few sellers in my Facebook groups posting that their buyers actually paid through the GumaKart link without asking questions.",
+  "A few sellers in my Facebook seller group using it and saying their buyers actually paid through the link without complaining.",
+  "Two or three sellers in my Facebook groups with similar volume posting that they've used it for a few months and orders didn't get lost.",
+  "If booking Lalamove or J&T straight from the order actually worked and saved me time every day, I'd try the free version with direct GCash.",
+  "Another shop owner my size in Pampanga showing me it cut their chat time and missed orders, with a written promise that direct GCash and COD stay free of any percentage fee.",
+  "If GumaKart could check for me that a GCash or Maya payment really landed in my own account, with no per-order fee or only a tiny one, before I ship.",
+  "A written promise that COD and direct GCash/Maya stay free forever, with the paid plan's price published now, and a few sellers in my FB groups saying it really saved them time without hidden charges.",
+  "A seller friend or someone in my Facebook seller group showing me it works for them and that the free, direct GCash option really stays free.",
+  "If it checked the GCash or Maya payment against my own account automatically, with no per-order fee, so I never ship on a fake screenshot again.",
+  "Seeing other Central Luzon sellers I know using it, with their buyers actually ordering through the link, and the courier booking already working so it really saves me time.",
+  "If it could take the 'mine' comments from my Facebook live and turn them into orders with the buyer's address automatically, and book the courier from there, so I stop tallying live orders by hand.",
+  "A seller in my Facebook groups with the same order volume posting that it cut their work and their buyers had no trouble paying on the link, plus the Lalamove booking actually working from the order.",
+  "Sellers in my Facebook groups who do my volume saying it saved them time for a few months, plus a written price for the paid plan before I sign up.",
+  "A seller friend or someone in my Facebook seller group posting that it brought them more orders and the free direct GCash option works without problems.",
+  "A seller I know in Pampanga using it for a few months with no problems and no missing money, and showing me how it works.",
+  "A seller I know in Pampanga using it for a few months and showing me it saves her time, plus the courier booking actually working from the order.",
+  "Seeing other Central Luzon live sellers use it and their buyers actually checking out on the link without complaining, plus a promise in writing that the direct GCash and COD option stays free with no percentage fee.",
+  "If someone set up my shop for me from my existing Facebook posts in a few minutes, and promised in writing that GCash straight to my account stays free with no commission.",
+  "Seeing two or three sellers I know from my Facebook groups running their orders on it for a couple of months without problems, plus someone from GumaKart loading my products for me.",
+  "If it checked GCash and Maya payments automatically against my account, so I know the money is really there before I ship, and other sellers in Pampanga I know were using it for months.",
+  "Seeing another small seller in Pampanga whose buyers actually ordered through the link, plus courier booking already working so it saves me real time.",
+  "Seeing another full-time seller in Pampanga with my kind of volume use it for a month, with their buyers actually ordering through the link and the courier booking working.",
+  "If courier booking actually worked from the order and they promised in writing that the basic shop stays free, I'd try it for my Facebook group buyers.",
+  "If it auto-checked that the GCash or Maya payment really landed in my account before an order shows as paid, without the 2.5% + ₱5 fee, and sellers I trust in my FB groups vouched for it.",
+  "If it checked GCash and Maya payments against my account for me, so a fake screenshot can't get through, without taking a percentage, and another seller I know in Pampanga said their buyers used the link without problems.",
+  "Courier booking working straight from the order, plus another seller in my area with my volume showing me it saves real time without losing buyers.",
+  "Seeing other small sellers in my Facebook groups say the link really got them more orders or saved them time, with a promise in writing that the free plan stays free for sellers who only use direct GCash and COD.",
+  "If the courier booking actually worked from the order and other Central Luzon sellers my size showed their buyers paying through the link without complaints, I'd try it on my live sellers.",
+  "If it brought me new buyers, or if a seller I know showed it actually saves time on Lalamove booking and order tracking without eating my data.",
+  "If it checks GCash and Maya payments for me automatically so I stop being fooled by fake screenshots, with the paid plan price written down before I move my orders there.",
+  "If it took the \"mine\" comments from my live and turned them into orders with totals by itself, so I could stop tallying and checking screenshots by hand, I would try it.",
+  "Seeing sellers in my Facebook groups I know personally using it for a few months with no payment problems, plus courier booking actually working.",
+  "A few sellers in my Facebook groups posting that it saved them time and didn't lose orders, plus the Lalamove booking from the order actually working.",
+  "If sellers in my Facebook groups show it actually saves them time and their buyers did not complain, and it stays free.",
+  "If another seller my size in Pampanga shows me their buyers used the link without complaints and it actually cut the time my helpers spend matching screenshots to orders.",
+  "Seeing two or three sellers I know in Pampanga using it for a few months with no problems, and a written promise that the direct GCash/Maya option stays free with no percentage fee.",
+  "If during a live it could catch all the 'mine' comments and turn them into orders automatically, so I don't have to scroll back and copy names one by one.",
+  "If it checked the GCash payments for me automatically so I stop matching screenshots by hand, and they promised in writing that the basic shop stays free.",
+  "Seeing other Pampanga sellers I know using it, with their buyers actually paying through the link without complaining, and the courier booking working so it saves me real time.",
+  "If it matched GCash and Maya payments to orders automatically so I stop checking screenshots, and could book Lalamove or Grab from the order today, I would move my social orders there.",
+  "Seeing a few sellers in my Facebook seller group actually using it and their buyers paying through the link without complaints.",
+  "Seeing sellers in my Facebook groups using it with no fee on GCash and COD for months, and proof their buyers actually check out on the link instead of chatting.",
+  "A few sellers in my Facebook groups posting that they've used it for a month, that buyers really fill in the address and pay on the link, and that the free GCash-direct option stays free.",
+  "A few sellers I know in my Facebook buy-and-sell groups using it for a couple of months and saying it really saves time, plus a clear price for the paid plan up front.",
+  "Seeing another seller in my area my size use it for a few months with their buyers actually paying through the link, and the Lalamove or J&T booking working from the order so it saves my helpers real time.",
+  "If it matched GCash and Maya payments to orders automatically so I stop checking screenshots, and Lalamove booking actually worked from the order.",
+  "If it read the 'mine' comments from my live and sent each buyer a ready checkout with their item already in it, and checked the GCash payment for me so I stop matching screenshots by eye.",
+  "If it could pull my products from my Shopee or TikTok Shop listings in one tap and match GCash payments to orders automatically, so I stop checking screenshots.",
+  "If it checked the GCash payments for me automatically and booked the courier in one tap, so my Facebook orders took less time than they do now.",
+  "If it checked GCash and Maya payments sent to my own account automatically and flagged fake screenshots, without the per-order fee.",
+  "If it could take the 'mine' comments from my live and turn them into orders automatically while my buyers still just chat with me, and other live sellers in Pampanga showed their buyers actually pay through it.",
+  "Seeing a seller I know in Pampanga use it for a few months, with online payments landing in her account on time and no problems.",
+  "If courier booking actually works from the order and a seller I know in my buy-and-sell groups shows me it brought her more FB orders without extra work.",
+  "If it could build my shop from my existing Facebook posts or photos in a few minutes and check the GCash payments for me automatically.",
+  "If it replied to my buyers inside Messenger and built the order from the chat, so they never have to leave it, and other Pampanga sellers I know were already using it.",
+  "If it could match the GCash payments to my live 'mine' orders by itself without taking a percentage, and other live sellers I know were already using it.",
+  "A few sellers in my Facebook seller group using it for months and saying it saved them time without problems."
+ ],
+ "purchases_first_month_per_buyer": 1.0,
+ "price_answers": 100
+}

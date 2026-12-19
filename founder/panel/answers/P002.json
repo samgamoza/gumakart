@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "The only option that actually protects me from fake GCash screenshots is the online payment, and 2.5% + ₱5 on top of 2.2% is almost 5% gone from orders where I only make maybe ₱80-150. The free GCash option still makes me check my own app like I already do, so it doesn't fix my real problem.",
+  "objection": "Paying close to 5% per order just to be sure the payment is real, from a new company I've never heard of, on fewer than 30 orders a month.",
+  "would_change_my_mind": "If it could automatically confirm that a direct GCash or Maya payment really landed in my account, with no per-order fee, so I stop getting fooled by edited screenshots.",
+  "price_too_cheap": 0,
+  "price_cheap": 49,
+  "price_expensive": 149,
+  "price_too_expensive": 299
+}

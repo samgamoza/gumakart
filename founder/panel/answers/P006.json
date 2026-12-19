@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Most of my orders already come through Shopee and TikTok Shop, where checkout, payment and couriers are handled for me. My Facebook side orders are few and I just take GCash in chat, so another shop link is one more app eating my data for little gain.",
+  "objection": "Free now, but they will charge later, and by then I will have moved my buyers to their link. Courier booking is not even working yet, so it is still manual for me.",
+  "would_change_my_mind": "If courier booking actually worked from the order and it kept my social orders and marketplace orders in one list, with the paid plan price shown upfront.",
+  "price_too_cheap": 49,
+  "price_cheap": 99,
+  "price_expensive": 249,
+  "price_too_expensive": 399
+}

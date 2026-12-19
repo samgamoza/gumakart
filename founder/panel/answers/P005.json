@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "I already tried Page365 and Take App and dropped both because encoding all my products took forever and my buyers still just chatted me anyway. This sounds like the same thing, and the courier booking isn't even working yet, so it doesn't save me the Lalamove and J&T hassle I deal with every day.",
+  "objection": "I don't have time to set up a shop and add all my products, and I'm not sure my suki will actually use a link instead of just messaging me.",
+  "would_change_my_mind": "If they import my products for me from my Facebook posts or catalog, and courier booking (including J&T) works straight from the order list.",
+  "price_too_cheap": 50,
+  "price_cheap": 199,
+  "price_expensive": 499,
+  "price_too_expensive": 999
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P099",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My sales happen in the live, people type 'mine' and send GCash to me, so a shop link doesn't fit how my buyers already order. If I still have to check every payment by hand, I don't see what changes for me except one more app.",
+  "objection": "The only part that saves me work is the online payment, and that is 2.5% + ₱5 plus about 2.2% from GCash. That's almost 5% off my small margin, the same reason I left Shopee. The free GCash option still leaves me checking screenshots myself.",
+  "would_change_my_mind": "If it could match the GCash payments to my live 'mine' orders by itself without taking a percentage, and other live sellers I know were already using it.",
+  "price_too_cheap": 49,
+  "price_cheap": 149,
+  "price_expensive": 349,
+  "price_too_expensive": 599
+}

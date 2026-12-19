@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My buyers already send GCash straight to my number, and I only do maybe 20 orders a month, so a shop link is just one more step for them. And if I still have to confirm the payment myself, it doesn't fix the fake screenshot problem that actually burned me.",
+  "objection": "If I check the payment myself anyway, what does the link protect me from? A new company I've never heard of, and my buyers in the groups might think the link is a scam.",
+  "would_change_my_mind": "If it checks GCash payments automatically and tells me for sure the money landed before I ship, with no fee when they pay to my own number.",
+  "price_too_cheap": 20,
+  "price_cheap": 50,
+  "price_expensive": 150,
+  "price_too_expensive": 300
+}

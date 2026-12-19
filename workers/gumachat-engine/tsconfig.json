@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    // Same as GumaKart admin: DOM lib and Node types. @cloudflare/workers-types is not loaded
+    // globally because it clashes with Node's globals used by @gumakart/db; the few Workers
+    // types the engine needs are in src/workers-types.ts.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P091",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My problem is fake GCash screenshots, and this still says I confirm the payment myself, so it doesn't fix that. The online payment that would check it costs almost 5% plus ₱5 on small orders, and it's a brand new company that says free now but a paid plan is coming.",
+  "objection": "Free now, but once my buyers are used to the link they'll start charging, and I still have to check every GCash payment myself.",
+  "would_change_my_mind": "If it checked GCash and Maya payments sent to my own account automatically and flagged fake screenshots, without the per-order fee.",
+  "price_too_cheap": 0,
+  "price_cheap": 99,
+  "price_expensive": 249,
+  "price_too_expensive": 399
+}

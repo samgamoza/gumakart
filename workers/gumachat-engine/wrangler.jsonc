@@ -1,0 +1,25 @@
+{
+  // GumaChat engine: GumaKart's AI and messaging backend (docs/GUMACHAT-ENGINE-SPEC.md).
+  // Slice 1: health only. Deploy is guarded (scripts/deploy-guard.mjs).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gumachat-engine",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-09-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": { "enabled": true },
+  // No *.workers.dev or preview URL, same as admin; a custom domain is added when webhooks move here.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Same Hyperdrive as admin: "gumakart-db" -> Neon production. getDb() uses it through src/db-context.ts.
+  // Local dev: set CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE to a test database URL.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "49c1d9115ace4ed0adf541b086e1ed1f" }],
+  "vars": {
+    "NODE_ENV": "production",
+    // Fail closed: only the exact value "1" turns the engine on. Slice 1 has nothing to turn on yet.
+    "GUMACHAT_ENGINE": "0"
+  }
+  // Slice 3 adds the inbound queue:
+  // "queues": { "producers": [{ "binding": "MESSAGE_QUEUE", "queue": "gumachat-engine-inbound" }],
+  //             "consumers": [{ "queue": "gumachat-engine-inbound", "max_batch_size": 10, "max_batch_timeout": 2,
+  //                             "max_retries": 3, "dead_letter_queue": "gumachat-engine-inbound-dlq" }] }
+}

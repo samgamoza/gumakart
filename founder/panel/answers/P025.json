@@ -1,0 +1,13 @@
+{
+  "id": "P025",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Under 30 orders a month, Messenger plus GCash already works for me, and my suki would rather chat than click a link from a site they've never heard of. Nobody in my seller groups uses GumaKart yet, so I'm not going to be the first.",
+  "objection": "My buyers won't trust a link they don't know; they want to chat. If the link looks scammy, I lose the sale and maybe the buyer.",
+  "would_change_my_mind": "A few sellers in my Facebook groups posting that their buyers actually paid through the GumaKart link without asking questions.",
+  "price_too_cheap": 0,
+  "price_cheap": 49,
+  "price_expensive": 149,
+  "price_too_expensive": 299
+}

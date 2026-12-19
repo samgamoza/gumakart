@@ -1,0 +1,13 @@
+{
+  "id": "P063",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My buyers type \"mine\" in the live comments and send GCash to my number, and that already works. A shop page where they pick items and fill in a form doesn't fit how a live sells. Halfway through a live they'll just leave instead of filling it in.",
+  "objection": "My buyers already pay by GCash to my number, so why add a link? They'd still be sending GCash and I'd still be checking it myself. The only change is one more page for them to load on their data and for me to manage.",
+  "would_change_my_mind": "If it took the \"mine\" comments from my live and turned them into orders with totals by itself, so I could stop tallying and checking screenshots by hand, I would try it.",
+  "price_too_cheap": 50,
+  "price_cheap": 150,
+  "price_expensive": 400,
+  "price_too_expensive": 800
+}

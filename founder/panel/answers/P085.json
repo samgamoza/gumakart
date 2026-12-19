@@ -1,0 +1,13 @@
+{
+  "id": "P085",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My suki order by chatting with me or my helpers in Messenger, and if I send them a link from a company nobody has heard of, many will think it's a scam and just ask me to take the order in chat anyway. It's free, but switching 150 orders a month to a new page I have to train my helpers on is a risk I won't take in a busy week.",
+  "objection": "My buyers won't trust a link they don't know; they want to chat. And if this new company stops or changes the price later, my whole order flow is stuck on their page.",
+  "would_change_my_mind": "Seeing another seller in my area my size use it for a few months with their buyers actually paying through the link, and the Lalamove or J&T booking working from the order so it saves my helpers real time.",
+  "price_too_cheap": 50,
+  "price_cheap": 200,
+  "price_expensive": 700,
+  "price_too_expensive": 1500
+}

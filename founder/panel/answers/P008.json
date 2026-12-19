@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "I only get maybe 15 to 20 orders a month and I handle them fine in Messenger with GCash screenshots. A shop link doesn't bring me new buyers like Shopee or TikTok Shop does, so it's just one more app to set up.",
+  "objection": "It doesn't bring buyers, I still have to check the GCash payment myself and book the courier myself, so what does it really save me? And it's a brand new company I've never heard of.",
+  "would_change_my_mind": "If courier booking from the order actually worked and saved me time, or if other sellers in my buy-and-sell groups were already using it and getting more orders.",
+  "price_too_cheap": 20,
+  "price_cheap": 50,
+  "price_expensive": 150,
+  "price_too_expensive": 300
+}

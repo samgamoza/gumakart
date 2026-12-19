@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My suki already know to just message me and send the GCash screenshot, and it works. I still have to confirm payment myself on this page, so the screenshot checking I hate does not really go away, and I'm not moving my buyers to a link from a company I never heard of.",
+  "objection": "It's a new company testing with sellers, and if the link breaks or orders go missing during a busy week, that's my family's income. My regulars won't want to fill in a form when they can just chat me.",
+  "would_change_my_mind": "If it matched GCash and Maya payments to orders for me automatically so I stop checking screenshots by eye, and a seller I know nearby was using it without problems.",
+  "price_too_cheap": 50,
+  "price_cheap": 150,
+  "price_expensive": 400,
+  "price_too_expensive": 700
+}

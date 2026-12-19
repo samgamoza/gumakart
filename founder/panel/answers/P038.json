@@ -1,0 +1,13 @@
+{
+  "id": "P038",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Most of my orders already come through Shopee and TikTok Shop, and they handle the checkout and the courier. My Facebook live buyers just comment 'mine' and send GCash to my number, so another link is one more thing to explain to them and one more list to check.",
+  "objection": "My buyers are used to GCash to my number. If I make them open a link and fill in a form during a live, some will just not finish, and courier booking isn't even working yet so I'd still do that by hand.",
+  "would_change_my_mind": "If it could take the 'mine' comments from my Facebook live and turn them into orders with the buyer's address automatically, and book the courier from there, so I stop tallying live orders by hand.",
+  "price_too_cheap": 0,
+  "price_cheap": 99,
+  "price_expensive": 299,
+  "price_too_expensive": 500
+}

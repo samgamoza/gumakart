@@ -1,0 +1,13 @@
+{
+  "id": "P030",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My real problem is fake GCash screenshots, and here I still confirm the payment myself, same as I do now in chat. The only option that checks the money for me costs almost 5% plus ₱5 per order, which is too much on my small orders, so I'll keep asking for payment first in Messenger.",
+  "objection": "If the shop link still makes me check GCash by hand, it doesn't protect me from fake proof. I'd also have to load all my products into an app from a new company I've never heard of, and my buyers are used to just chatting with me.",
+  "would_change_my_mind": "If GumaKart could check for me that a GCash or Maya payment really landed in my own account, with no per-order fee or only a tiny one, before I ship.",
+  "price_too_cheap": 29,
+  "price_cheap": 79,
+  "price_expensive": 199,
+  "price_too_expensive": 349
+}
