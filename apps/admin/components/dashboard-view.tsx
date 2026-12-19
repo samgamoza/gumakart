@@ -50,7 +50,7 @@ function greeting(): string {
 }
 
 const TODO = [
-  { key: "to_confirm", label: "Payments to confirm", hint: "Buyer sent proof", icon: Wallet, tab: "to_confirm" },
+  { key: "to_confirm", label: "Payments to confirm", hint: "Proof sent or found in your statement", icon: Wallet, tab: "to_confirm" },
   { key: "cod_check", label: "COD to confirm", hint: "Check before packing", icon: PhoneCall, tab: "cod_check" },
   { key: "to_pack", label: "To pack", hint: "Paid or confirmed COD", icon: Package, tab: "to_pack" },
   { key: "to_ship", label: "To book delivery", hint: "Packed, needs a rider", icon: Truck, tab: "to_ship" },

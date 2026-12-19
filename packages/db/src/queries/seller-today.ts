@@ -1,6 +1,7 @@
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import { getDb } from "../client";
 import { checkoutLinks, orders, products, tenants } from "../schema/index";
+import { listPaymentReview, type PaymentReview } from "./gumapay-review";
 import { factsOf } from "./order-lifecycle";
 import { orderBucketOf, type OrderBucket } from "./order-state";
 import { checkoutFromLegacySettings, normalizeCheckoutJson } from "../types/tenant-checkout";
@@ -37,9 +38,22 @@ export function manilaStartOfDay(now = new Date()): Date {
   return new Date(shifted.getTime() - 8 * 60 * 60 * 1000);
 }
 
+/**
+ * Payments found in the shop's statements that still need the seller, beyond the orders already waiting
+ * in "To confirm". Same rule as the number on the Orders tab (orders-manager.tsx): each order counts
+ * once, paid orders don't count, and each payment that fits no single order counts as one.
+ */
+export function extraPaymentsToConfirm(review: Pick<PaymentReview, "ready" | "partial" | "review">, inToConfirm: ReadonlySet<string>): number {
+  const orderIds = new Set(
+    [...review.ready, ...review.partial].filter((g) => g.order.paymentState !== "paid" && !inToConfirm.has(g.order.id)).map((g) => g.order.id)
+  );
+  return orderIds.size + review.review.length;
+}
+
 export async function getSellerToday(
   tenantId: string,
-  options: { emailVerified: boolean; now?: Date }
+  /** `statementPayments`: count payments found in statements too (for people who may confirm payments). */
+  options: { emailVerified: boolean; statementPayments?: boolean; now?: Date }
 ): Promise<SellerToday | null> {
   const db = getDb();
   const [tenant] = await db
@@ -58,10 +72,11 @@ export async function getSellerToday(
 
   const since = manilaStartOfDay(options.now);
 
-  const [openRows, todayRows, deliveredToday, [productRow], links, [linkTotal]] = await Promise.all([
+  const [openRows, todayRows, deliveredToday, [productRow], links, [linkTotal], review] = await Promise.all([
     // Open orders are what needs action; bounded by the shop's active work.
     db
       .select({
+        id: orders.id,
         orderState: orders.orderState,
         paymentState: orders.paymentState,
         fulfillmentState: orders.fulfillmentState,
@@ -115,17 +130,28 @@ export async function getSellerToday(
       .orderBy(desc(checkoutLinks.createdAt))
       .limit(1),
     db.select({ n: count() }).from(checkoutLinks).where(eq(checkoutLinks.tenantId, tenantId)),
+    // Home must still load if this part fails: it then counts only buyers who sent proof.
+    options.statementPayments
+      ? listPaymentReview(tenantId, options.now).catch((error) => {
+          console.error("[seller-today] statement payments", error);
+          return null;
+        })
+      : null,
   ]);
 
   const todo = { to_pay: 0, to_confirm: 0, cod_check: 0, to_pack: 0, to_ship: 0, attention: 0 };
   const deliveries = { booked: 0, outForDelivery: 0, deliveredToday: Number(deliveredToday[0]?.n ?? 0) };
+  const inToConfirm = new Set<string>();
   for (const row of openRows) {
     const facts = factsOf(row as Parameters<typeof factsOf>[0]);
     const bucket: OrderBucket = orderBucketOf(facts);
     if (bucket in todo) todo[bucket as keyof typeof todo] += 1;
+    if (bucket === "to_confirm") inToConfirm.add(row.id);
     if (facts.fulfillmentState === "booked" || facts.fulfillmentState === "picked_up") deliveries.booked += 1;
     if (facts.fulfillmentState === "out_for_delivery") deliveries.outForDelivery += 1;
   }
+
+  if (review) todo.to_confirm += extraPaymentsToConfirm(review, inToConfirm);
 
   const byChannel = { checkoutLinks: { orders: 0, sales: 0 }, store: { orders: 0, sales: 0 }, pos: { orders: 0, sales: 0 } };
   for (const row of todayRows) {

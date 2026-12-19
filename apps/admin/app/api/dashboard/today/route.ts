@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getLowStockSummary, getSellerToday } from "@gumakart/db";
+import { can } from "@gumakart/db/staff-permissions";
 import { ApiAuthError, requireTenantSession } from "@/lib/api-auth";
 import { storefrontBaseUrl } from "@/lib/utils";
 
@@ -7,7 +8,10 @@ export async function GET() {
   try {
     const session = await requireTenantSession({ allowSuspended: true });
     const [today, lowStock] = await Promise.all([
-      getSellerToday(session.tenantId, { emailVerified: Boolean(session.emailVerified || session.phoneVerified) }),
+      getSellerToday(session.tenantId, {
+        emailVerified: Boolean(session.emailVerified || session.phoneVerified),
+        statementPayments: can(session.shopRole, "orders.payments"),
+      }),
       getLowStockSummary(session.tenantId).catch((error) => {
         console.error("[dashboard/today] low stock", error);
         return null;

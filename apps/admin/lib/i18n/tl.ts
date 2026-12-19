@@ -371,7 +371,7 @@ export const TL: Record<string, string> = {
   "Needs you": "Kailangan ka",
   "{label}: {n}. {hint}. Open the list.": "{label}: {n}. {hint}. Buksan ang listahan.",
   "Payments to confirm": "Bayad na iko-confirm",
-  "Buyer sent proof": "Nagpadala ng proof ang buyer",
+  "Proof sent or found in your statement": "May proof o nakita sa statement mo",
   "COD to confirm": "COD na iko-confirm",
   "Check before packing": "I-check bago mag-pack",
   "To pack": "Ipa-pack",
