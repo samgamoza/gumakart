@@ -1,0 +1,50 @@
+{
+  "business": "GumaKart Pro (all money in Philippine pesos; one unit is one paying seller for one month; the 'per day' fields hold per-month figures because days_per_month is 1)",
+  "unit": "paying seller-month",
+  "price": 199,
+  "variable": [
+    {
+      "label": "Collecting the P199 by GCash through a gateway (2.23%)",
+      "cost": 4.44
+    },
+    {
+      "label": "AI screenshot checks (estimate: 150 a month at P0.05)",
+      "cost": 7.5
+    },
+    {
+      "label": "SMS to buyers and the seller (estimate: 30 a month at P0.50)",
+      "cost": 15.0
+    }
+  ],
+  "fixed_monthly": [
+    {
+      "label": "Services: Cloudflare, database, AI, email, domains (owner: under P3,000)",
+      "cost": 3000
+    },
+    {
+      "label": "Finding sellers: ads, events, agent commissions (owner: P5,000 to P10,000)",
+      "cost": 7500
+    },
+    {
+      "label": "People (owner: P0 for now; the owner's own time is not counted)",
+      "cost": 0
+    }
+  ],
+  "startup": [],
+  "days_per_month": 1,
+  "plan_per_day": 1000,
+  "ramp_per_day": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    60,
+    150,
+    300,
+    500,
+    750,
+    1000
+  ]
+}

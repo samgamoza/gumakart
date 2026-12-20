@@ -2,7 +2,7 @@
 
 Inputs: the 100-seller simulated panel (`founder/panel/`, curve in `founder/pricing-curve.md`), competitor prices in `founder/competitors.md`, and the plan drafts in `packages/plans/src/catalog.ts`. All amounts are pesos per month unless marked; the curve file prints "$" because the tool's label is fixed, but every answer was given in pesos.
 
-**Not done: the margin check.** There is no `founder/numbers.json` yet (cost to serve a seller, hosting, support, gateway costs, team), so the CFO tool could not run. Every price below is a candidate until `/founder-cfo` confirms it covers costs.
+**Margin check: done on 20 December 2026** (`founder/cfo.md`). At ₱199 each paying seller leaves ₱172.06 a month before fixed costs, and the plan breaks even at 62 paying sellers on today's costs. Giving up the platform fee on paid plans costs nothing today, because online payment through PayMongo is on hold.
 
 ## 1. What the panel said (simulated, so it picks what to test, not the answer)
 
