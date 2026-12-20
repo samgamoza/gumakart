@@ -1,0 +1,13 @@
+{
+  "id": "P098",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already tried free store links before and my buyers just ignored them and kept messaging me, so I dropped it. This one saves me the encoding, but I'd still be checking GCash and booking the courier myself, so my day doesn't really change.",
+  "objection": "My buyers in Pampanga won't put their address in a link they don't know from a company nobody has heard of. They will just reply 'pm po' and want to chat.",
+  "would_change_my_mind": "Show me a seller near me with the same kind of buyers whose customers really finish orders through the link, with payment checking and courier booking already working.",
+  "price_too_cheap": 49,
+  "price_cheap": 149,
+  "price_expensive": 299,
+  "price_too_expensive": 499
+}

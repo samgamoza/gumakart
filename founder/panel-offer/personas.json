@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P014",
+  "name": "Luis",
+  "age": 51,
+  "segment": "Small shop owner with a physical store or helpers, also selling online (150+ orders a month)",
+  "income": 1093000,
+  "behaviour": "Got burned by fake proof",
+  "behaviour_how": "Has shipped an order on a fake GCash screenshot or had COD parcels returned, and now asks for payment first.",
+  "objection": "My buyers are used to GCash to my number; why add a link?",
+  "habit": "your mobile data is prepaid and you watch how much you use"
+ },
+ {
+  "id": "P020",
+  "name": "Raj",
+  "age": 29,
+  "segment": "Home-based full-time seller (selling is the main household income, 30 to 150 orders a month)",
+  "income": 777000,
+  "behaviour": "Fee-shy",
+  "behaviour_how": "Avoids anything with a percentage fee; left or avoids Shopee and Lazada because of commissions.",
+  "objection": "My buyers are used to GCash to my number; why add a link?",
+  "habit": "you go live on Facebook on weekend evenings"
+ },
+ {
+  "id": "P021",
+  "name": "Adrian",
+  "age": 28,
+  "segment": "Home-based full-time seller (selling is the main household income, 30 to 150 orders a month)",
+  "income": 497000,
+  "behaviour": "Marketplace seller",
+  "behaviour_how": "Gets most orders through Shopee or TikTok Shop and uses social media on the side.",
+  "objection": "A 2.5% + ₱5 fee on top of the gateway fee eats my small margin",
+  "habit": "your mobile data is prepaid and you watch how much you use"
+ },
+ {
+  "id": "P024",
+  "name": "Aisha",
+  "age": 39,
+  "segment": "Side-hustle seller (sells part-time next to a job or school, under 30 orders a month)",
+  "income": 392000,
+  "behaviour": "All by hand",
+  "behaviour_how": "Takes orders in Messenger, checks GCash screenshots by eye, books Lalamove or J&T from the courier app. Uses no seller tool.",
+  "objection": "Is this legit? Who is Guma One, and will my money be safe?",
+  "habit": "your phone is full of GCash payment screenshots you check by hand"
+ },
+ {
+  "id": "P025",
+  "name": "Jordan",
+  "age": 27,
+  "segment": "Side-hustle seller (sells part-time next to a job or school, under 30 orders a month)",
+  "income": 388000,
+  "behaviour": "Asks other sellers first",
+  "behaviour_how": "Only tries a tool if someone in a seller Facebook group or a friend already uses it.",
+  "objection": "My buyers won't trust a link they don't know; they want to chat",
+  "habit": "you are in two or three seller Facebook groups where people share tips"
+ },
+ {
+  "id": "P034",
+  "name": "Selin",
+  "age": 48,
+  "segment": "Small shop owner with a physical store or helpers, also selling online (150+ orders a month)",
+  "income": 874000,
+  "behaviour": "Fee-shy",
+  "behaviour_how": "Avoids anything with a percentage fee; left or avoids Shopee and Lazada because of commissions.",
+  "objection": "Is this legit? Who is Guma One, and will my money be safe?",
+  "habit": "you sell mostly to buyers in Pampanga and nearby provinces"
+ },
+ {
+  "id": "P036",
+  "name": "Sara",
+  "age": 22,
+  "segment": "Home-based full-time seller (selling is the main household income, 30 to 150 orders a month)",
+  "income": 799000,
+  "behaviour": "Got burned by fake proof",
+  "behaviour_how": "Has shipped an order on a fake GCash screenshot or had COD parcels returned, and now asks for payment first.",
+  "objection": "I already use Shopee or TikTok Shop and they bring the buyers",
+  "habit": "you sell mostly to buyers in Pampanga and nearby provinces"
+ },
+ {
+  "id": "P041",
+  "name": "Pablo",
+  "age": 33,
+  "segment": "Home-based full-time seller (selling is the main household income, 30 to 150 orders a month)",
+  "income": 385000,
+  "behaviour": "All by hand",
+  "behaviour_how": "Takes orders in Messenger, checks GCash screenshots by eye, books Lalamove or J&T from the courier app. Uses no seller tool.",
+  "objection": "Will the AI reply say something wrong to my customers?",
+  "habit": "you are in two or three seller Facebook groups where people share tips"
+ },
+ {
+  "id": "P046",
+  "name": "Nia",
+  "age": 50,
+  "segment": "Side-hustle seller (sells part-time next to a job or school, under 30 orders a month)",
+  "income": 389000,
+  "behaviour": "All by hand",
+  "behaviour_how": "Takes orders in Messenger, checks GCash screenshots by eye, books Lalamove or J&T from the courier app. Uses no seller tool.",
+  "objection": "Will the AI reply say something wrong to my customers?",
+  "habit": "you book Lalamove or a J&T drop-off for most orders"
+ },
+ {
+  "id": "P058",
+  "name": "Ethan",
+  "age": 36,
+  "segment": "Side-hustle seller (sells part-time next to a job or school, under 30 orders a month)",
+  "income": 170000,
+  "behaviour": "Fee-shy",
+  "behaviour_how": "Avoids anything with a percentage fee; left or avoids Shopee and Lazada because of commissions.",
+  "objection": "My buyers are used to GCash to my number; why add a link?",
+  "habit": "you are in two or three seller Facebook groups where people share tips"
+ },
+ {
+  "id": "P059",
+  "name": "Callum",
+  "age": 21,
+  "segment": "Small shop owner with a physical store or helpers, also selling online (150+ orders a month)",
+  "income": 1116000,
+  "behaviour": "All by hand",
+  "behaviour_how": "Takes orders in Messenger, checks GCash screenshots by eye, books Lalamove or J&T from the courier app. Uses no seller tool.",
+  "objection": "My buyers won't trust a link they don't know; they want to chat",
+  "habit": "you go live on Facebook on weekend evenings"
+ },
+ {
+  "id": "P062",
+  "name": "Ravi",
+  "age": 26,
+  "segment": "Home-based full-time seller (selling is the main household income, 30 to 150 orders a month)",
+  "income": 326000,
+  "behaviour": "Got burned by fake proof",
+  "behaviour_how": "Has shipped an order on a fake GCash screenshot or had COD parcels returned, and now asks for payment first.",
+  "objection": "Free now, but they will charge later",
+  "habit": "your phone is full of GCash payment screenshots you check by hand"
+ },
+ {
+  "id": "P066",
+  "name": "Idris",
+  "age": 43,
+  "segment": "Side-hustle seller (sells part-time next to a job or school, under 30 orders a month)",
+  "income": 208000,
+  "behaviour": "Fee-shy",
+  "behaviour_how": "Avoids anything with a percentage fee; left or avoids Shopee and Lazada because of commissions.",
+  "objection": "A 2.5% + ₱5 fee on top of the gateway fee eats my small margin",
+  "habit": "you are in two or three seller Facebook groups where people share tips"
+ },
+ {
+  "id": "P069",
+  "name": "Mei",
+  "age": 48,
+  "segment": "Small shop owner with a physical store or helpers, also selling online (150+ orders a month)",
+  "income": 1860000,
+  "behaviour": "All by hand",
+  "behaviour_how": "Takes orders in Messenger, checks GCash screenshots by eye, books Lalamove or J&T from the courier app. Uses no seller tool.",
+  "objection": "My buyers are used to GCash to my number; why add a link?",
+  "habit": "you go live on Facebook on weekend evenings"
+ },
+ {
+  "id": "P070",
+  "name": "Sana",
+  "age": 40,
+  "segment": "Live seller (sells mainly through Facebook or TikTok live sessions)",
+  "income": 1065000,
+  "behaviour": "Fee-shy",
+  "behaviour_how": "Avoids anything with a percentage fee; left or avoids Shopee and Lazada because of commissions.",
+  "objection": "Will the AI reply say something wrong to my customers?",
+  "habit": "you are in two or three seller Facebook groups where people share tips"
+ },
+ {
+  "id": "P072",
+  "name": "Gabriel",
+  "age": 45,
+  "segment": "Side-hustle seller (sells part-time next to a job or school, under 30 orders a month)",
+  "income": 150000,
+  "behaviour": "All by hand",
+  "behaviour_how": "Takes orders in Messenger, checks GCash screenshots by eye, books Lalamove or J&T from the courier app. Uses no seller tool.",
+  "objection": "I already use Shopee or TikTok Shop and they bring the buyers",
+  "habit": "you go live on Facebook on weekend evenings"
+ },
+ {
+  "id": "P082",
+  "name": "Min",
+  "age": 20,
+  "segment": "Home-based full-time seller (selling is the main household income, 30 to 150 orders a month)",
+  "income": 462000,
+  "behaviour": "Asks other sellers first",
+  "behaviour_how": "Only tries a tool if someone in a seller Facebook group or a friend already uses it.",
+  "objection": "A 2.5% + ₱5 fee on top of the gateway fee eats my small margin",
+  "habit": "you are in two or three seller Facebook groups where people share tips"
+ },
+ {
+  "id": "P085",
+  "name": "Caleb",
+  "age": 47,
+  "segment": "Small shop owner with a physical store or helpers, also selling online (150+ orders a month)",
+  "income": 1795000,
+  "behaviour": "All by hand",
+  "behaviour_how": "Takes orders in Messenger, checks GCash screenshots by eye, books Lalamove or J&T from the courier app. Uses no seller tool.",
+  "objection": "My buyers won't trust a link they don't know; they want to chat",
+  "habit": "you post products in your Facebook page and in local buy-and-sell groups"
+ },
+ {
+  "id": "P090",
+  "name": "Hana",
+  "age": 36,
+  "segment": "Side-hustle seller (sells part-time next to a job or school, under 30 orders a month)",
+  "income": 179000,
+  "behaviour": "Marketplace seller",
+  "behaviour_how": "Gets most orders through Shopee or TikTok Shop and uses social media on the side.",
+  "objection": "I already use Shopee or TikTok Shop and they bring the buyers",
+  "habit": "your phone is full of GCash payment screenshots you check by hand"
+ },
+ {
+  "id": "P098",
+  "name": "Ben",
+  "age": 31,
+  "segment": "Home-based full-time seller (selling is the main household income, 30 to 150 orders a month)",
+  "income": 480000,
+  "behaviour": "Tool tryer",
+  "behaviour_how": "Has tried Page365, Take App or a free store builder before and dropped it.",
+  "objection": "My buyers won't trust a link they don't know; they want to chat",
+  "habit": "you sell mostly to buyers in Pampanga and nearby provinces"
+ }
+]

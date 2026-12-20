@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My buyers comment on my live, I message them the total, and they GCash straight to my number. No fee is good, but I would still check GCash and book the courier myself, so the link just adds a step for them.",
+  "objection": "My buyers are used to GCash to my number; why add a link? If they have to open a page and fill in a form, some of them will just disappear.",
+  "would_change_my_mind": "If it matched GCash payments to orders automatically after my weekend live, still with no percentage fee, so I stop checking screenshots one by one.",
+  "price_too_cheap": 29,
+  "price_cheap": 99,
+  "price_expensive": 249,
+  "price_too_expensive": 399
+}

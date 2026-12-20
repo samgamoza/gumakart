@@ -1,9 +1,10 @@
-GumaKart: one shop link for sellers who sell through Facebook, Instagram, TikTok and Messenger.
+GumaKart "Done-for-You Shop Link": send us your product photos and prices, and we build your shop page for you. Free.
 
-- You get a free shop page with your products and prices. You share one link in your chats and posts; the buyer picks items, fills in the address and pays on that page.
-- Payment options: cash on delivery, GCash or Maya sent straight to your own account (no fee from GumaKart), or online payment through GumaKart (2.5% + ₱5 per order, plus the payment company's own fee of about 2.2% for GCash).
-- Orders land in one list on your phone. You confirm the payment yourself. Booking a courier (Lalamove or Grab) straight from the order is being connected now.
-- Free to start, no monthly fee for now. A paid plan with more features is planned and not priced yet.
-- Made by Guma One Inc., a new Philippine company; testing now with sellers in Central Luzon. Sign up at admin.guma.one.
+- Message us your photos and prices and a real person on our team loads your first 20 products. You check the page, place a practice order yourself, and only then share it. You don't type in anything.
+- When a buyer asks "magkano po?", send the link. They see the price, pick the item, fill in their address and choose COD or GCash/Maya straight to your own number. They can still chat with you, and you can keep selling your old way next to it.
+- Our written promise: COD and direct GCash/Maya orders have no GumaKart fee per order, and the Free plan stays free. The money goes straight to you and never passes through us.
+- What it doesn't do yet: you still check your own GCash before you confirm an order, and you still book your own courier. We are working on automatic payment checks and courier booking for a paid plan, Pro, at ₱199 a month. Pro is optional. The first 100 sellers get its first 3 months free when it opens, then ₱199 locked for 12 months.
+- If you don't like it after 30 days, tell us. We close the shop and send you your orders and customer list as a file. No contract, no card needed.
+- Made by Guma One Inc., a new Philippine company, testing now with sellers in Central Luzon. Sign up at admin.guma.one.
 
 For the price questions: answer with how many pesos per month you would pay for a GumaKart paid plan.

@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My problem is fake GCash screenshots and returned COD parcels, and with this link I still have to check my own GCash and book my own courier. My buyers already know how to send to my number, so this is one more thing for me and my helpers to watch, even if it is free.",
+  "objection": "My buyers are used to GCash to my number, so why add a link that still can't tell me if the payment is real? It even offers COD, which is where I get returned parcels.",
+  "would_change_my_mind": "If it automatically confirmed that the GCash money really arrived before the order is marked paid, working today and shown to me by another seller near me who uses it.",
+  "price_too_cheap": 49,
+  "price_cheap": 149,
+  "price_expensive": 399,
+  "price_too_expensive": 699
+}

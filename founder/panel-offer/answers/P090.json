@@ -1,0 +1,13 @@
+{
+  "id": "P090",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Most of my orders already come from Shopee and TikTok Shop, and they bring the buyers and handle payment and shipping. The few chat orders I get on the side are the ones with GCash screenshots, and this still leaves me checking those by hand and booking my own courier.",
+  "objection": "A shop link doesn't bring me buyers, and it doesn't fix the one thing that annoys me, which is checking GCash payments one by one. It's just one more place to keep stock and prices updated.",
+  "would_change_my_mind": "If the automatic GCash payment check were already working today and I could see it match a real payment to an order.",
+  "price_too_cheap": 49,
+  "price_cheap": 149,
+  "price_expensive": 299,
+  "price_too_expensive": 500
+}

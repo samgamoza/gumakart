@@ -1,0 +1,104 @@
+{
+ "n": 100,
+ "seed": 515332,
+ "customer": {
+  "business": "GumaKart (a shop link and seller console for Filipino social sellers). All money in Philippine pesos: income is yearly household income in pesos, prices are pesos.",
+  "target": "Filipino small sellers in Central Luzon who sell through Facebook, Instagram, TikTok or Messenger chat, run it from a phone, and get paid by GCash, Maya, bank transfer or COD",
+  "where": "Central Luzon, Philippines (Pampanga, Bulacan, Tarlac, Nueva Ecija), selling online",
+  "age": [
+   20,
+   52
+  ],
+  "segments": [
+   {
+    "name": "Side-hustle seller (sells part-time next to a job or school, under 30 orders a month)",
+    "share": 0.4,
+    "income": [
+     150000,
+     400000
+    ]
+   },
+   {
+    "name": "Home-based full-time seller (selling is the main household income, 30 to 150 orders a month)",
+    "share": 0.35,
+    "income": [
+     300000,
+     900000
+    ]
+   },
+   {
+    "name": "Small shop owner with a physical store or helpers, also selling online (150+ orders a month)",
+    "share": 0.2,
+    "income": [
+     800000,
+     2500000
+    ]
+   },
+   {
+    "name": "Live seller (sells mainly through Facebook or TikTok live sessions)",
+    "share": 0.05,
+    "income": [
+     300000,
+     1200000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "All by hand",
+    "share": 0.28,
+    "how": "Takes orders in Messenger, checks GCash screenshots by eye, books Lalamove or J&T from the courier app. Uses no seller tool."
+   },
+   {
+    "name": "Fee-shy",
+    "share": 0.18,
+    "how": "Avoids anything with a percentage fee; left or avoids Shopee and Lazada because of commissions."
+   },
+   {
+    "name": "Got burned by fake proof",
+    "share": 0.12,
+    "how": "Has shipped an order on a fake GCash screenshot or had COD parcels returned, and now asks for payment first."
+   },
+   {
+    "name": "Marketplace seller",
+    "share": 0.12,
+    "how": "Gets most orders through Shopee or TikTok Shop and uses social media on the side."
+   },
+   {
+    "name": "Tool tryer",
+    "share": 0.1,
+    "how": "Has tried Page365, Take App or a free store builder before and dropped it."
+   },
+   {
+    "name": "Asks other sellers first",
+    "share": 0.12,
+    "how": "Only tries a tool if someone in a seller Facebook group or a friend already uses it."
+   },
+   {
+    "name": "Busy and buried in chats",
+    "share": 0.08,
+    "how": "Answers 'magkano po?' and 'available pa?' all day and loses buyers who wait."
+   }
+  ],
+  "objections": [
+   "My buyers are used to GCash to my number; why add a link?",
+   "A 2.5% + ₱5 fee on top of the gateway fee eats my small margin",
+   "Is this legit? Who is Guma One, and will my money be safe?",
+   "My buyers won't trust a link they don't know; they want to chat",
+   "I don't have time to set up a shop and add all my products",
+   "I already use Shopee or TikTok Shop and they bring the buyers",
+   "Will the AI reply say something wrong to my customers?",
+   "Free now, but they will charge later"
+  ],
+  "habits": [
+   "you post products in your Facebook page and in local buy-and-sell groups",
+   "your phone is full of GCash payment screenshots you check by hand",
+   "you book Lalamove or a J&T drop-off for most orders",
+   "you sell mostly to buyers in Pampanga and nearby provinces",
+   "you are in two or three seller Facebook groups where people share tips",
+   "you go live on Facebook on weekend evenings",
+   "your mobile data is prepaid and you watch how much you use"
+  ]
+ },
+ "pitch": "GumaKart \"Done-for-You Shop Link\": send us your product photos and prices, and we build your shop page for you. Free.\n\n- Message us your photos and prices and a real person on our team loads your first 20 products. You check the page, place a practice order yourself, and only then share it. You don't type in anything.\n- When a buyer asks \"magkano po?\", send the link. They see the price, pick the item, fill in their address and choose COD or GCash/Maya straight to your own number. They can still chat with you, and you can keep selling your old way next to it.\n- Our written promise: COD and direct GCash/Maya orders have no GumaKart fee per order, and the Free plan stays free. The money goes straight to you and never passes through us.\n- What it doesn't do yet: you still check your own GCash before you confirm an order, and you still book your own courier. We are working on automatic payment checks and courier booking for a paid plan, Pro, at ₱199 a month. Pro is optional. The first 100 sellers get its first 3 months free when it opens, then ₱199 locked for 12 months.\n- If you don't like it after 30 days, tell us. We close the shop and send you your orders and customer list as a file. No contract, no card needed.\n- Made by Guma One Inc., a new Philippine company, testing now with sellers in Central Luzon. Sign up at admin.guma.one.\n\nFor the price questions: answer with how many pesos per month you would pay for a GumaKart paid plan."
+}

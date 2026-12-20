@@ -1,0 +1,13 @@
+{
+  "id": "P046",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I only have a few orders a week and I manage them fine in Messenger. Even with this link I still check the GCash screenshot myself and still book Lalamove or J&T myself, so the parts that eat my time stay the same.",
+  "objection": "My customers are used to chatting with me. If I send them a link from a new company I have never heard of, they might get confused or think it's a scam, and I'm the one who has to explain.",
+  "would_change_my_mind": "If it already checked the GCash payment and booked the courier for me, and a seller I know personally showed me it works with her own customers.",
+  "price_too_cheap": 29,
+  "price_cheap": 79,
+  "price_expensive": 199,
+  "price_too_expensive": 299
+}

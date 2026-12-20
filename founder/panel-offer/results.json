@@ -1,0 +1,154 @@
+{
+ "business": "GumaKart (a shop link and seller console for Filipino social sellers). All money in Philippine pesos: income is yearly household income in pesos, prices are pesos.",
+ "seed": 515332,
+ "dealt": 20,
+ "answered": 20,
+ "skipped": [],
+ "buys": 1,
+ "passes": 19,
+ "buy_rate": 0.05,
+ "by_segment": [
+  [
+   "Side-hustle seller (sells part-time next to a job or school, under 30 orders a month)",
+   7,
+   0.14285714285714285
+  ],
+  [
+   "Small shop owner with a physical store or helpers, also selling online (150+ orders a month)",
+   5,
+   0.0
+  ],
+  [
+   "Home-based full-time seller (selling is the main household income, 30 to 150 orders a month)",
+   7,
+   0.0
+  ],
+  [
+   "Live seller (sells mainly through Facebook or TikTok live sessions)",
+   1,
+   0.0
+  ]
+ ],
+ "by_behaviour": [
+  [
+   "Fee-shy",
+   5,
+   0.2
+  ],
+  [
+   "Got burned by fake proof",
+   3,
+   0.0
+  ],
+  [
+   "Marketplace seller",
+   2,
+   0.0
+  ],
+  [
+   "All by hand",
+   7,
+   0.0
+  ],
+  [
+   "Asks other sellers first",
+   2,
+   0.0
+  ],
+  [
+   "Tool tryer",
+   1,
+   0.0
+  ]
+ ],
+ "by_income": [
+  [
+   "under $388,000",
+   6,
+   0.16666666666666666
+  ],
+  [
+   "$799,000 and up",
+   7,
+   0.0
+  ],
+  [
+   "$388,000 to $799,000",
+   7,
+   0.0
+  ]
+ ],
+ "why_not": [
+  [
+   "need",
+   7,
+   [
+    "My problem is fake GCash screenshots and returned COD parcels, and with this link I still have to check my own GCash and book my own courier. My buyers already know how to send to my number, so this is one more thing for me and my helpers to watch, even if it is free.",
+    "Most of my orders come from Shopee and TikTok Shop, where the buyers, payment and courier pickup are already handled. This is free, but it brings me no new buyers, and for my few chat orders I would still check GCash and book the courier myself."
+   ],
+   [
+    "P014",
+    "P021"
+   ]
+  ],
+  [
+   "habit",
+   6,
+   [
+    "My buyers comment on my live, I message them the total, and they GCash straight to my number. No fee is good, but I would still check GCash and book the courier myself, so the link just adds a step for them.",
+    "I only have a few orders a week and I manage them fine in Messenger. Even with this link I still check the GCash screenshot myself and still book Lalamove or J&T myself, so the parts that eat my time stay the same."
+   ],
+   [
+    "P020",
+    "P046"
+   ]
+  ],
+  [
+   "trust",
+   6,
+   [
+    "I've never heard of Guma One, and they want my photos, my GCash number and my buyers' addresses on their page. I only have a few orders a week and Messenger handles that, so I'd scroll past and wait until someone I know has used it.",
+    "It's free, but I haven't seen anyone in my seller groups using it, and I don't try a tool until another seller tells me it's okay. With under 30 orders a month I can still answer every 'magkano po' myself in chat."
+   ],
+   [
+    "P024",
+    "P025"
+   ]
+  ]
+ ],
+ "why_yes": [
+  [
+   "price",
+   1,
+   [
+    "I left Shopee and Lazada because of commissions, and here COD and GCash to my own number have no fee per order, in writing. It's free, they load the products for me, and I can keep selling in chat, so I'd try it with a few items. I would not pay for Pro at my volume."
+   ],
+   [
+    "P066"
+   ]
+  ]
+ ],
+ "flip": [
+  "If it automatically confirmed that the GCash money really arrived before the order is marked paid, working today and shown to me by another seller near me who uses it.",
+  "If it matched GCash payments to orders automatically after my weekend live, still with no percentage fee, so I stop checking screenshots one by one.",
+  "If payment checking and courier booking were already automatic, so a chat order is as little work as a Shopee order, still with no per-order fee.",
+  "A seller I personally know in Pampanga showing me her own working shop link and telling me she has used it for a few months with her GCash money coming in with no problem.",
+  "A seller I know from my Facebook groups showing me real orders that came through her link, and saying her buyers didn't get scared of it.",
+  "A shop owner I know here in Pampanga who has used it for a few months and tells me the money really goes straight to her and no fee ever showed up.",
+  "If it automatically confirmed that the GCash or Maya payment really came in before the order is marked paid, working now and not 'coming soon', and another seller I know in Pampanga was already using it.",
+  "The automatic GCash payment check and courier booking actually working, with a seller from my Facebook group saying they use it every day without problems.",
+  "If it already checked the GCash payment and booked the courier for me, and a seller I know personally showed me it works with her own customers.",
+  "Seeing a small seller in one of my Facebook groups show that her regular buyers really do order through the link and it saves her time in chat.",
+  "If the GCash checking and courier booking were already working, and I could see a shop like mine whose live buyers really order through the link.",
+  "Show me the automatic payment check already working, catching a fake GCash screenshot for a real seller like me.",
+  "If the automatic GCash payment check and courier booking were already working, and I could see another seller with as many orders as mine using it.",
+  "Seeing another live seller in my Facebook group use it for a real live, with mine orders going into the link and payments checked automatically, and still no percentage fee.",
+  "If it already matched GCash payments to orders automatically and booked the courier, so my Sunday night after a live was mostly done for me.",
+  "A seller I know, or someone in my Facebook group, showing real orders from their own link and confirming there really is no fee taken.",
+  "Show me a shop like mine in Pampanga or Bulacan whose Messenger buyers really order through the link, with the GCash checking and courier booking already working.",
+  "If the automatic GCash payment check were already working today and I could see it match a real payment to an order.",
+  "Show me a seller near me with the same kind of buyers whose customers really finish orders through the link, with payment checking and courier booking already working."
+ ],
+ "purchases_first_month_per_buyer": 1.0,
+ "price_answers": 20
+}
