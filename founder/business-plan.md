@@ -767,10 +767,348 @@ Hook 10 can only be used once a pilot has real numbers and has agreed in writing
 
 Next: `/founder-brand`, then `/founder-launch`.
 
-## Not done yet
+## Brand
 
-- Brand: run /founder-brand
-- Operations: run /founder-ops
-- Launch plan: run /founder-launch
+20 December 2026. Built from the positioning in `marketing.md`, the panel, the competitor map and the design system already in the repo (`DESIGN.md`). Not legal advice on trademarks.
+
+**What this is.** GumaKart already has a name, a logo, colours and type, and they are live. This section does not replace any of them. It checks the name, fills the gaps (promise, tagline, voice, first touchpoints) and lists what to fix.
+
+### 1. The name
+
+**Keep "GumaKart".** It is live on the site, the logo and the code, and nothing in the panel was about the name. Sellers who passed said they had never heard of *Guma One*, which is a problem of being unknown, not of the name. Ten new candidates were not drawn up, because renaming a live product would cost more than it could gain here.
+
+| Question | Answer |
+| --- | --- |
+| What it says | "Kart" says shopping. "Guma" ties it to Guma One and the other Guma apps |
+| Out loud | Four clear syllables, easy in Tagalog and English |
+| On a sign or app icon | The mark works small; the full word is long for a 32px icon, so use the mark alone there |
+| Risk 1 | People will type "gumacart" with a C |
+| Risk 2 | It is written two ways today: "GumaKart" and "Guma Kart". Pick **GumaKart**, one word |
+| Risk 3 | "Guma" means rubber or tyre in several languages. Low risk in the Philippines; check before selling abroad |
+
+**Checks only you can finish.** These are public searches. A trademark lawyer confirms them, and nothing is registered until you register it.
+
+- **Trademark (Philippines):** search "GumaKart", "Guma Kart", "Guma" and "Gumacart" at the Intellectual Property Office of the Philippines ([ipophil.gov.ph](https://www.ipophil.gov.ph)) and in WIPO's Global Brand Database ([branddb.wipo.int](https://branddb.wipo.int)), filtered to the Philippines. Classes to check: 9 (software), 35 (online selling and advertising services) and 42 (software as a service). Add 36 for GumaPay (payments) and 39 for BayanGo (delivery). I did not run these searches.
+- **Domains:** `guma.one` is yours and in use. `gumakart.com` has no DNS records, which often means it is unregistered; confirm at a registrar. `gumakart.ph` and `gumakart.com.ph` could not be checked this way, because .ph answers for every name, real or not. If they are free, consider registering `gumakart.com`, `gumakart.ph` and the `gumacart` spellings, and pointing them at kart.guma.one.
+- **Handles:** check @gumakart on Facebook, Instagram, TikTok and YouTube. Not checked here.
+- **Confusion:** no competitor in `competitors.md` has a similar name (Page365, Take App, Prosperna, Shopify, PayMongo, HitPay).
+
+### 2. Promise, tagline and voice
+
+**The promise.** Your buyer sees your price and orders in one link, and the money goes straight to you.
+
+It holds today. It does not promise payment checking, rider booking or more buyers.
+
+**Tagline, three options**
+1. **"Isang link, sagot na ang 'magkano po?'"** *(Recommended. It is the positioning in the seller's own words.)*
+2. "Sell from your posts. Skip the chat chaos." *(On the landing page today; keep it for English.)*
+3. "Presyo, order, bayad: isang link lang."
+
+**Voice**
+
+| The voice is | Do | Don't |
+| --- | --- | --- |
+| Plain | Short sentences in Taglish or English. Say what happens next | Tech words such as "platform", "ecosystem", "operating system" |
+| Malapit, like a fellow seller | "po", first names, the seller's own words ("suki", "magkano po?") | Corporate distance, or forced slang |
+| Honest | Say what works today and what is coming. Put "Sample" on sample screens | "Automatic", "guaranteed", "no more fake screenshots", any count or result that is not real |
+
+**Before and after** (one line from `pitch.md`)
+
+- Before: "They see the price, pick the item, fill in their address and choose COD or GCash/Maya straight to your own number."
+- After: "Kita agad ng buyer ang presyo. Pipili siya, ilalagay ang address, tapos COD o GCash diretso sa number mo."
+
+### 3. The look (as built)
+
+Source: `DESIGN.md`. Contrast figures were calculated for this section.
+
+| Colour | Hex | Job | Contrast |
+| --- | --- | --- | --- |
+| Emerald (brand) | #0d9668 | Buttons, links, the logo | White text on it: 3.76 to 1. Fails AA for small text |
+| Emerald deep | #047857 | Accent text on white, start of the button gradient | White on it: 5.48. On the canvas: 5.37. Passes AA |
+| Ink | #0e1b16 | Body text | On the canvas (#fbfdfc): 17.32. Passes |
+| Amber (small accent) | #f59f0a | Highlights and charts only | Ink on it: 8.28, passes. White on it or amber text on white: 2.14, fails |
+
+**One thing to fix.** White text on plain emerald (#0d9668) is 3.76 to 1, under the 4.5 that AA asks for small text. The button gradient starts on the darker #047857, which passes, but it runs through lighter emerald in the middle. Check primary buttons and any small white-on-emerald text, and move them to #047857 where they fall short.
+
+**Type.** Bricolage Grotesque for headings and big numbers; Plus Jakarta Sans for everything else. Both come from Google Fonts under the SIL Open Font License, loaded through `next/font`, so there is nothing to license.
+
+**Logo.** The mark and wordmark exist (`apps/web/public/brand/`). No new logo is briefed. Rules: use the mark alone at 32px; keep it emerald on light or white on dark; never the old Guma One logo; leave each seller's own shop branding alone.
+
+### 4. The first five things a seller or buyer sees
+
+| Touchpoint | What it must do | State today |
+| --- | --- | --- |
+| The homepage, kart.guma.one | Say the promise in one line, show what works today, mark what is coming | Live. Claims corrected on 20 December 2026 |
+| The link preview in Messenger (the "packaging") | Show the shop's name and photo first, so the buyer sees the seller, not a strange company | Not checked. Open a shop link in Messenger and look |
+| The order confirmation and "Paid" message | Thank the buyer in the seller's voice, with the order number and what happens next | The "Paid" chat message is built; chat sending waits on Meta |
+| The first post | A real shop being set up from a seller's photos, with permission. No claims | Not written; see `marketing.md` |
+| The reply to the first complaint | Say sorry once, say what happened in plain words, say what you will do and by when. Never blame the seller or the buyer | Not written. Draft: "Pasensya na po. Ito ang nangyari: … Aayusin namin ito bago mag-…, at babalikan ko kayo." |
+
+### 5. To do
+
+1. Run the trademark, domain and handle checks in section 1.
+2. Use "GumaKart" as one word everywhere.
+3. Fix small white-on-emerald text that falls under 4.5 to 1.
+4. Update one line in `DESIGN.md`: it says payments are explained as "GumaPay checking each payment". That no longer matches the corrected site, which says GumaPay helps the seller check.
+5. Look at a shop link's preview in Messenger.
+
+Next: `/founder-ops`, then `/founder-launch`.
+
+## Operations
+
+20 December 2026, for the Philippines (Central Luzon pilot). Built from the offer, the CFO numbers, the marketing plan and the repo's own go-live notes. Prices found online are linked at the end; several come from comparison sites, not the supplier's own page, and are marked. Rules differ by place and change: confirm each permit with the authority or a professional. Not legal, tax or financial advice.
+
+**The short version.** GumaKart is software run by one person today. Operations here means: keeping three sites up, setting up pilot shops by hand, answering sellers, and clearing the list of accounts and registrations that most features are waiting on. That list (section 6) is the real blocker, more than code.
+
+### 1. What has to happen every day
+
+Steps a seller or buyer sees are marked **(seen)**.
+
+1. Check the three sites load and the ops health page shows no new errors.
+2. Read new seller messages and reply the same day **(seen)**.
+3. Set up any shop whose photos and prices arrived: load products, place a practice order with the seller **(seen)**.
+4. Look at yesterday's orders across pilot shops: any stuck unpaid, or paid and not shipped? Message the seller **(seen)**.
+5. Fix the top problem a seller named; deploy if needed.
+6. Note the day's numbers: sellers talked to, shops live, orders through links.
+
+Once the pieces are connected, GumaKart does these without you: order updates to buyers, payment-check hints for the seller, tracking updates, review requests.
+
+### 2. Suppliers
+
+| Need | Supplier | Published price | Notes |
+| --- | --- | --- | --- |
+| Hosting for the three sites and the engine | Cloudflare Workers Paid | US$5 a month per account, including 10 million requests | In use. Source: Cloudflare's pricing page |
+| Database | Neon | Not confirmed here | In use. Check the plan and its restore window in the Neon console |
+| SMS | Semaphore | About ₱0.50 a message before VAT (comparison sites, not Semaphore's own page) | Not connected on the live site. PhilSMS is listed at about ₱0.35 as an alternative |
+| Email | Resend | Not confirmed here | Connected on the live admin site |
+| Online payments | PayMongo | GCash 2.23%, QR Ph 1.34%, before 12% VAT on the fee; no monthly fee | On hold until business and BIR registration |
+| Parcel tracking | 17TRACK | Sold as prepaid quota valid 12 months; no public per-number price found | The repo's notes say new accounts get 200 free numbers. Not connected |
+| Rider booking | Lalamove, Grab, BayanGo | By quote, per delivery; the seller or buyer pays the fare | No keys on the live site. BayanGo's backend is not hosted yet |
+| Parcel booking (J&T, LBC, Flash) | J&T business account, or a multi-courier aggregator | Quote only | Not built; needs an account and API documents first |
+| AI (replies, screenshot checks) | The GPU bridge, with a cloud model as backup | Not confirmed here | Bridge keys are on the live admin site. No cloud AI key was found there |
+
+**For the CFO to re-run.** Two inputs in `numbers.json` leave out VAT. Gateway fee: 2.23% plus VAT is about 2.50%, so ₱4.97 instead of ₱4.44. SMS: ₱0.50 plus VAT is ₱0.56, so ₱16.80 instead of ₱15.00 for 30 messages. Together that lowers what each paying seller leaves from ₱172.06 to about ₱169.73. `numbers.json` was not changed; the SMS and VAT figures should be confirmed on the suppliers' own pages first.
+
+### 3. People
+
+**Today: one person, unpaid.**
+
+| Work | Slow first month (10 pilots) | At the goal (1,000 paying sellers) |
+| --- | --- | --- |
+| Shop setup | About 10 hours in total, at 1 hour a shop (assumption from `offer.md`) | About 1,000 hours across the year; needs a helper or a self-serve import |
+| Seller support | Under 1 hour a day (estimate) | Unknown. No pilot data yet; measure messages per seller per week in the pilot |
+| Visits and outreach | About 30 conversations in the month | A tested channel, not visits alone |
+| Building and fixing | The rest of the week | The same |
+
+**Wage reference.** The confirmed daily minimum for non-agriculture work in Pampanga is ₱600, from 16 April 2026. One report describes a rise to ₱645 around the end of December 2026; it was not confirmed, so check the regional wage board. At ₱600 for 26 days, a full-time helper costs about ₱15,600 a month before the employer's share of SSS, PhilHealth and Pag-IBIG and 13th-month pay. The CFO's what-if used ₱30,000. Ask an accountant for the full cost.
+
+### 4. Routines
+
+**A. Morning check (10 minutes)**
+1. Open kart.guma.one, admin.guma.one/login and ops.guma.one/login.
+2. Open ops → System health. Any new error: note it.
+3. Read seller messages. Reply to each today.
+
+**B. Setting up a pilot shop**
+1. Get photos, prices and stock by Messenger. Ask for the pickup address and the GCash or Maya number.
+2. Create the shop; load up to 20 products with the seller's own words.
+3. Send the link to the seller. Ask them to place one practice order on their own phone.
+4. Fix what confused them. Cancel the practice order.
+5. Agree where they will share the link first. Check back in 2 days.
+
+**C. "The buyer says they paid; the seller sees no money"**
+1. The seller checks their own GCash or Maya app, not the screenshot.
+2. If the money is there, the seller confirms the order.
+3. If not, the seller asks the buyer for the reference number and waits. The order stays unpaid.
+4. Never tell a buyer their payment is fake. Say it has not arrived yet.
+5. GumaKart never holds or moves the money, and does not refund. Say so plainly.
+
+**D. A complaint**
+1. Reply the same day. Say sorry once.
+2. Say what happened in plain words, what you will do, and by when.
+3. Do it. Tell them when it is done.
+4. Write it down: what broke, and what would stop it happening again.
+
+**E. Putting a change live**
+1. Run the tests. If there is a new database migration, apply it to the live database first; the deploy refuses otherwise.
+2. Push. The deploy takes about 5 minutes and updates all three sites.
+3. Check the three sites load, and the page you changed.
+4. If something is wrong, redeploy the previous version.
+
+**F. Weekly (30 minutes)**
+1. Count the three numbers in `marketing.md`.
+2. Check spend against the ₱7,500 budget and the services bills.
+3. Once a quarter: the restore drill in `docs/RUNBOOK-BACKUPS.md`. It has never been recorded as done; do the first one before the pilot starts.
+
+### 5. Tools
+
+Already in place: GumaKart itself (shops, orders, seller console), Cloudflare, Neon, GitHub with a deploy that checks before it ships, Resend.
+
+Still to choose: bookkeeping. Ask your accountant which tool they work with before picking one. Until then, a spreadsheet of money in and out is enough for a business with no revenue yet.
+
+### 6. Accounts, registrations and permits
+
+| Item | Why | Where to confirm | State |
+| --- | --- | --- | --- |
+| Business registration for Guma One Inc. | Needed to bill sellers and open gateway accounts | SEC, [sec.gov.ph](https://www.sec.gov.ph) | The go-live notes say "waiting on" |
+| BIR registration and invoicing | Needed before charging ₱199 | BIR, [bir.gov.ph](https://www.bir.gov.ph) | Waiting |
+| Mayor's or business permit, barangay clearance | Usual for any business address | Your city hall | Not recorded |
+| Data privacy: privacy notice, a named data protection officer, registration if required | GumaKart stores buyers' names, numbers and addresses | National Privacy Commission, [privacy.gov.ph](https://privacy.gov.ph) | Privacy and terms pages exist on the site; registration not recorded |
+| Internet Transactions Act (RA 11967) duties for online platforms | GumaKart hosts other people's shops | DTI, [dti.gov.ph](https://www.dti.gov.ph) | The README flags it; not done |
+| Whether payment checking needs a BSP licence | GumaKart never holds money, but confirm | BSP, [bsp.gov.ph](https://www.bsp.gov.ph), with a lawyer | Review pending, per your earlier decision |
+| Meta business verification and app review | Chat replies on Messenger, Instagram and WhatsApp | Meta Business settings | Pending |
+| SMS sender name | So texts show "GUMAKART" | Semaphore | Not done |
+| Employer registrations (SSS, PhilHealth, Pag-IBIG) | Only when you hire | Each agency | Not needed yet |
+| Insurance | Optional; ask a broker about cyber and liability cover | A licensed broker | Not looked at |
+
+### 7. Risks
+
+| # | What goes wrong | How likely | How bad | The plan |
+| --- | --- | --- | --- | --- |
+| 1 | You are sick or away; nobody else can run it | Medium | High | Write routines A to E down (this file). Keep access details in a password manager someone you trust can open |
+| 2 | Nobody pays for Pro | High, per the panel | High | Pilots before ads; test GumaPay on real statements; keep costs near zero until proof |
+| 3 | A buyer pays, the money does not arrive, and the seller blames GumaKart | Medium | High | Routine C. The site now says the seller checks the money |
+| 4 | A site or the database goes down | Low to medium | High | Morning check, ops health page, the backup runbook; do the first restore drill |
+| 5 | A change breaks the live site | Medium | Medium | Routine E. The deploy's checks, and redeploying the last version |
+| 6 | Meta rejects or delays app review | Medium | Medium | Sellers paste links by hand meanwhile; the shop link does not depend on Meta |
+| 7 | A registration or licence turns out to be required and missing | Medium | High | Section 6, with a lawyer and an accountant, before charging anyone |
+| 8 | A leak of buyers' personal data | Low | Very high | Keep secrets out of chats and files; reset the exposed test-database password; never copy the live database to a laptop |
+| 9 | SMS or AI costs grow faster than revenue | Medium | Medium | Caps per shop already exist for AI checks; set an SMS cap and watch the weekly bill |
+| 10 | A copycat with more reach (Meta, Page365, a payment gateway) | Medium | Medium | Win a small area first with real sellers; the payment check on the seller's own account is the part to protect |
+
+### Open questions
+
+- Which Neon and Resend plans are in use, and what do they cost?
+- Semaphore's own price and credit rules.
+- How many support messages does one seller send a week? (Measure in the pilot.)
+- Does checking payments need any BSP registration?
+- Which two couriers do pilot sellers use most?
+
+### Sources
+
+- [Cloudflare Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)
+- [Philippines SMS pricing comparison, sent.dm](https://sent.dm/en/resources/sms-pricing/philippines-sms-pricing)
+- [PayMongo pricing](https://paymongo.com/pricing) and [HitPay's fee comparison](https://hitpayapp.com/ph/payment-gateway-fees-philippines)
+- [17TRACK on tracking API pricing models](https://www.17track.net/en/blog/tracking-api-pricing-models-explained-per-call-vs-per-shipment-how-to-estimate-your-real-cost)
+- [Grant Thornton: minimum wage increase in Region III](https://www.grantthornton.com.ph/technical-alerts/outsourcing-alert/2025/minimum-wage-increase-in-region-iii-central-luzon/) and [SunStar: wage hike from 16 April](https://www.sunstar.com.ph/pampanga/another-p40-wage-hike-in-cl-starts-on-april-16)
+- [People Matters: the unconfirmed ₱645 report](https://sea.peoplemattersglobal.com/news/economy-policy/central-luzon-minimum-wage-hike-to-benefit-920000-workers-from-december-30-53946)
+
+Next: `/founder-launch`.
+
+## Launch plan
+
+20 December 2026. Built from the marketing plan, the operations section, the CFO numbers and the offer re-test. The panel is simulated sellers; this plan exists to replace it with real ones. Not legal or financial advice.
+
+**Two launches, not one.**
+- **The pilot start: Monday 11 January 2027.** Ten sellers, set up by hand, on the free shop link. This is the real-world test.
+- **Opening Pro at ₱199: no date yet.** It opens when the gate in section 5 is met. The CFO model assumed month 4 (April 2027); treat that as the earliest, not a promise.
+
+One mismatch to settle: `pricing.md` ends the founding-seller offer on 31 March 2027, but Pro is not expected to open before April. Move the end date or drop it.
+
+### 1. The test before any spending
+
+**The test.** A subscription is normally tested with a founding-member offer paid up front. GumaKart cannot take payment yet (business and BIR registration are pending and billing is off), so the test is the nearest honest thing: ten pilot sellers on the free link, then a written reservation for Pro at ₱199 with no deposit.
+
+**Success lines, written before it runs**
+
+| Question | Success | What the panel said |
+| --- | --- | --- |
+| Will sellers try it? | At least 10 of about 30 sellers you talk to agree to a setup | 21 of 100 would sign up (a ceiling) |
+| Do their buyers use the link? | At least 5 of 10 shops get a real order through the link within 14 days | Sellers feared buyers would ignore it |
+| Do they keep using it? | At least 5 of 10 still share the link on day 30 | Not measured |
+| Would they pay? | At least 3 of 10 reserve Pro at ₱199 in writing, naming what they would pay for | 0 of 100 would pay |
+
+If real sellers fall well short, trust them over the panel: go back to `/founder-offer` or `/founder-pricing`. If nobody reserves Pro, payment checking and courier booking are the product, and the price waits for them.
+
+### 2. The countdown
+
+Owner is Sam unless stated. **Bold** tasks are the critical path: if they slip, the date they feed slips.
+
+**Week of 21 December**
+
+| Task | By | Feeds |
+| --- | --- | --- |
+| **Ask one or two sellers for a real GCash or Maya statement export, with buyers' details removed** | Sat 26 Dec | Pro |
+| **Call an accountant: what Guma One Inc. needs before it can bill ₱199 (SEC, BIR, permits), and how long each takes** | Wed 23 Dec | Pro |
+| Run the first database restore drill and record it (`docs/RUNBOOK-BACKUPS.md`) | Sat 26 Dec | Pilot |
+| Reset the exposed test-database password | Tue 22 Dec | Safety |
+| Open a 17TRACK account and add its key; then ask Claude to test one real J&T waybill | Sat 26 Dec | Pilot, nice to have |
+| Trademark, domain and handle checks from `brand.md` | Sat 26 Dec | Brand |
+
+**Week of 28 December** (marketing calendar, L-14 to L-8)
+
+| Task | By |
+| --- | --- |
+| **List 30 full-time chat sellers you can reach in Pampanga** | Mon 28 Dec |
+| Walk your own demo shop on a phone, with a practice order. Note anything confusing | Tue 29 Dec |
+| Write the one-message pitch and the setup steps (routine B in `ops.md`) | Wed 30 Dec |
+| Look at a shop link's preview in Messenger; fix it if it shows GumaKart before the seller | Wed 30 Dec |
+| **Message the first 10 sellers, one by one** | Sat 2 Jan |
+
+**Week of 4 January** (L-7 to L-1)
+
+| Task | By |
+| --- | --- |
+| Message the next 10 sellers | Mon 4 Jan |
+| **Visit or call those who replied; collect photos, prices, pickup address** | Thu 7 Jan |
+| **Soft open: build the first 2 shops with the friendliest sellers; each places a practice order** | Thu 7 Jan |
+| Build shops 3 to 5 | Fri 8 Jan |
+| Fix whatever the soft open showed. No other changes go live after Saturday | Sat 9 Jan |
+| Ask a lawyer: data privacy registration, Internet Transactions Act duties, and whether payment checking needs anything from the BSP | Fri 8 Jan |
+
+**In parallel, no fixed date (they gate Pro, not the pilot)**
+- **Business and BIR registration**, on the accountant's timeline.
+- **Meta business verification and app review**, then the Meta keys on the live site.
+- **One courier live**: apply for Lalamove API access, or host BayanGo's backend.
+- **GumaPay against the real statement files**, once they arrive (Claude, when asked).
+
+### 3. Launch day: Monday 11 January 2027
+
+| Time | What | If it breaks |
+| --- | --- | --- |
+| 8:00 | Morning check: the three sites and the ops health page | Site down: redeploy the last version; tell the five sellers to hold |
+| 8:30 | Open each of the five shops on a phone; place and cancel one practice order each | A shop is wrong: fix it before that seller shares |
+| 9:30 | Message each seller: "Ready na po. Share n'yo na ang link sa suki n'yo." Help write their own post (hook 7) | A seller got cold feet: don't push; ask what worries them and write it down |
+| 10:00 to 12:00 | Stay reachable. Watch orders come in | A buyer is confused: ask the seller for a screenshot of where they stopped |
+| 13:00 | Call or message each seller: any buyer questions? | |
+| 15:00 | Fix the top problem if it is small. Otherwise note it for Wednesday | Don't deploy anything large today |
+| 18:00 | Evening, when buyers are online: check orders again; answer sellers | A "paid but no money" case: routine C in `ops.md` |
+| 20:00 | Write down the day: shops live, links shared, orders, problems | |
+
+There is no public announcement and no opening offer today. Tell pilots about the founding price in person only once it is approved.
+
+### 4. The first 30 days
+
+**Each week, count**
+
+| Number | Change something if |
+| --- | --- |
+| Sellers who agreed to a setup, out of those you talked to | Under 1 in 5 after 15 conversations |
+| Shops with a real order through the link | Under half by day 14 |
+| Orders through the link per shop, against their chat orders | Flat or falling in week 2 |
+| Seller messages to you per shop per week | Rising week on week: the product is confusing, or you need help sooner than planned |
+| Spend against ₱7,500 | Over by day 20 |
+
+Paying sellers against break-even (62) is not tracked yet: nobody can pay in the pilot. Reservations stand in for it.
+
+**Reviews**
+
+- **Day 7, Mon 18 Jan.** How many shops are live? Where did buyers stop? What one thing do sellers ask for most?
+- **Day 14, Mon 25 Jan.** Did half the shops get a real order? Go on, change, or stop? Ask each pilot for two names.
+- **Day 30, Wed 10 Feb.** How many still share the link? Offer the Pro reservation. How many took it, and what did they say they would pay for? Has anyone agreed in writing to have their real numbers shown?
+
+### 5. The gate for opening Pro, ads and agents
+
+All of these, not some:
+
+1. At least 5 of 10 pilots still use the link after 30 days.
+2. At least 3 reserved Pro at ₱199.
+3. GumaPay reads a real GCash or Maya export, or one courier books from an order, for those pilots.
+4. Guma One Inc. can legally bill, and the lawyer's questions are answered.
+5. One pilot has agreed in writing to show real numbers.
+
+Then set Pro's date, re-run `/founder-consumer` with the real proof in the pitch, and re-run `/founder-plan`.
+
+Next: `/founder-plan` compiles everything.
 
 _The panel is simulated buyers and the numbers are projections from your inputs. Confirm demand with real customers and costs with real quotes before you spend. Not financial, legal or tax advice._
