@@ -222,8 +222,8 @@ function ForSellers() {
       body: "Your shop lives at kart.guma.one/yourshop. Paste it in your bio, posts and replies.",
     },
     {
-      title: "GumaPay checks every payment.",
-      body: "Buyers pay your GCash, Maya or GoTyme. GumaPay checks their screenshot against the order, no gateway needed. You confirm in one tap.",
+      title: "GumaPay helps you check payments.",
+      body: "Buyers pay your own GCash, Maya or GoTyme, no gateway needed. GumaPay compares their screenshot with the order and points out what doesn't match. You check the money arrived, then confirm in one tap.",
       tag: "Rolling out",
     },
     {
@@ -231,8 +231,8 @@ function ForSellers() {
       body: "Orders land in your seller console, not buried in chats: who bought, what, how they paid.",
     },
     {
-      title: "Riders book themselves.",
-      body: "Once an order is paid, GumaKart books a BayanGo rider for you. If BayanGo can't take it within 10 minutes, Lalamove or Grab picks it up instead. More courier apps, like Angkas and J&T, are being added.",
+      title: "Rider booking from the order.",
+      body: "Today, you book your own rider and add the details to the order. Next, GumaKart will book a BayanGo rider once an order is paid, with Lalamove or Grab as backup.",
       tag: "Coming soon",
     },
   ];

@@ -138,13 +138,13 @@ export function PaymentCheck() {
             </li>
             <li>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h3 className="text-lg font-semibold">GumaPay checks every screenshot.</h3>
+                <h3 className="text-lg font-semibold">GumaPay helps you check screenshots.</h3>
                 <StatusTag status="rolling" dark />
               </div>
               <p className="mt-1.5 leading-relaxed text-white/65">
-                GumaPay reads the buyer&apos;s screenshot and matches the amount, reference number and the account it was
-                sent to against your GCash, Maya or GoTyme and the order. No payment gateway needed. You still make the
-                call.
+                GumaPay reads the buyer&apos;s screenshot and compares the amount, reference number and receiving account
+                with the order. It can&apos;t prove a screenshot is real, so check that the money reached your GCash, Maya
+                or GoTyme before you confirm.
               </p>
             </li>
             <li>
