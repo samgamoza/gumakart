@@ -15,6 +15,6 @@ GumaKart's AI and messaging backend on Cloudflare Workers, imported from GumaCha
 ```bash
 pnpm --filter @gumakart/gumachat-engine typecheck
 pnpm --filter @gumakart/gumachat-engine test
-# local run against a test database:
-#   CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://... pnpm --filter @gumakart/gumachat-engine dev
+# local run against a Neon test branch (never the repo .env, which is production):
+#   set ENGINE_LOCAL_DATABASE_URL in .dev.vars, then pnpm --filter @gumakart/gumachat-engine dev:local
 ```

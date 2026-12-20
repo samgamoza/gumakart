@@ -1201,6 +1201,7 @@ export {
 
 // AI suite Phases 4 + 5: segments, broadcasts, BayanGo review loop, Printair milestones.
 export * from "./queries/ai-suite-growth";
+export * from "./queries/chat-engine";
 
 // Phase 35a: payment screenshot pre-check (compare in code; queue, results, reference reuse).
 export * from "./types/payment-proof";

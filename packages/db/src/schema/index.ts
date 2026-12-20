@@ -3325,6 +3325,20 @@ export const shipmentEvents = pgTable(
   ]
 );
 
+// ─── GumaChat engine slice 3 (migration 0063, docs/GUMACHAT-ENGINE-SPEC.md) ─────
+
+/**
+ * Which backend answers a shop's chats: GumaKart admin (default, also when there is no row) or
+ * the GumaChat engine. Its own table, so no existing query on ai_suite_settings depends on it.
+ */
+export const chatEngineSettings = pgTable("chat_engine_settings", {
+  tenantId: uuid("tenant_id")
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: "cascade" }),
+  engine: varchar("engine", { length: 10 }).$type<"admin" | "engine">().default("admin").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 // ─── Phase 36: GumaPay (own Postgres schema `gumapay`, migration 0058+) ─────
 
 export * from "./gumapay";

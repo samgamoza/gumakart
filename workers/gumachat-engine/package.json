@@ -9,10 +9,12 @@
     "dev:local": "node scripts/dev-local.mjs",
     "deploy": "node scripts/deploy-guard.mjs && wrangler deploy",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/lib/mode.test.ts src/db-context.test.ts src/app.test.ts src/webhooks.test.ts"
+    "test": "tsx --test src/lib/mode.test.ts src/db-context.test.ts src/app.test.ts src/webhooks.test.ts src/intake.test.ts src/consumer.test.ts"
   },
   "dependencies": {
+    "@gumakart/chat-runner": "workspace:*",
     "@gumakart/db": "workspace:*",
+    "@gumakart/services": "workspace:*",
     "drizzle-orm": "^0.38.3",
     "hono": "^4.12.27"
   },

@@ -38,7 +38,5 @@ export function denialResponse(reason: keyof typeof DENIAL_MESSAGE): NextRespons
   return NextResponse.json({ ok: false, code: reason, error: DENIAL_MESSAGE[reason], upgradeRequired: reason !== "out_of_credits" && reason !== "no_entitlements" }, { status: 402 });
 }
 
-/** Comment-to-DM triggers: Starter and up (Free shops can still save the post). */
-export function canAttachTrigger(subscriptionPlan: string | null | undefined): boolean {
-  return getAiSuiteTier(subscriptionPlan).legacyFeaturePlan !== "free";
-}
+// Comment-to-DM triggers: Starter and up. Shared with the GumaChat engine.
+export { canAttachTrigger } from "@gumakart/chat-runner";

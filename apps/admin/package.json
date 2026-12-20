@@ -15,6 +15,7 @@
   "dependencies": {
     "@gumakart/ai": "workspace:*",
     "@gumakart/auth": "workspace:*",
+    "@gumakart/chat-runner": "workspace:*",
     "@gumakart/db": "workspace:*",
     "@gumakart/events": "workspace:*",
     "@gumakart/gumapay": "workspace:*",

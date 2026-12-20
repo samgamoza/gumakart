@@ -1,34 +1,11 @@
 import { NextResponse } from "next/server";
-import { InboxError, withChannelRef, type SalesChannel } from "@gumakart/db";
+import { InboxError } from "@gumakart/db";
 import { ApiAuthError } from "@/lib/api-auth";
-import { storefrontBaseUrl } from "@/lib/utils";
 
 /** Phase 13 helpers shared by the inbox and channel routes. */
 
-const base = () => storefrontBaseUrl.replace(/\/$/, "");
-
-/** Public product page, tagged with the channel (and the chat it was sent in). */
-export function productShareUrl(shopSlug: string, productSlug: string, channel: SalesChannel, threadId?: string | null): string {
-  const url = withChannelRef(`${base()}/${shopSlug}/products/${encodeURIComponent(productSlug)}`, channel);
-  return threadId ? `${url}&th=${threadId}` : url;
-}
-
-export function checkoutLinkShareUrl(code: string, channel: SalesChannel, threadId?: string | null): string {
-  const url = withChannelRef(`${base()}/c/${encodeURIComponent(code)}`, channel);
-  return threadId ? `${url}&th=${threadId}` : url;
-}
-
-export function shopShareUrl(shopSlug: string, channel: SalesChannel): string {
-  return withChannelRef(`${base()}/${shopSlug}`, channel);
-}
-
-/** Meta fetches card images itself: they must be public absolute URLs. */
-export function publicImageUrl(url: string | null): string | null {
-  if (!url) return null;
-  if (/^https:\/\//i.test(url)) return url;
-  if (url.startsWith("/") && /^https:\/\//i.test(base())) return `${base()}${url}`;
-  return null;
-}
+// Chat links are built in @gumakart/chat-runner so admin and the GumaChat engine send the same ones.
+export { checkoutLinkShareUrl, productShareUrl, publicImageUrl, shopShareUrl } from "@gumakart/chat-runner";
 
 export function channelFail(error: unknown, label: string): NextResponse {
   if (error instanceof ApiAuthError) return NextResponse.json({ ok: false, error: error.message, code: error.code }, { status: error.status });

@@ -1,6 +1,6 @@
 # GumaChat engine: GumaChat's worker as GumaKart's AI and messaging backend
 
-Spec · 19 December 2026 · Slices 1 and 2 built, not deployed
+Spec · 19 December 2026 · Slices 1–3 built, not deployed
 
 ## The decision (19 December 2026)
 
@@ -79,14 +79,23 @@ GumaKart admin ────► unchanged screens; reads the same tables
 | 0 | Standalone copy saved | The VS Code agent has copied GumaChat to a new folder, ideally as a git repository |
 | 1 | Import the worker | `workers/gumachat-engine` builds with GumaKart's packages and answers `GET /` with its mode. Deploy stays guarded |
 | 2 | Receive and forward | The engine verifies every event and forwards the original signed body to admin. Buyers see no change. It does not save messages yet: admin skips messages already saved, so saving first would stop its replies. Saving moves to the engine per tenant in slice 3 |
-| 3 | Queue and closer | For `engine` tenants the queue runs the closer and replies. Measure time-to-reply and failures against admin |
+| 3 | Queue and closer | For `engine` tenants the queue runs the closer and replies. Measure time-to-reply and failures against admin. Built: see "Slice 3 as built" |
 | 4 | Safety net | The unanswered-chat sweep and cart nudges run in the engine for `engine` tenants |
 | 5 | New features | Canned replies, notes, queues and assignment, intent and lead score, in the inbox |
 | 6 | Retire the old path | Admin's webhook closer path is removed once every tenant is on `engine` |
 
+## Slice 3 as built
+
+- **One closer:** the closer, buyer buttons, review replies and comment-to-DM moved from `apps/admin/lib/social-automation.ts` and `ai-suite-growth.ts` into `packages/chat-runner` (`@gumakart/chat-runner`). Admin re-exports them; only `runAfterResponse` (Next.js `after`) stays in admin.
+- **Per-shop switch:** table `chat_engine_settings` (migration 0063), not a column on `ai_suite_settings`: admin reads that table with select-all, so a new column there would break admin until the migration is applied. No row, or `admin`, means admin. If the table is missing, every shop is on admin.
+- **Split without changing admin:** for `engine` shops the engine saves the message first, then forwards the whole body. Admin finds those messages already saved and skips them; it answers every other shop as before.
+- **Fallbacks:** save fails → admin saves and answers. Queue refuses → the engine answers in the same request. Job keeps failing → dead-letter queue, and admin's unanswered-chat sweep still answers the chat (until slice 4).
+- **Measuring:** each answer logs `gumachat-engine.answer` with `handledBy`, `status`, `runMs` and `sinceBuyerMs` (buyer's message to the end of the run).
+- **Known gap:** review photos sent to an `engine` shop are not kept (admin's upload storage isn't in the engine). Stars still complete the review. A photo with no stars goes to the closer instead.
+
 ## Open questions
 
-1. **Cloudflare plan.** Queues and the extra worker may need a paid Workers plan or have free-tier limits; check before slice 3.
+1. **Cloudflare plan.** Answered: Queues are on the Workers Free plan since February 2026, at 10,000 operations a day (about 3,300 messages) and 24-hour retention.
 2. **Meta app.** Which app and webhook URL GumaKart uses today, and who changes it at switch-over.
 3. **Parallel work.** A VS Code session also works in this repository. Agree which of you owns `apps/admin/app/api/webhooks/*`, `apps/admin/lib/social-automation.ts` and the inbox screens while this runs.
 4. **Nudges after 24 hours.** Stalled-deal and repeat-order nudges need Meta's message tags or a paid template; decide before they are built.

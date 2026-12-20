@@ -1,7 +1,9 @@
 import { Hono } from "hono";
 import { sql } from "drizzle-orm";
 import { getDb } from "@gumakart/db";
-import type { Hyperdrive } from "./workers-types";
+import { answerInboundMessage, type InboundJob } from "@gumakart/chat-runner";
+import type { Hyperdrive, Queue } from "./workers-types";
+import { intake } from "./intake";
 import { ENGINE_OFF_RESPONSE, engineMode, isEngineOn } from "./lib/mode";
 import { timingSafeEqualString } from "./lib/crypto";
 import { handleInbound, handleVerify, type Channel, type WebhookEnv } from "./webhooks";
@@ -10,16 +12,19 @@ import { handleInbound, handleVerify, type Channel, type WebhookEnv } from "./we
  * GumaChat engine (docs/GUMACHAT-ENGINE-SPEC.md).
  * Slice 1: the worker builds against GumaKart's packages and reports its mode.
  * Slice 2: Meta and WhatsApp webhooks are checked and forwarded to admin (src/webhooks.ts).
- * The queue and closer (slice 3) are not here yet.
+ * Slice 3: for shops switched to the engine, messages are saved here and answered from the queue
+ * by GumaKart's closer (src/intake.ts, src/consumer.ts). Every other shop is still answered by admin.
  */
 export type EngineBindings = WebhookEnv & {
   HYPERDRIVE?: Hyperdrive;
   GUMACHAT_ENGINE?: string;
   /** Secret. Guards /health/db; when unset that route does not exist. */
   ENGINE_ADMIN_KEY?: string;
+  /** Slice 3. Without it the engine saves nothing and forwards everything, as in slice 2. */
+  INBOUND_QUEUE?: Queue<InboundJob>;
 };
 
-export const ENGINE_SLICE = 2;
+export const ENGINE_SLICE = 3;
 
 export const app = new Hono<{ Bindings: EngineBindings }>();
 
@@ -57,7 +62,25 @@ for (const channel of ["meta", "whatsapp"] as Channel[]) {
   });
   app.post(`/webhooks/${channel}`, (c) => {
     if (!isEngineOn(c.env ?? {})) return c.json(ENGINE_OFF_RESPONSE, 503);
-    return handleInbound(c, c.env ?? {}, channel);
+    const queue = c.env?.INBOUND_QUEUE;
+    return handleInbound(c, c.env ?? {}, channel, {
+      beforeForward: queue
+        ? async (body) => {
+            const result = await intake(channel, body, {
+              enqueue: (job) => queue.send(job, { contentType: "json" }),
+              runNow: (job) => {
+                const run = answerInboundMessage(job).catch((error) => console.error("[gumachat-engine] direct answer failed", error));
+                try {
+                  c.executionCtx.waitUntil(run);
+                } catch {
+                  void run;
+                }
+              },
+            });
+            return { ...result };
+          }
+        : undefined,
+    });
   });
 }
 

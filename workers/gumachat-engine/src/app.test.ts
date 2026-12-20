@@ -8,7 +8,7 @@ test("health reports the service, its mode and slice", async () => {
   const body = (await res.json()) as Record<string, unknown>;
   assert.equal(body.service, "gumachat-engine");
   assert.equal(body.mode, "off");
-  assert.equal(body.slice, 2);
+  assert.equal(body.slice, 3);
 });
 
 test("other routes answer 503 while the engine is off", async () => {

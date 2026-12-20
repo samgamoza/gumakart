@@ -42,6 +42,7 @@ import {
   sendWhatsAppTemplate,
   signEcosystemJwt,
 } from "@gumakart/services";
+import { handleReviewReply as sharedHandleReviewReply, type InboundForReview } from "@gumakart/chat-runner";
 import { productShareUrl, shopShareUrl } from "@/lib/channels";
 import { canAttachTrigger } from "@/lib/marketing-studio";
 import { saveReviewPhotoBytes } from "@/lib/product-uploads";
@@ -335,63 +336,12 @@ export async function runReviewLoop(opts: { now?: Date; deadlineMs?: number } = 
   return out;
 }
 
-export interface InboundForReview {
-  tenantId: string;
-  threadId: string;
-  accountId: string;
-  platform: SocialPlatform;
-  recipientId: string;
-  text: string;
-  /** Messenger / IG attachment URLs (Meta CDN). */
-  attachmentUrls?: string[];
-  /** WhatsApp photo media id. */
-  waMediaId?: string | null;
-}
+// The buyer's chat answer to the review question: in @gumakart/chat-runner, shared with the GumaChat
+// engine. Admin passes its upload storage so the buyer's review photos are kept.
+export type { InboundForReview } from "@gumakart/chat-runner";
 
-/**
- * If this chat is waiting on a review answer, take it: stars → publish the verified review +
- * voucher; a photo alone → keep it and ask for the stars. Returns false when the message isn't
- * about the review (it then goes to the AI closer as usual).
- */
 export async function handleReviewReply(m: InboundForReview, now = new Date()): Promise<boolean> {
-  const prompt = await findOpenReviewPrompt(m.tenantId, m.threadId, now);
-  if (!prompt) return false;
-  const rating = parseReviewRating(m.text);
-  const account = await getSocialAccountForSend(m.tenantId, m.accountId);
-  const token = account ? await openToken(account.accessTokenSealed) : null;
-
-  const photos: string[] = [];
-  const downloads = [
-    ...(m.attachmentUrls ?? []).slice(0, 4).map((u) => () => fetchMetaAttachment(u)),
-    ...(m.waMediaId && token ? [() => fetchWhatsAppMedia(m.waMediaId!, token)] : []),
-  ];
-  for (const dl of downloads) {
-    const file = await dl();
-    const saved = file ? await saveReviewPhotoBytes(m.tenantId, file.bytes).catch(() => null) : null;
-    if (saved) photos.push(absoluteUrl(saved.url) ?? saved.url);
-  }
-  if (rating === null && !photos.length) return false;
-
-  let reply: string;
-  if (rating === null) {
-    await addReviewPromptPhotos(m.tenantId, prompt.id, photos);
-    reply = reviewPhotoAckText();
-  } else {
-    const done = await completeReviewFromChat(m.tenantId, prompt.id, { rating, body: reviewBodyFrom(m.text), photos }, now);
-    if (done.status !== "reviewed") return done.status === "already";
-    const settings = await getTenantSettings(m.tenantId);
-    reply = reviewThanksText({ rating, voucher: done.voucher, shopName: settings?.name ?? "the shop" });
-  }
-  if (account) {
-    try {
-      const begun = await beginSocialSend({ tenantId: m.tenantId, threadId: m.threadId, kind: "text", body: reply, sentByName: REVIEW_SENDER, aiOrigin: "auto", now });
-      const sent = await sendSocialMessage({ platform: m.platform, account: accountRef(account), token, recipientId: m.recipientId, message: { type: "text", text: reply } });
-      await finishSocialSend(m.tenantId, m.threadId, begun.messageId, { success: sent.success, externalMessageId: sent.messageId ?? null, mock: sent.mock, error: sent.error ?? null }, reply);
-    } catch (error) {
-      console.error("[review-loop] reply failed", error);
-    }
-  }
-  return true;
+  return sharedHandleReviewReply(m, now, { saveReviewPhoto: saveReviewPhotoBytes });
 }
 
 // ─── 5.1 Printair mockups ─────────────────────────────────────────────────────

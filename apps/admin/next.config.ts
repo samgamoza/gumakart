@@ -87,6 +87,7 @@ const nextConfig: NextConfig = {
   transpilePackages: [
     "@gumakart/ui",
     "@gumakart/ai",
+    "@gumakart/chat-runner",
     "@gumakart/services",
     "@gumakart/db",
     "@gumakart/gumapay",

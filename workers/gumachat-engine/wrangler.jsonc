@@ -21,9 +21,20 @@
     "GUMACHAT_ENGINE": "0",
     // Admin's existing webhook routes receive every event: <origin>/api/webhooks/meta and /whatsapp.
     "ADMIN_WEBHOOK_ORIGIN": "https://admin.guma.one"
+  },
+  // Slice 3: buyer messages for shops on the engine (src/intake.ts → src/consumer.ts).
+  // Create once: wrangler queues create gumachat-engine-inbound && wrangler queues create gumachat-engine-inbound-dlq
+  // Free plan: 10,000 operations a day (about 3,300 messages: write, read, delete each), kept 24 hours.
+  "queues": {
+    "producers": [{ "binding": "INBOUND_QUEUE", "queue": "gumachat-engine-inbound" }],
+    "consumers": [
+      {
+        "queue": "gumachat-engine-inbound",
+        "max_batch_size": 10,
+        "max_batch_timeout": 1,
+        "max_retries": 3,
+        "dead_letter_queue": "gumachat-engine-inbound-dlq"
+      }
+    ]
   }
-  // Slice 3 adds the inbound queue:
-  // "queues": { "producers": [{ "binding": "MESSAGE_QUEUE", "queue": "gumachat-engine-inbound" }],
-  //             "consumers": [{ "queue": "gumachat-engine-inbound", "max_batch_size": 10, "max_batch_timeout": 2,
-  //                             "max_retries": 3, "dead_letter_queue": "gumachat-engine-inbound-dlq" }] }
 }

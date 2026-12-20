@@ -9,7 +9,7 @@ const BODY = JSON.stringify({ object: "page", entry: [{ id: "1", messaging: [{ m
 
 type Call = { url: string; init: RequestInit };
 
-function harness(env: WebhookEnv, reply: (call: Call) => Response | Promise<Response>) {
+function harness(env: WebhookEnv, reply: (call: Call) => Response | Promise<Response>, beforeForward?: (body: unknown) => Promise<Record<string, number> | void>) {
   const calls: Call[] = [];
   const fetcher = (async (url: string, init: RequestInit) => {
     const call = { url: String(url), init };
@@ -19,7 +19,7 @@ function harness(env: WebhookEnv, reply: (call: Call) => Response | Promise<Resp
   const app = new Hono();
   for (const channel of ["meta", "whatsapp"] as Channel[]) {
     app.get(`/webhooks/${channel}`, (c) => handleVerify(c, env, channel));
-    app.post(`/webhooks/${channel}`, (c) => handleInbound(c, env, channel, fetcher));
+    app.post(`/webhooks/${channel}`, (c) => handleInbound(c, env, channel, { fetcher, beforeForward }));
   }
   return { app, calls };
 }
@@ -123,4 +123,22 @@ test("admin address: https, or http on localhost only", () => {
 test("log summary counts entries without reading message content", () => {
   assert.deepEqual(describeBody(BODY), { object: "page", entries: 1 });
   assert.deepEqual(describeBody("nope"), { object: null, entries: 0 });
+});
+
+test("intake runs before the forward, and a failing intake still forwards", async () => {
+  const order: string[] = [];
+  const sig = await signMetaBody(BODY, "app-secret");
+  const ok = harness(ENV, () => { order.push("forward"); return new Response("{}"); }, async (body) => { order.push("intake:" + (body as { object: string }).object); return { saved: 1 }; });
+  assert.equal((await post(ok.app, "/webhooks/meta", BODY, { "x-hub-signature-256": sig })).status, 200);
+  assert.deepEqual(order, ["intake:page", "forward"]);
+  const failing = harness(ENV, () => new Response("{}"), async () => { throw new Error("db down"); });
+  assert.equal((await post(failing.app, "/webhooks/meta", BODY, { "x-hub-signature-256": sig })).status, 200);
+  assert.equal(failing.calls.length, 1);
+});
+
+test("intake never runs for a bad signature", async () => {
+  let ran = false;
+  const { app } = harness(ENV, () => new Response("{}"), async () => { ran = true; });
+  await post(app, "/webhooks/meta", BODY, { "x-hub-signature-256": "sha256=" + "0".repeat(64) });
+  assert.equal(ran, false);
 });

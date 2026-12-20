@@ -1,0 +1,25 @@
+{
+  "name": "@gumakart/chat-runner",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "GumaChat's runner: the AI closer, buyer buttons, review replies and inbound chat handling, shared by admin and the GumaChat engine",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "tsx --test src/inbound.test.ts src/links.test.ts"
+  },
+  "dependencies": {
+    "@gumakart/ai": "workspace:*",
+    "@gumakart/db": "workspace:*",
+    "@gumakart/plans": "workspace:*",
+    "@gumakart/services": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

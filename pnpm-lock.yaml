@@ -51,6 +51,9 @@ importers:
       '@gumakart/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@gumakart/chat-runner':
+        specifier: workspace:*
+        version: link:../../packages/chat-runner
       '@gumakart/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -393,6 +396,31 @@ importers:
         specifier: ^5.7.2
         version: 5.9.3
 
+  packages/chat-runner:
+    dependencies:
+      '@gumakart/ai':
+        specifier: workspace:*
+        version: link:../ai
+      '@gumakart/db':
+        specifier: workspace:*
+        version: link:../db
+      '@gumakart/plans':
+        specifier: workspace:*
+        version: link:../plans
+      '@gumakart/services':
+        specifier: workspace:*
+        version: link:../services
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.2
+        version: 22.20.0
+      tsx:
+        specifier: ^4.19.2
+        version: 4.22.5
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
   packages/db:
     dependencies:
       '@gumakart/gumapay':
@@ -583,9 +611,15 @@ importers:
 
   workers/gumachat-engine:
     dependencies:
+      '@gumakart/chat-runner':
+        specifier: workspace:*
+        version: link:../../packages/chat-runner
       '@gumakart/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@gumakart/services':
+        specifier: workspace:*
+        version: link:../../packages/services
       drizzle-orm:
         specifier: ^0.38.3
         version: 0.38.4(@cloudflare/workers-types@5.20260928.1)(@opentelemetry/api@1.9.1)(@types/pg@8.15.6)(@types/react@19.2.17)(postgres@3.4.9)(react@19.2.7)

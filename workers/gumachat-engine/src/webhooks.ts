@@ -9,9 +9,9 @@ import { verifyMetaSignature } from "./lib/meta-signature";
  * and passes the original signed body, unchanged, to GumaKart admin's existing route. Admin still
  * saves the message, notifies the seller and runs the closer, so buyers see no change.
  *
- * The engine does not save messages in this slice: admin skips any message that is already saved
- * (recordSocialMessage → created: false), so a save here would stop admin from replying.
- * Saving moves to the engine per tenant in slice 3, together with the closer.
+ * Slice 3: for shops switched to the engine, src/intake.ts saves and queues their messages before
+ * the forward. Admin skips any message that is already saved (recordSocialMessage → created: false),
+ * so it leaves those to the engine and answers the rest as before.
  *
  * Meta's delivery rule is kept: the engine answers 200 only when admin did. Any failure answers
  * 502, so Meta retries; admin ignores repeats, so a retry never doubles a message.
@@ -92,7 +92,17 @@ export function handleVerify(c: Context, env: WebhookEnv, channel: Channel): Res
 }
 
 /** POST: check the signature, then forward the original body to admin. */
-export async function handleInbound(c: Context, env: WebhookEnv, channel: Channel, fetcher: typeof fetch = fetch): Promise<Response> {
+export interface InboundOptions {
+  fetcher?: typeof fetch;
+  /**
+   * Slice 3: runs after the signature check, before the forward (src/intake.ts). Whatever it
+   * does, the body is still forwarded: a failure here leaves every message to admin.
+   */
+  beforeForward?: (body: unknown) => Promise<Record<string, number> | void>;
+}
+
+export async function handleInbound(c: Context, env: WebhookEnv, channel: Channel, opts: InboundOptions = {}): Promise<Response> {
+  const fetcher = opts.fetcher ?? fetch;
   if (c.req.header(FORWARDED_HEADER)) {
     console.error(`[gumachat-engine] ${channel}: refused a request the engine forwarded itself; check ADMIN_WEBHOOK_ORIGIN`);
     return c.json({ ok: false, error: "Forward loop" }, 508);
@@ -112,6 +122,15 @@ export async function handleInbound(c: Context, env: WebhookEnv, channel: Channe
   }
 
   const { object, entries } = describeBody(raw);
+  let intake: Record<string, number> | undefined;
+  if (opts.beforeForward) {
+    try {
+      const body: unknown = JSON.parse(raw);
+      intake = (await opts.beforeForward(body)) ?? undefined;
+    } catch (error) {
+      console.error(`[gumachat-engine] ${channel}: intake failed; admin gets every message`, error instanceof Error ? error.message : error);
+    }
+  }
   const started = Date.now();
   let status = 0;
   try {
@@ -134,7 +153,7 @@ export async function handleInbound(c: Context, env: WebhookEnv, channel: Channe
     return c.json({ ok: false, error: "Admin unreachable" }, 502);
   }
   const ok = status >= 200 && status < 300;
-  const log = JSON.stringify({ at: "gumachat-engine.forward", channel, object, entries, ok, admin: status, ms: Date.now() - started });
+  const log = JSON.stringify({ at: "gumachat-engine.forward", channel, object, entries, ok, admin: status, ms: Date.now() - started, ...(intake ? { intake } : {}) });
   if (ok) console.log(log);
   else console.error(log);
   if (!ok) return c.json({ ok: false, error: "Admin refused", admin: status }, 502);
