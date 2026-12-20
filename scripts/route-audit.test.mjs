@@ -161,6 +161,18 @@ describe("admin API routes have an auth guard", () => {
     }
     assert.deepEqual(open, [], `handlers without an auth guard:\n  ${open.join("\n  ")}`);
   });
+  it("every public route gets past the login check in middleware.ts", () => {
+    // A webhook that is public here but missing there answers "Not signed in." to its sender (WhatsApp, Dec 2026).
+    const mw = stripComments(readFileSync(path.join(root, "apps/admin/middleware.ts"), "utf8"));
+    const list = mw.slice(mw.indexOf("PUBLIC_API_PREFIXES = ["), mw.indexOf("];", mw.indexOf("PUBLIC_API_PREFIXES = [")));
+    const prefixes = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(prefixes.length > 10, "could not read PUBLIC_API_PREFIXES");
+    const blocked = Object.keys(ADMIN_PUBLIC)
+      .filter((p) => !/^[A-Z]+ /.test(p) && !/^behind the session middleware/.test(ADMIN_PUBLIC[p]))
+      .map((p) => "/" + p.replace(/^apps\/admin\/app\//, "").replace(/\/route\.ts$/, ""))
+      .filter((url) => !prefixes.some((prefix) => url.startsWith(prefix)));
+    assert.deepEqual(blocked, [], `public in the audit but behind the login check:\n${blocked.join("\n")}`);
+  });
   it("the public list has no stale entries", () => {
     const stale = Object.keys(ADMIN_PUBLIC).filter((p) => !files.map(rel).includes(p.replace(/^[A-Z]+ /, "")));
     assert.deepEqual(stale, []);
