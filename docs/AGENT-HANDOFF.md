@@ -1,9 +1,194 @@
 # Guma Kart — Agent Handoff Document
 
-**Last updated:** 2026-11-22 (AI Marketing Suite Phases 1–5 built and pushed; Neon at 0050; storefront deployed by hand; CI `verify` failing; key rotation pending — see “Resume here” below). Earlier: 2026-10-08 Phases 8–34 + security G1.  
+**Last updated:** 2026-12-20 (GumaKart is the one Guma OS backend; GumaPay and the GumaChat engine built; live database at 0063; CI deploy green; founder pack complete, verdict “Not yet”; pilot starts 11 Jan 2027. See “Resume here” below). Earlier: 2026-11-22 AI Marketing Suite Phases 1–5; 2026-10-08 Phases 8–34 + security G1.  
 **Purpose:** Hands-off context for the next agent or developer. Read this before making changes.
 
-## ▶ Resume here — 2026-11-22 (AI Marketing Suite Phases 1–5 built; storefront live, CI red)
+## ▶ Resume here — 2026-12-20 (GumaKart is the one backend; GumaPay and GumaChat folded in; founder pack done; pilot 11 Jan 2027)
+
+**Read this section first.** It replaces the 2026-11-22 section below wherever they differ. What this section
+states as checked was checked on 2026-12-20. The summary of 29 Nov to 19 Dec comes from the commit log and the
+docs named, not from a fresh review of that code.
+
+**Status.**
+
+- Branch `wip/uncommitted-work-2026-08-01`, HEAD `3de92a6`, pushed. 59 commits since the last handoff.
+- Live database is at migration **0063_gumachat_engine** (`MIGRATION_HEAD` matches). Applied to live on
+  2026-12-20; `https://admin.guma.one/api/health/schema` reported up to date.
+- **CI deploy is green again.** The last three runs of "Deploy Guma Kart (Cloudflare)" passed (verify, then
+  web, admin and platform). The WSL manual deploy in the section below is now a fallback only.
+- kart.guma.one, admin.guma.one and ops.guma.one answered 200 after the last deploy.
+- **No real sellers, orders or revenue yet.** Billing is off. Guma One Inc. can't legally bill until business
+  and tax registration is done.
+
+**Decisions in force (owner, December 2026).**
+
+- **GumaKart is the one entry point, backend and database for Guma OS** (15 Dec). GumaChat becomes the
+  buyer-facing AI layer inside GumaKart. The old repo `D:\All Apps\GumaChat` is frozen (bug and security fixes
+  only; never deploy its worker). Standalone GumaChat work goes in `D:\All Apps\GumaChat-Standalone`.
+- **ops.guma.one keeps its own login** (15 Dec). Don't route it through Sign in with Guma One.
+- **GumaPay = auto checkout + payment verification and reconciliation** (18 Dec), a background module inside
+  GumaKart. It never holds the seller's money. Spec: `docs/PHASE-36-GUMAPAY-SPEC.md`.
+- **Pricing direction** (18 Dec): Free ₱0, Pro ₱199, Advance ₱399, and 0% platform fee on paid plans. This
+  replaces the ₱999 / ₱2,999 / ₱5,999 tiers in the section below as the plan of record. `founder/pricing.md`
+  says the plan catalog (`packages/plans/src/catalog.ts`) still drafts ₱499 and ₱999; nothing in code was
+  changed for the new prices. Keep `NEXT_PUBLIC_PLAN_BILLING_ENABLED=false`.
+- **North star: make sellers famous** (16 Dec). No fake reviews, counts or results anywhere.
+- **Always say up front when a plan drops or changes a built feature.**
+
+**What landed since 2026-11-22 (from the commit log; newest first).**
+
+- 19 to 20 Dec: **GumaChat engine** (`workers/gumachat-engine`, `packages/chat-runner`), slices 1 to 3. Spec:
+  `docs/GUMACHAT-ENGINE-SPEC.md`. Migration 0063 adds `chat_engine_settings` (per-shop switch, default `admin`).
+- 18 to 19 Dec: **Phase 36 GumaPay**: pre-filled checkout, statement matching, per-order QR Ph from the seller's
+  own code, COD remittance, reconciliation.
+- 17 to 18 Dec: **auto-dispatch** (`apps/admin/lib/auto-dispatch.ts`, BayanGo first), My shop editor with live
+  preview, emerald restyle of buyer pages, seller console and ops console, an e2e seller-to-buyer journey,
+  the two-audience landing (`/frontend5`, now the homepage), sign-in by mobile number or one-time code.
+- 15 to 16 Dec: GumaChat inside GumaKart (deal pipeline, buyer identity, inbox panel, drafts by default); merged
+  seller navigation (`docs/NAV-MERGE-2026-12.md`, `docs/GUMACHAT-LAYER-2026-12.md`); Sign in with Guma One;
+  made-up proof removed from every shop design and the marketing pages.
+- 29 Nov to 1 Dec: payment screenshot pre-check (Phase 35a), parcel tracking with 17TRACK
+  (`docs/PARCEL-TRACKING.md`), COD follow-up (`docs/COD-FOLLOW-UP.md`), stock guard on AI checkout links.
+
+**Done on 2026-12-20 (checked).**
+
+- `7a16728` engine slice 3 committed after its tests passed: engine 31/31, chat-runner 3/3, db 216/216, admin
+  38/38, typechecks clean. `MIGRATION_HEAD` was behind the journal and was moved to 0063.
+- `a92a95d` landing wording: GumaPay "helps you check" payments and can't prove a screenshot is real; riders are
+  booked by the seller today. Live on `/` and `/frontend5`.
+- `77886fa` **bug fix**: `/api/webhooks/whatsapp` was blocked by the admin login check. It is now in
+  `PUBLIC_API_PREFIXES` (`apps/admin/middleware.ts`), and `scripts/route-audit.test.mjs` has a new test that
+  every public route gets past the middleware.
+- Admin integration tests ran 10/10 against a throwaway local Postgres (all 64 migrations from scratch).
+- **GumaChat engine deployed, switched off**: Worker `gumachat-engine`, `GUMACHAT_ENGINE="0"`,
+  `workers_dev:false` (no public address), no secrets set, queues `gumachat-engine-inbound` and
+  `gumachat-engine-inbound-dlq` created. No request has exercised it. Deploying needs
+  `GUMACHAT_ENGINE_ALLOW_DEPLOY=1`.
+
+**Built but not working for real sellers (checked by secret names on the live admin Worker, no values read).**
+
+| Feature | What is missing |
+| --- | --- |
+| Chat replies on Messenger, Instagram, WhatsApp | No `META_APP_SECRET`, `META_VERIFY_TOKEN` or WhatsApp keys; Meta app review not done. Both webhooks answer 503 "Not configured". |
+| Courier booking (Lalamove, Grab, BayanGo) | No courier API keys. `BAYANGO_ENABLED` and `LALAMOVE_ENV` exist. `createWaybillProvider()` in `packages/services/src/delivery/waybill.ts` always returns null. |
+| J&T booking | Not built. A waybill number can be typed in. 17TRACK webhook exists; J&T PH carrier key is 100240. |
+| Parcel tracking sync | No `SEVENTEEN_TRACK_API_KEY`. |
+| Screenshot check, AI replies | No cloud AI key on the live admin Worker. |
+| GumaPay statement matching | Never run on a real GCash or Maya statement. Whether a personal GCash account can export a usable file is unknown. |
+| Online payment (PayMongo) | On hold until business registration is done. |
+| Billing | Off; the company can't bill yet. |
+
+**Founder pack (`founder/`).** Skills are in `.claude/skills/founder-*`. Start with `founder/summary.md`.
+
+- Verdict from `compile.py`: **Not yet.** The money checks pass; the demand check fails (21 of 100 simulated
+  sellers would sign up, all on Free, none would pay; the bar is 25%). Never write the verdict by hand.
+- Money (`cfo.md`, `numbers.json`): Pro ₱199 leaves ₱172.06 a seller a month; break-even 62 paying sellers;
+  goal 1,000 paying sellers by the end of 2027.
+- Offer (`offer.md`, `pitch.md`): "Done-for-You Shop Link". On 20 simulated sellers it got 1 yes against 4 for
+  the old pitch (`pitch-v1.md`). Draft; nothing has been promised to a seller.
+- Launch (`launch.md`): **pilot starts Monday 11 January 2027**, ten sellers in Central Luzon set up by hand.
+  Pro has no date; it opens behind a five-part gate, April 2027 at the earliest.
+- Board, second sitting, 20 Dec (`board.md`; first sitting kept as `board-v1.md` and `board/v1/`): 3 fund-if,
+  0 pass, average 4.7 of 10. All three would fund the pilot only. Top risk from all three: what is live
+  removes none of the seller's chores.
+- `compile.py` prints "$". After each compile, the lines above "## The idea" in `business-plan.md` were changed
+  to "₱" by hand, with a pesos note added.
+- Panel quotes are simulated sellers. They are research, never testimonials.
+
+**Uncommitted work in the tree (2026-12-20).**
+
+- `founder/board.md`, `founder/board/*.md`, `founder/board-v1.md`, `founder/board/v1/`, `founder/idea.md`:
+  the second board sitting and the updated idea file.
+- `founder/business-plan.md` still shows the first board result until it is recompiled.
+- **Competitor refresh, started and not written up.** `founder/competitors.md` and `competitors.csv` are still
+  the 18 Dec versions. Findings to add, each to be linked in the file:
+  - **Market size.** DTI Region 3: about 140,076 business names registered in Central Luzon in 2025, of which
+    Pampanga 32,535 and Bulacan 47,593 (Daily Tribune, 27 Jan 2026). That counts every kind of business. No
+    count of online or chat sellers was found. The board's question stays open.
+  - **Take App** (read on its Philippine page): GCash is marked "Manual"; the buyer uploads a receipt and the
+    seller confirms. Take App doesn't check it. Free up to 50 orders a month; $29 and $50 plans. A live Lalamove
+    rate at checkout and a rider booked from the dashboard.
+  - **Maya Verified Seller** (read on maya.ph): free badge, wallet limit up to ₱1 million, about 5 business
+    days to approve. It helps buyers trust sellers. It doesn't check a buyer's payment for the seller.
+  - **GCash for Business**: search results say payments by its QR land in the merchant wallet in real time at
+    a default 1.0% fee. GCash's own help pages refused automated reading, so this is not confirmed. If true, it
+    is a low-cost way for a seller to see real payments, and it narrows the gap GumaPay aims at.
+  - **New names to add**: ChatGenie (Philippine chat commerce; its 2024 AI launch is aimed at enterprises; no
+    price found), Peddlr (free point-of-sale app with a shareable store link), StoreHub (from ₱2,249 a month,
+    physical shops). SOFI AI and ChatbotPH: no prices found.
+  - No tool was found that checks money sent straight to a seller's own GCash. The gap in section 5 of
+    `competitors.md` holds, with the GCash for Business caveat above.
+  - Reddit could not be searched again. The DTI statistics page could not be reached.
+  - Also update section 2 and the map: GumaKart's price is now the planned ₱199 flat plan, not the fee.
+- `simply-sweet-source` shows local changes. Not ours. Leave it alone.
+
+**Waiting on Sam.**
+
+1. A real GCash or Maya statement export from one or two sellers, buyers' details removed, to test GumaPay.
+   This is the first condition from all three board members, due before 11 January.
+2. `SEVENTEEN_TRACK_API_KEY` on the live admin Worker and the webhook address set at 17TRACK. Then test the
+   webhook and one real J&T waybill.
+3. J&T or aggregator API documents (documents, not keys), to build a booking adapter against a sandbox.
+4. Lalamove or Grab keys, for a sandbox booking.
+5. Meta keys on `gumakart-admin` and Meta app review, then check the webhook subscription.
+6. Accountant call: what Guma One Inc. needs before it can bill, and how long each step takes.
+7. First database restore drill (`docs/RUNBOOK-BACKUPS.md` says "first drill pending").
+8. Reset the **test** Neon project's `neondb_owner` password (see pitfalls), then update root `.env` and the
+   engine's `.dev.vars`.
+9. Settle the founding-offer end date (31 March 2027 in `founder/pricing.md`) against Pro opening no earlier
+   than April.
+10. Approve "Free stays free" in writing and the founding price before either is shown in public.
+
+**Still open from 2026-11-22, not rechecked.** Rotating the keys leaked in `73252ea`; bringing the GPU bridge
+up; Printair's `POST /api/import-from-gumakart`; WhatsApp broadcast template approval.
+
+**Known stale text.**
+
+- `DESIGN.md` says "GumaPay checking each payment".
+- `apps/web/components/landing/features.tsx` (old landing, not live) says "auto-verified, no more screenshot
+  proofs".
+- VAT is missing from two CFO inputs. With it, each paying seller leaves about ₱169.73. `numbers.json` was
+  not changed.
+
+**Pitfalls learned (December 2026).**
+
+- **Two Neon projects.** Live is host `ep-spring-butterfly-aofltxyt`, reached through Hyperdrive `gumakart-db`;
+  its credentials are in `.env.before-neon.local` and `.env.cloudflare`. Root `.env` points at the **test**
+  project `cold-firefly-34357296` (host `ep-rough-bird-bi79k1xv`), whose branch is confusingly named
+  "production". Go by host name. To run a db script against live, set `DATABASE_URL`, `DATABASE_URL_UNPOOLED`
+  and `DATABASE_URL_POOLED` in-process from the direct URL. The password that was exposed is the test
+  project's: **don't change Hyperdrive.**
+- **A push deploys production.** Pushing `main`, `master` or any `wip/**` branch that touches `apps/**`,
+  `packages/**` or `pnpm-lock.yaml` deploys all three sites. A push that touches only `founder/` or `docs/`
+  doesn't.
+- **The pre-deploy schema check** calls `/api/health/schema?when=<journal when>` and fails if live lacks the
+  newest migration. Migrate live first, then push. Hyperdrive can take about a minute to show the new state.
+- **`MIGRATION_HEAD`** in `packages/db/src/migration-head.ts` must match the newest journal entry or a db unit
+  test fails.
+- **Pushing** needs the `samgamoza` GitHub sign-in for that one command; the active `gh` account stays as it is.
+- **Windows shell.** pnpm scripts fail in Git Bash ("'node' is not recognized"). Run them from PowerShell with a
+  short PATH (Node, npm, System32, Windows, Git). Python is `py.exe` 3.14 with `PYTHONUTF8=1`.
+- **Ports 5433 to 5532 are reserved by Windows** on Sam's PC. A throwaway Postgres worked on 15434. Docker is
+  not installed; PostgreSQL 18 binaries are in `C:\Program Files\PostgreSQL\18\bin`.
+- **Another Claude session may be editing this checkout** at the same time. Stage only your own files by path,
+  never `git add -A`, and don't stop dev servers you didn't start.
+- **`.ph` domains resolve for any name**, so DNS can't tell you whether a `.ph` domain is free.
+- **The GumaChat engine fails closed.** It runs only when `GUMACHAT_ENGINE` is exactly "1", and only for shops
+  switched to `engine` in `chat_engine_settings`. Switching it on needs a public address, its secrets and one
+  test shop.
+
+**How the agent works now (replaces the 2026-11-22 notes below where they differ).**
+
+- The agent works straight in `D:\All Apps\gumakart` on Sam's PC, not from a cloud copy.
+- Sam asks for each commit, push, migration and deploy; the agent then runs it and checks the result. None of
+  these is done unasked.
+- Never print connection strings, passwords or keys. Sam enters keys in Cloudflare directly and sends API
+  documents, not keys.
+- Sandbox or throwaway Postgres for integration tests. Touch live only when Sam asks for that step.
+
+---
+
+## Earlier resume point — 2026-11-22 (AI Marketing Suite Phases 1–5 built; storefront live, CI red)
 
 **Status.** The AI Social Marketing & Commerce Suite (`IMPLEMENTATION_PLAN.md`, Phases 1–5) is built,
 committed on `wip/uncommitted-work-2026-08-01` and pushed (HEAD `51bfcf0`). Neon is migrated to
