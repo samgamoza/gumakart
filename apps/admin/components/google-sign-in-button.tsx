@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { googleSignInHref } from "@/lib/google-sign-in-href";
+
 export function GoogleSignInButton({
   intent = "login",
   label = "Continue with Google",
@@ -10,11 +13,15 @@ export function GoogleSignInButton({
   /** Where to go after signing in (e.g. back to Sign in with Guma One). Checked server-side. */
   next?: string | null;
 }) {
-  const query = new URLSearchParams({ intent });
-  if (next) query.set("next", next);
+  // Never render `next` on the server. On the live site the server sees the query decoded one
+  // time too many, so a `next` with its own query (/oauth/authorize?response_type=code&client_id=…)
+  // is cut at the first "&", and React doesn't correct a link's address when the page loads.
+  // The browser has the full value, so add it there.
+  const [href, setHref] = useState(() => googleSignInHref(intent));
+  useEffect(() => setHref(googleSignInHref(intent, next)), [intent, next]);
   return (
     <a
-      href={`/api/auth/google?${query.toString()}`}
+      href={href}
       className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card text-sm font-semibold text-foreground transition hover:bg-muted"
     >
       <GoogleIcon />
