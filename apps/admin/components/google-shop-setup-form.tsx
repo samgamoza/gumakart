@@ -1,6 +1,7 @@
 "use client";
 
 import { readPartnerRef } from "@/lib/partner-ref";
+import { captureReturnTo, goBackToApp } from "@/lib/return-to";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AuthError, AuthLayout, AuthSubmitButton } from "@/components/auth-layout";
@@ -14,6 +15,8 @@ export function GoogleShopSetupForm() {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [business, setBusiness] = useState<BusinessForm>(EMPTY_BUSINESS);
+
+  useEffect(() => void captureReturnTo(), []);
 
   useEffect(() => {
     fetch("/api/auth/session")
@@ -52,6 +55,7 @@ export function GoogleShopSetupForm() {
         setError(data.error ?? "Could not create your shop.");
         return;
       }
+      if (goBackToApp()) return;
       router.push(data.redirectTo ?? "/onboarding");
       router.refresh();
     } catch {

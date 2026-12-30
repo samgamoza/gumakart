@@ -15,6 +15,7 @@ import { BusinessFields, EMPTY_BUSINESS, validateBusiness, type BusinessForm } f
 import { PhMobileInput, TermsNote, toLocalPhMobile } from "@/components/code-sign-in-fields";
 import { useT } from "@/lib/i18n/client";
 import { capturePartnerRef, clearPartnerRef } from "@/lib/partner-ref";
+import { captureReturnTo, goBackToApp } from "@/lib/return-to";
 
 type Method = "phone" | "email";
 
@@ -39,6 +40,9 @@ export function SignupWizard({ smsEnabled }: { smsEnabled: boolean }) {
   const [ticket, setTicket] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [resendIn, setResendIn] = useState(0);
+  // Came from another Guma app's sign-in: Google sign-ups that turn out to have an account go straight back.
+  const [returnTo, setReturnTo] = useState<string | null>(null);
+  useEffect(() => setReturnTo(captureReturnTo()), []);
 
   // Phase 18: signed up through an agency partner's link (?partner=P-XXXXXX).
   const [partnerRef, setPartnerRef] = useState<{ code: string; name: string } | null>(null);
@@ -172,6 +176,7 @@ export function SignupWizard({ smsEnabled }: { smsEnabled: boolean }) {
       }
 
       clearPartnerRef();
+      if (goBackToApp()) return;
       router.push(data.redirectTo ?? "/onboarding");
       router.refresh();
     } catch {
@@ -302,7 +307,7 @@ export function SignupWizard({ smsEnabled }: { smsEnabled: boolean }) {
         <>
           <AuthDivider />
           <div className="grid gap-2">
-            <GoogleSignInButton intent="signup" label={t("Continue with Google")} />
+            <GoogleSignInButton intent="signup" label={t("Continue with Google")} next={returnTo} />
             {smsEnabled && (
               <button
                 type="button"

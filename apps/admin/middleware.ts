@@ -145,7 +145,10 @@ export async function middleware(request: NextRequest) {
     if (isShopSetupPath(pathname)) {
       return pass(request);
     }
-    return NextResponse.redirect(new URL("/signup/shop", request.url));
+    const setupUrl = new URL("/signup/shop", request.url);
+    // Signing in to another Guma app before the shop is made: the setup page goes back there after.
+    if (pathname === "/oauth/authorize") setupUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+    return NextResponse.redirect(setupUrl);
   }
 
   // Signed in but email not confirmed yet (older accounts): confirm before anything else.

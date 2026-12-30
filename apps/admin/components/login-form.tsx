@@ -14,6 +14,7 @@ import { PasswordInput } from "@/components/password-input";
 import { AuthDivider, GoogleSignInButton } from "@/components/google-sign-in-button";
 import { PhMobileInput } from "@/components/code-sign-in-fields";
 import { useT } from "@/lib/i18n/client";
+import { captureReturnTo } from "@/lib/return-to";
 
 export function LoginForm({ smsEnabled = false }: { smsEnabled?: boolean }) {
   const router = useRouter();
@@ -34,6 +35,9 @@ export function LoginForm({ smsEnabled = false }: { smsEnabled?: boolean }) {
   const [phone, setPhone] = useState("");
   const [codeSent, setCodeSent] = useState(false);
   const [loginCode, setLoginCode] = useState("");
+
+  // Signing in to another Guma app, but new here: "Start free" must still end back at that app.
+  useEffect(() => void captureReturnTo(), []);
 
   useEffect(() => {
     const oauthError = searchParams.get("error");
