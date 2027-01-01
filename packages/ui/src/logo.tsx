@@ -2,7 +2,7 @@
 
 /**
  * GumaKart brand assets. Each app serves its own copy from public/brand/:
- *   gumakart-logo.png        cart mark + GumaKart wordmark, for light backgrounds (1000×299)
+ *   gumakart-logo.png        cart mark + GumaKart wordmark, for light backgrounds (1000×270)
  *   gumakart-logo-white.png  the same with a white wordmark, for dark backgrounds
  *   gumakart-mark.png        the cart mark alone (256×256), works on light and dark
  * The Guma One logo is no longer used anywhere in GumaKart. The component names are kept
@@ -39,7 +39,7 @@ export function GumaLogo({ className, title = "GumaKart", on = "light" }: BrandI
       src={LOGO[on]}
       alt={title}
       width={1000}
-      height={299}
+      height={270}
       draggable={false}
       className={["inline-block w-auto max-w-full shrink-0 align-middle", className].filter(Boolean).join(" ")}
     />

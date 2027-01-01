@@ -6,7 +6,7 @@ export function GumaKartLogo({ className, on = "light" }: { className?: string; 
       src={on === "dark" ? "/brand/gumakart-logo-white.png" : "/brand/gumakart-logo.png"}
       alt="GumaKart"
       width={1000}
-      height={299}
+      height={270}
       draggable={false}
       className={["w-auto", className].filter(Boolean).join(" ")}
     />

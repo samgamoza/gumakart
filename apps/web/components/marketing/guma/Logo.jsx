@@ -9,7 +9,7 @@ export default function Logo({ className = 'text-2xl' }) {
       src={LOGO_URL}
       alt="GumaKart"
       width={1000}
-      height={299}
+      height={270}
       className={`w-auto ${className}`}
       draggable={false}
     />

@@ -60,9 +60,9 @@ export function AuthLayout({
     brand === "gumakart" ? (
       <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/gumakart-logo.png" alt="GumaKart" width={1000} height={299} draggable={false} className={`w-auto dark:hidden ${size}`} />
+        <img src="/brand/gumakart-logo.png" alt="GumaKart" width={1000} height={270} draggable={false} className={`w-auto dark:hidden ${size}`} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/gumakart-logo-white.png" alt="GumaKart" width={1000} height={299} draggable={false} className={`hidden w-auto dark:block ${size}`} />
+        <img src="/brand/gumakart-logo-white.png" alt="GumaKart" width={1000} height={270} draggable={false} className={`hidden w-auto dark:block ${size}`} />
       </>
     ) : (
       <>
