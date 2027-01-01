@@ -5,6 +5,7 @@ import { NO_STORE, oidcDeps } from "@/lib/oidc-http";
  * GumaFlex's project store (docs/GUMAFLEX-SYNC.md). The browser app calls /api/flex directly
  * with the Guma One access token it signed in with; there is no cookie. Only a token issued to
  * the GumaFlex client is accepted, so another Guma app's token can't read a seller's projects.
+ * Every handler must call flexUserId; scripts/route-audit.test.mjs counts it as the guard.
  */
 const FLEX_CLIENT_IDS = new Set(["gumaads", "gumaads-dev"]);
 
