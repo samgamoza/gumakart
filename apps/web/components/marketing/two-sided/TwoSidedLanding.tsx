@@ -16,6 +16,7 @@ import { GumaOsPrefooter } from "./GumaOsPrefooter";
 import { OneLinkStrip } from "./OneLinkStrip";
 import { label, labelOnDark, pill, SampleTag } from "./ui";
 import { MobileMenu } from "./MobileMenu";
+import { OrbitHeroSection } from "./OrbitHeroSection";
 
 /*
  * Frontend 5: a two-audience landing (sellers on one side, their buyers on the other).
@@ -39,17 +40,26 @@ const loginHref = `${adminUrl}/login`;
 
 
 /* 1. Navigation */
-function Nav({ homeHref }: { homeHref: string }) {
+function Nav({ homeHref, orbit = false }: { homeHref: string; orbit?: boolean }) {
+  // With the Orbit hero, the desktop header takes the hero's paper colour and the links sit in a pill.
+  const link = orbit
+    ? "hover:text-foreground lg:inline-flex lg:h-[30px] lg:items-center lg:rounded-full lg:px-4 lg:text-[13.5px] lg:font-medium lg:text-[#1b1b1b] lg:transition-colors lg:hover:bg-[#f1efea]"
+    : "hover:text-foreground";
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-background">
+    <header className={`sticky top-0 z-50 border-b border-border/70 bg-background ${orbit ? "lg:border-transparent lg:bg-[#fbfaf7]" : ""}`}>
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-5 sm:px-6">
         <Link href={homeHref} aria-label="GumaKart home" className="inline-flex min-h-11 items-center rounded-sm">
           <GumaKartLogo className="h-8 sm:h-9" />
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-8 text-[15px] text-muted-foreground md:flex">
-          <a href="#sellers" className="hover:text-foreground">For sellers</a>
-          <a href="#buyers" className="hover:text-foreground">For buyers</a>
-          <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
+        <nav
+          aria-label="Main"
+          className={`hidden items-center gap-8 text-[15px] text-muted-foreground md:flex ${
+            orbit ? "lg:h-[38px] lg:gap-0 lg:rounded-full lg:bg-[#fbfaf7] lg:px-1 lg:shadow-[inset_0_0_0_1px_#ebe9e4,0_1px_2px_rgba(0,0,0,.03)]" : ""
+          }`}
+        >
+          <a href="#sellers" className={link}>For sellers</a>
+          <a href="#buyers" className={link}>For buyers</a>
+          <Link href="/pricing" className={link}>Pricing</Link>
         </nav>
         <div className="flex items-center gap-2 sm:gap-4">
           <MobileMenu loginHref={loginHref} />
@@ -73,12 +83,19 @@ const sampleOrders = [
   { name: "Ube Halaya Jar ×3", how: "GCash", total: "₱435", paid: true },
 ];
 
-/* 2. Hero with two entry cards */
-function Hero() {
+/*
+ * 2. Hero with two entry cards.
+ * `orbit` (the default) puts the Orbit hero above the cards on desktop; phones keep this
+ * headline, because the Orbit hero's text is too small there. /frontend5?hero=cards shows the
+ * earlier hero for comparison.
+ */
+function Hero({ orbit = false }: { orbit?: boolean }) {
   return (
+    <>
+    {orbit ? <OrbitHeroSection /> : null}
     <AuroraBackground className="overflow-hidden">
-      <div className="mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-6 sm:pt-20 lg:pb-20">
-        <div className="mx-auto max-w-5xl text-center">
+      <div className={`mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-6 sm:pt-20 lg:pb-20 ${orbit ? "lg:pt-14" : ""}`}>
+        <div className={`mx-auto max-w-5xl text-center ${orbit ? "lg:hidden" : ""}`}>
           <h1 className="font-display text-[2.75rem] font-bold leading-[1.02] tracking-tight sm:text-7xl lg:text-[5.5rem]">
             Your posts sell.
             <span className="block text-primary">
@@ -95,7 +112,7 @@ function Hero() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-5 lg:mt-14 lg:grid-cols-2">
+        <div className={`mt-12 grid gap-5 lg:grid-cols-2 ${orbit ? "lg:mt-0" : "lg:mt-14"}`}>
           {/* Sellers */}
           <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,hsl(160_40%_14%),hsl(160_30%_8%)_60%)] p-7 text-white sm:p-10">
             <p className={labelOnDark}>For sellers</p>
@@ -175,6 +192,7 @@ function Hero() {
         </div>
       </div>
     </AuroraBackground>
+    </>
   );
 }
 
@@ -486,7 +504,7 @@ function ClosingCta() {
   );
 }
 
-export function TwoSidedLanding({ homeHref = "/frontend5" }: { homeHref?: string }) {
+export function TwoSidedLanding({ homeHref = "/frontend5", hero = "orbit" }: { homeHref?: string; hero?: "cards" | "orbit" }) {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <a
@@ -495,9 +513,9 @@ export function TwoSidedLanding({ homeHref = "/frontend5" }: { homeHref?: string
       >
         Skip to content
       </a>
-      <Nav homeHref={homeHref} />
+      <Nav homeHref={homeHref} orbit={hero === "orbit"} />
       <main id="main">
-        <Hero />
+        <Hero orbit={hero === "orbit"} />
         <WorksWith />
         <OneLinkStrip />
         <ForSellers />

@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function Frontend5Page() {
-  return <TwoSidedLanding />;
+// The Orbit hero is the default (docs/ORBIT-HERO.md). ?hero=cards shows the earlier hero for comparison.
+export default async function Frontend5Page({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
+  const { hero } = await searchParams;
+  return <TwoSidedLanding hero={hero === "cards" ? "cards" : "orbit"} />;
 }
