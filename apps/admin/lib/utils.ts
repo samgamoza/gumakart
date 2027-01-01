@@ -27,6 +27,16 @@ export function storefrontUrl(slug: string, path = ""): string {
   return `${storefrontBaseUrl}/${slug}${path}`;
 }
 
+const gumaflexBaseUrl = (process.env.NEXT_PUBLIC_GUMAFLEX_URL ?? "https://gumaflex.vercel.app").replace(/\/$/, "");
+
+/**
+ * Opens GumaFlex (the ad maker) on one product of the seller's shop. GumaFlex reads the product
+ * itself through /api/flex/shop with the seller's Guma One sign-in, so the link carries only the id.
+ */
+export function gumaflexAdUrl(productId: string): string {
+  return `${gumaflexBaseUrl}/?kart=${encodeURIComponent(productId)}`;
+}
+
 /** Admin-owned concept storefront — optional ref for upgrade-funnel attribution. */
 export function modelStoreUrl(ref?: string): string {
   const base = `${storefrontBaseUrl}/model`;

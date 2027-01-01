@@ -56,6 +56,18 @@ address buyers order from. Nothing here writes to the shop.
 - Queries: `getFlexShop` and `getFlexProductImage` in `packages/db/src/queries/flex.ts`.
 - GumaFlex turns this on with `VITE_GUMA_KART=1`.
 
+## "Make an ad" from a product
+
+In Products, a product on sale that has a photo gets **More → Make an ad in GumaFlex** (for staff
+who may do marketing). It opens `<GumaFlex>/?kart=<product id>` in a new tab
+(`gumaflexAdUrl` in `apps/admin/lib/utils.ts`; the address is `NEXT_PUBLIC_GUMAFLEX_URL`, default
+`https://gumaflex.vercel.app`). The link carries only the id.
+
+GumaFlex keeps the id for that tab through sign-in, reads the product from `/api/flex/shop`
+with the seller's own token, and opens "Make my ads" with the photo, price, shop name and the
+product's order link filled in. It needs `VITE_GUMA_KART=1`; without it, or for a product that is
+hidden or belongs to another shop, GumaFlex says so and the seller adds photos by hand.
+
 ## Rules
 
 - **The newer copy wins**, by `updated`. Two devices changing the same project at once: the

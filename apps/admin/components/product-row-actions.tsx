@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MoreHorizontal, Pencil, Share2, Sparkles, Star, Trash2, Layers } from "lucide-react";
+import { Clapperboard, MoreHorizontal, Pencil, Share2, Sparkles, Star, Trash2, Layers } from "lucide-react";
 import { CaptionsDialog } from "@/components/ai/captions-dialog";
+import { gumaflexAdUrl } from "@/lib/utils";
 
 /**
  * One clear main action per product (Share link, or Edit when hidden), Edit next to it,
@@ -20,7 +21,7 @@ export function ProductRowActions({
   onSizes,
   onDelete,
 }: {
-  product: { id: string; title: string; status: string; hasOptions?: boolean };
+  product: { id: string; title: string; status: string; hasOptions?: boolean; imageUrl?: string | null };
   isMain: boolean;
   canEdit: boolean;
   canMarket: boolean;
@@ -58,6 +59,10 @@ export function ProductRowActions({
   if (canEdit && !isMain) items.push({ key: "main", label: "Set as main product", icon: Star, onClick: onSetMain });
   if (canEdit && showSizes) items.push({ key: "sizes", label: product.hasOptions ? "Sizes & colours" : "Add sizes or colours", icon: Layers, onClick: onSizes });
   if (canMarket && live) items.push({ key: "captions", label: "Write captions with AI", icon: Sparkles, onClick: () => setCaptionsOpen(true) });
+  // GumaFlex only sees products on sale, and needs the photo to make an ad from.
+  if (canMarket && live && product.imageUrl) {
+    items.push({ key: "ad", label: "Make an ad in GumaFlex", icon: Clapperboard, onClick: () => window.open(gumaflexAdUrl(product.id), "_blank", "noopener") });
+  }
   if (canEdit && !isMain) items.push({ key: "delete", label: deleting ? "Deleting…" : "Delete", icon: Trash2, onClick: onDelete, danger: true, disabled: deleting });
 
   const pill = "inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition";
