@@ -181,9 +181,9 @@ export const DASHBOARD_NAV: DashboardNavGroup[] = [
         description: "Make photos, videos and captions, schedule posts, message customers and run offers.",
         tabs: [
           // The Studio keeps its own Photos / Video / Copywriter / Posts switcher.
-          { label: "Create", href: "/marketing-studio", module: "GumaAds" },
-          { label: "Campaign kit", href: "/workspace/marketing", minPlan: "growth", module: "GumaAds" },
-          { label: "Auto-posting", href: "/workspace/automations", minPlan: "growth", module: "GumaAds" },
+          { label: "Create", href: "/marketing-studio", module: "GumaFlex" },
+          { label: "Campaign kit", href: "/workspace/marketing", minPlan: "growth", module: "GumaFlex" },
+          { label: "Auto-posting", href: "/workspace/automations", minPlan: "growth", module: "GumaFlex" },
           {
             label: "Send to customers",
             href: "/campaigns",

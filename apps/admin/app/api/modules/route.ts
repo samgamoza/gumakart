@@ -135,7 +135,7 @@ export async function GET() {
       },
       {
         id: "gumaads",
-        name: "GumaAds",
+        name: "GumaFlex",
         job: t("Turn product photos into ad photos, video ads and captions, approved by you."),
         stage: "live",
         ...(ready("ai")
