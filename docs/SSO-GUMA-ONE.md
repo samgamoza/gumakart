@@ -17,8 +17,8 @@ private key exists nowhere else, so replacing it means generating a new one). `O
 `https://guma-ai-studio.vercel.app/auth/callback`. GumaFlex signs in with Guma One since
 16 December 2026; its demo sign-in is off in production.
 
-GumaFlex was called GumaAds until 1 January 2027. Only the name sellers see changed: the client
-id (`gumaads`), the module id, the Vercel project and the web address keep the old name, so
+GumaFlex was called GumaAds until 1 January 2027. The GitHub repository and the Vercel project are now `gumaflex` too. The client
+id (`gumaads`), the module id and the web address (`gumaads.vercel.app`) keep the old name, so
 nothing here needs re-registering. The `name` inside the live `OIDC_CLIENTS` secret may still
 say "GumaAds"; no page shows it, so it can be updated whenever the secret is next edited.
 
