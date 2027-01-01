@@ -114,7 +114,7 @@ const rel = (p) => path.relative(root, p).split(path.sep).join("/");
 // ─── admin ───────────────────────────────────────────────────────────────────
 
 const ADMIN_GUARD =
-  /\b(requireTenantSession|requirePartner|requirePosActor|requirePosOwner|withApi|isCronAuthorized|getSession|getSessionFromRequest|posOwnerOrActor)\s*\(/;
+  /\b(requireTenantSession|requirePartner|requirePosActor|requirePosOwner|withApi|isCronAuthorized|getSession|getSessionFromRequest|posOwnerOrActor|flexUserId)\s*\(/;
 
 /** Deliberately public admin routes. Each carries its own credential or is harmless. */
 const ADMIN_PUBLIC = {
