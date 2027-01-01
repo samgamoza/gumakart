@@ -14,7 +14,7 @@ export const NO_STORE = { "Cache-Control": "no-store", Pragma: "no-cache" } as c
 
 /**
  * CORS for the token and userinfo endpoints: only the origins of registered redirect URIs
- * (a browser app like GumaAds calls them directly). Never credentials: these endpoints
+ * (a browser app like GumaFlex calls them directly). Never credentials: these endpoints
  * authenticate with the code, the client secret or the Bearer token, not cookies.
  */
 export function corsHeaders(request: Request, clients: readonly OidcClient[]): Record<string, string> {

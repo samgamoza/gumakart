@@ -73,7 +73,7 @@ The board funds GumaKart only on conditions. Each member liked the core moment, 
 ### Risks raised by more than one member (most serious first)
 
 1. **Too many products before one is proven.** *(All three.)*
-   - The plan spans a storefront, console, POS, three payment rails, courier routing, tracking, GumaPay, GumaChat and GumaAds, all under an "operating system" banner.
+   - The plan spans a storefront, console, POS, three payment rails, courier routing, tracking, GumaPay, GumaChat and GumaFlex, all under an "operating system" banner.
    - Monopoly: it should win one small market first.
    - Product: it risks shipping many mediocre parts instead of one brilliant one.
    - Offers: the parts that would make the offer hard to refuse are the ones still being built.
@@ -108,7 +108,7 @@ Where they differ: the Monopoly lens wants depth in Pampanga before anything els
 
 ### Conditions (checklist for the rest of the founder pack)
 
-- [ ] **One thing.** Name GumaKart as "chat to paid, delivered order", and judge every feature against it. Pause GumaAds and new console screens until that loop is proven. *(Product, Monopoly)*
+- [ ] **One thing.** Name GumaKart as "chat to paid, delivered order", and judge every feature against it. Pause GumaFlex and new console screens until that loop is proven. *(Product, Monopoly)*
 - [ ] **The loop works end to end.** Have at least one courier fully set up, and the buyer's path working from link to tracking update with no manual rescue. *(Product)*
 - [ ] **Pilot evidence.** Measure, from pilot sellers:
   - orders closed;
@@ -145,7 +145,7 @@ The strongest GumaKart is not an "operating system" for Guma OS, at least not ye
 
 It would be sold as one paid plan with a guarantee on that outcome, priced against hours saved and payments not missed, rather than as a cut of online payments that sellers mostly avoid. It would be proven with pilot numbers in one province before it expands.
 
-The storefront templates, POS, reports and GumaAds become reasons to stay later, not reasons to sign up now.
+The storefront templates, POS, reports and GumaFlex become reasons to stay later, not reasons to sign up now.
 
 ## The competition
 

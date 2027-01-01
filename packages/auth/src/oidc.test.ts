@@ -27,7 +27,7 @@ type OidcDeps = import("./oidc").OidcDeps;
 type SessionUser = import("./types").SessionUser;
 
 const ISSUER = "https://id.guma.one";
-const ADS: OidcClient = { clientId: "gumaads", name: "GumaAds", redirectUris: ["https://ads.guma.one/auth/callback"], type: "public" };
+const ADS: OidcClient = { clientId: "gumaads", name: "GumaFlex", redirectUris: ["https://ads.guma.one/auth/callback"], type: "public" };
 const SECRET = "s3cret-for-a-server-client";
 const VERIFIER = "a".repeat(20) + "B".repeat(20) + "-._~123";
 
@@ -109,10 +109,10 @@ function tokenForm(code: string, client = ADS, extra: Record<string, string> = {
 describe("OIDC client config", () => {
   it("parses a valid OIDC_CLIENTS value", () => {
     const clients = parseOidcClients(
-      JSON.stringify([{ client_id: "gumaads", name: "GumaAds", redirect_uris: ["https://ads.guma.one/auth/callback"] }]),
+      JSON.stringify([{ client_id: "gumaads", name: "GumaFlex", redirect_uris: ["https://ads.guma.one/auth/callback"] }]),
       false
     );
-    assert.deepEqual(clients, [{ clientId: "gumaads", name: "GumaAds", redirectUris: ["https://ads.guma.one/auth/callback"], type: "public" }]);
+    assert.deepEqual(clients, [{ clientId: "gumaads", name: "GumaFlex", redirectUris: ["https://ads.guma.one/auth/callback"], type: "public" }]);
   });
 
   it("fails closed on bad JSON, http redirects, duplicates and secretless servers", () => {
@@ -123,7 +123,7 @@ describe("OIDC client config", () => {
     assert.throws(() => parseOidcClients(JSON.stringify([{ ...one, type: "confidential" }]), false), /client_secret_sha256/);
   });
 
-  it("registers only the local GumaAds client by default, and only in development", () => {
+  it("registers only the local GumaFlex client by default, and only in development", () => {
     assert.equal(parseOidcClients(undefined, false).length, 0);
     assert.equal(parseOidcClients(undefined, true)[0]?.redirectUris[0], "http://localhost:5173/auth/callback");
   });

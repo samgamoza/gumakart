@@ -34,18 +34,18 @@ To add a page to the menu: add it as an entry or a tab in `lib/dashboard-nav.ts`
 
 ## GUMA modules page
 
-`/modules` lists the six modules guma.one says plug into GumaKart: GumaChat, GumaPay, BayanGo, PrintAir, GumaAds and GumaPulse. `app/api/modules/route.ts` works out each one's state for the shop from what is really set up:
+`/modules` lists the six modules guma.one says plug into GumaKart: GumaChat, GumaPay, BayanGo, PrintAir, GumaFlex and GumaPulse. `app/api/modules/route.ts` works out each one's state for the shop from what is really set up:
 
 | State | Meaning | Decided by |
 |---|---|---|
-| On | Working for this shop now | A connected Page (GumaChat); a way to get paid (GumaPay); BayanGo keys set (BayanGo); the PrintAir handoff secret (PrintAir); the AI check (GumaAds); products exist (GumaPulse) |
+| On | Working for this shop now | A connected Page (GumaChat); a way to get paid (GumaPay); BayanGo keys set (BayanGo); the PrintAir handoff secret (PrintAir); the AI check (GumaFlex); products exist (GumaPulse) |
 | Ready to set up | One setup step away | The action on the row goes to that step |
 | Coming soon | Built, not switched on for this deployment | The provider check is not configured |
 | On its own site | Works today, not connected to this GumaKart | PrintAir without the handoff secret |
 
 The page has no switches: a module is on because the thing underneath it is set up. "Early version" marks the modules guma.one lists as MVP (GumaChat, GumaPay, GumaPulse). Keep the stages in step with guma.one's register (`gumaone: src/lib/company.js`).
 
-Pages that belong to a module show its name beside the page title (Chats: GumaChat, Deliveries: BayanGo, Payments: GumaPay, Stock: GumaPulse, the Marketing create tabs: GumaAds). Set it with `module` on an entry, tab or settings section.
+Pages that belong to a module show its name beside the page title (Chats: GumaChat, Deliveries: BayanGo, Payments: GumaPay, Stock: GumaPulse, the Marketing create tabs: GumaFlex). Set it with `module` on an entry, tab or settings section.
 
 ## Tests
 

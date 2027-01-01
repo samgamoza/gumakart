@@ -68,7 +68,7 @@ There are no real sellers, orders or revenue yet. All demand evidence is simulat
 ## 8. Constraints
 
 - One founder, no staff. Runway is not stated.
-- GumaKart is the single backend and database for Guma OS. Related products exist or are planned (GumaChat, GumaPay, GumaAds, BayanGo delivery).
+- GumaKart is the single backend and database for Guma OS. Related products exist or are planned (GumaChat, GumaPay, GumaFlex, BayanGo delivery).
 - It never holds sellers' money.
 - No fabricated reviews, counts or results.
 

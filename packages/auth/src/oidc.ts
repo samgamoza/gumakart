@@ -1,6 +1,6 @@
 /**
  * "Sign in with Guma One": Guma Kart as the OpenID Connect provider for every Guma OS app
- * (GumaAds, GumaChat, GumaPulse, ...). Authorization code flow with PKCE (S256) only.
+ * (GumaFlex, GumaChat, GumaPulse, ...). Authorization code flow with PKCE (S256) only.
  *
  * - The login is Guma Kart's own session cookie, so every existing sign-in method
  *   (email code, password, Google, two-step) works unchanged.
@@ -71,7 +71,7 @@ const ClientSchema = z
 
 /** Used only when OIDC_CLIENTS is unset on a development machine. */
 export const DEV_DEFAULT_CLIENTS: readonly OidcClient[] = [
-  { clientId: "gumaads-dev", name: "GumaAds (local)", redirectUris: ["http://localhost:5173/auth/callback"], type: "public" },
+  { clientId: "gumaads-dev", name: "GumaFlex (local)", redirectUris: ["http://localhost:5173/auth/callback"], type: "public" },
 ];
 
 /**

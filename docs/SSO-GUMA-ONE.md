@@ -1,11 +1,11 @@
 # Sign in with Guma One
 
 Guma Kart's admin app is the OpenID Connect provider for every Guma OS app: one Guma One
-account signs a merchant in to Guma Kart, GumaAds, GumaChat, GumaPulse and the apps that follow.
+account signs a merchant in to Guma Kart, GumaFlex, GumaChat, GumaPulse and the apps that follow.
 BayanGo and Veyron POS keep their own backends, and can use the same login as clients later.
 
 Status: built and tested end to end on 15 December 2026, locally against a Neon test project
-(`cold-firefly-34357296`): GumaAds → Guma Kart login → code → tokens → userinfo → GumaAds'
+(`cold-firefly-34357296`): GumaFlex → Guma Kart login → code → tokens → userinfo → GumaFlex'
 own API, plus the already-signed-in path, single-use codes and "sign out everywhere"
 revocation.
 
@@ -14,8 +14,13 @@ are stored as secrets on the `gumakart-admin` Worker only (key id `gk-2026-12-16
 private key exists nowhere else, so replacing it means generating a new one). `OIDC_CLIENTS`
 (also a secret there) registers one app, `gumaads`, with two callbacks:
 `https://gumaads.vercel.app/auth/callback` and the older
-`https://guma-ai-studio.vercel.app/auth/callback`. GumaAds signs in with Guma One since
+`https://guma-ai-studio.vercel.app/auth/callback`. GumaFlex signs in with Guma One since
 16 December 2026; its demo sign-in is off in production.
+
+GumaFlex was called GumaAds until 1 January 2027. Only the name sellers see changed: the client
+id (`gumaads`), the module id, the Vercel project and the web address keep the old name, so
+nothing here needs re-registering. The `name` inside the live `OIDC_CLIENTS` secret may still
+say "GumaAds"; no page shows it, so it can be updated whenever the secret is next edited.
 
 ## How it works
 
@@ -56,16 +61,16 @@ single use in `consumed_tokens`.
 
    ```json
    [
-     { "client_id": "gumaads", "name": "GumaAds", "redirect_uris": ["https://<gumaads host>/auth/callback"] }
+     { "client_id": "gumaads", "name": "GumaFlex", "redirect_uris": ["https://<gumaads host>/auth/callback"] }
    ]
    ```
 
 The admin app refuses to start sign-in if `OIDC_CLIENTS` is malformed, and refuses to sign
 tokens in production without `OIDC_SIGNING_KEY` and `OIDC_ISSUER`.
 
-### Connecting GumaAds
+### Connecting GumaFlex
 
-Set on the GumaAds Vercel project, then redeploy:
+Set on the GumaFlex Vercel project, then redeploy:
 
 ```
 VITE_GUMA_SSO_ISSUER=https://admin.guma.one
@@ -73,8 +78,8 @@ VITE_GUMA_SSO_CLIENT_ID=gumaads
 GUMA_SSO_ISSUER=https://admin.guma.one
 ```
 
-The redirect URI registered in `OIDC_CLIENTS` must be exactly `<GumaAds origin>/auth/callback`.
-Once set, GumaAds' demo sign-in disappears and every `/api` call needs a Guma One token.
+The redirect URI registered in `OIDC_CLIENTS` must be exactly `<GumaFlex origin>/auth/callback`.
+Once set, GumaFlex' demo sign-in disappears and every `/api` call needs a Guma One token.
 
 ### Adding another app
 
@@ -91,7 +96,7 @@ Once set, GumaAds' demo sign-in disappears and every `/api` call needs a Guma On
 | `profile` | `name`, `guma_role`, `guma_shop_role` (`owner`, `manager`, `staff`, `cashier`), `guma_tenant_id`, `guma_tenant_slug`, `guma_tenant_name` |
 | `email` | `email`, `email_verified` |
 
-Use `guma_tenant_id` as the shop key: a GumaAds workspace, for example, should map to it.
+Use `guma_tenant_id` as the shop key: a GumaFlex workspace, for example, should map to it.
 
 ## Security properties
 
@@ -110,7 +115,7 @@ Use `guma_tenant_id` as the shop key: a GumaAds workspace, for example, should m
 
 ## Not built yet
 
-- **Refresh tokens.** Apps sign in again after an hour. GumaAds doesn't use refresh tokens.
+- **Refresh tokens.** Apps sign in again after an hour. GumaFlex doesn't use refresh tokens.
 - **Consent screens.** Every client is a first-party Guma app.
 - **`prompt=login`** (forced re-login) is ignored; `prompt=none` is supported.
 - **Brand-new Google accounts** set up their shop first and land in Guma Kart; they then sign in

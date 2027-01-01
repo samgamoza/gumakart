@@ -1,6 +1,6 @@
 /**
  * Where a new seller goes once their shop is made, when they came to sign in to another Guma app
- * (e.g. GumaAds). The login page's address has it as `next`; sign-up is several pages and a trip
+ * (e.g. GumaFlex). The login page's address has it as `next`; sign-up is several pages and a trip
  * to Google away, so it is kept in this browser tab until the shop is created. One hour, then it's
  * forgotten: someone who comes back later is here for Guma Kart.
  */
