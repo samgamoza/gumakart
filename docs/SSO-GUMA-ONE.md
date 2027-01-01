@@ -12,15 +12,16 @@ revocation.
 Live since 16 December 2026 on `https://admin.guma.one`: `OIDC_ISSUER` and `OIDC_SIGNING_KEY`
 are stored as secrets on the `gumakart-admin` Worker only (key id `gk-2026-12-16-55c5b09b`; the
 private key exists nowhere else, so replacing it means generating a new one). `OIDC_CLIENTS`
-(also a secret there) registers one app, `gumaads`, with two callbacks:
-`https://gumaads.vercel.app/auth/callback` and the older
+(also a secret there) registers one app, `gumaads`, named "GumaFlex", with three callbacks:
+`https://gumaflex.vercel.app/auth/callback` (the live address since 1 January 2027) and the
+older `https://gumaads.vercel.app/auth/callback` and
 `https://guma-ai-studio.vercel.app/auth/callback`. GumaFlex signs in with Guma One since
 16 December 2026; its demo sign-in is off in production.
 
-GumaFlex was called GumaAds until 1 January 2027. The GitHub repository and the Vercel project are now `gumaflex` too. The client
-id (`gumaads`), the module id and the web address (`gumaads.vercel.app`) keep the old name, so
-nothing here needs re-registering. The `name` inside the live `OIDC_CLIENTS` secret may still
-say "GumaAds"; no page shows it, so it can be updated whenever the secret is next edited.
+GumaFlex was called GumaAds until 1 January 2027. Its GitHub repository, Vercel project and
+live address are now `gumaflex`. The client id and the module id are still `gumaads`. The two
+older addresses stay registered on purpose: sellers' saved projects live in the browser under
+the address they were made at, so the old addresses must keep working and must not redirect.
 
 ## How it works
 
@@ -61,7 +62,7 @@ single use in `consumed_tokens`.
 
    ```json
    [
-     { "client_id": "gumaads", "name": "GumaFlex", "redirect_uris": ["https://<gumaads host>/auth/callback"] }
+     { "client_id": "gumaads", "name": "GumaFlex", "redirect_uris": ["https://<gumaflex host>/auth/callback"] }
    ]
    ```
 
