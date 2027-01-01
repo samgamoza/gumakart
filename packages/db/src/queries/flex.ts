@@ -1,6 +1,6 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "../client";
-import { flexDocs, flexFiles } from "../schema/index";
+import { flexDocs, flexFiles, productImages, productVariants, products, tenants, users } from "../schema/index";
 
 /**
  * GumaFlex projects saved to the Guma One account (docs/GUMAFLEX-SYNC.md). Every call is scoped
@@ -110,4 +110,86 @@ export const flexFileKey = (userId: string, hash: string): string => `flex/${use
 export async function listFlexFiles(userId: string): Promise<string[]> {
   const rows = await getDb().select({ hash: flexFiles.hash }).from(flexFiles).where(eq(flexFiles.userId, userId));
   return rows.map((r) => r.hash);
+}
+
+// ─── The seller's own Guma Kart shop, read by GumaFlex ───────────────────────
+
+export const FLEX_SHOP_PRODUCTS = 200;
+
+export interface FlexShop {
+  tenantId: string;
+  slug: string;
+  name: string;
+  products: Array<{ id: string; slug: string; title: string; price: string; hasOptions: boolean; imageUrl: string | null }>;
+}
+
+/**
+ * The shop of a signed-in seller (owner or staff) with its products that are on sale, newest
+ * first. null for anyone without a shop, or whose shop is not active. Read only.
+ */
+export async function getFlexShop(userId: string): Promise<FlexShop | null> {
+  const db = getDb();
+  const [row] = await db
+    .select({ tenantId: tenants.id, slug: tenants.slug, name: tenants.name, status: tenants.status, role: users.role })
+    .from(users)
+    .innerJoin(tenants, eq(users.tenantId, tenants.id))
+    .where(eq(users.id, userId))
+    .limit(1);
+  if (!row || row.status !== "active" || (row.role !== "seller_owner" && row.role !== "seller_staff")) return null;
+
+  const list = await db
+    .select({ id: products.id, slug: products.slug, title: products.title, price: products.basePrice, optionsJson: products.optionsJson })
+    .from(products)
+    .where(and(eq(products.tenantId, row.tenantId), eq(products.status, "active")))
+    .orderBy(desc(products.isMain), desc(products.createdAt), asc(products.id))
+    .limit(FLEX_SHOP_PRODUCTS);
+  const images = await flexProductImages(list.map((p) => p.id));
+  return {
+    tenantId: row.tenantId,
+    slug: row.slug,
+    name: row.name,
+    products: list.map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      price: p.price,
+      hasOptions: Array.isArray(p.optionsJson) && p.optionsJson.length > 0,
+      imageUrl: images.get(p.id) ?? null,
+    })),
+  };
+}
+
+/** One photo per product: the first active variant's, else the first in its gallery. */
+async function flexProductImages(ids: string[]): Promise<Map<string, string>> {
+  const found = new Map<string, string>();
+  if (!ids.length) return found;
+  const db = getDb();
+  const fromVariants = await db
+    .select({ productId: productVariants.productId, url: productVariants.imageUrl })
+    .from(productVariants)
+    .where(and(inArray(productVariants.productId, ids), eq(productVariants.active, true)))
+    .orderBy(asc(productVariants.position), asc(productVariants.id));
+  for (const v of fromVariants) if (v.url && !found.has(v.productId)) found.set(v.productId, v.url);
+  const gallery = await db
+    .select({ productId: productImages.productId, url: productImages.url })
+    .from(productImages)
+    .where(inArray(productImages.productId, ids))
+    .orderBy(asc(productImages.sortOrder), asc(productImages.id));
+  for (const g of gallery) if (g.url && !found.has(g.productId)) found.set(g.productId, g.url);
+  return found;
+}
+
+/** Where one of the seller's own products keeps its photo, or null. Scoped to the seller's shop. */
+export async function getFlexProductImage(userId: string, productId: string): Promise<{ tenantId: string; imageUrl: string } | null> {
+  const db = getDb();
+  const [row] = await db
+    .select({ tenantId: tenants.id, status: tenants.status, role: users.role, productId: products.id })
+    .from(users)
+    .innerJoin(tenants, eq(users.tenantId, tenants.id))
+    .innerJoin(products, and(eq(products.tenantId, tenants.id), eq(products.id, productId), eq(products.status, "active")))
+    .where(eq(users.id, userId))
+    .limit(1);
+  if (!row || row.status !== "active" || (row.role !== "seller_owner" && row.role !== "seller_staff")) return null;
+  const imageUrl = (await flexProductImages([row.productId])).get(row.productId);
+  return imageUrl ? { tenantId: row.tenantId, imageUrl } : null;
 }

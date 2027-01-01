@@ -34,6 +34,27 @@ projects. CORS allows the registered addresses of that client only. No cookies.
 | `DELETE /api/flex/docs/<kind>/<id>?updated=<ms>` | Leaves a deleted marker, so other devices remove their copy |
 | `PUT /api/flex/files/<sha256>` | Body is the picture. Its SHA-256 must equal the address |
 | `GET /api/flex/files/<sha256>` | Returns the picture |
+| `GET /api/flex/shop` | The caller's own shop and its products on sale (see below) |
+| `GET /api/flex/shop/image/<productId>` | The photo of one of those products |
+
+## The seller's own shop (read only)
+
+GumaFlex fills a selling kit from the seller's Guma Kart shop: names, prices, photos and the
+address buyers order from. Nothing here writes to the shop.
+
+- `GET /api/flex/shop` returns `{ shop: { name, url }, products: [{ id, title, price, hasOptions,
+  url, hasPhoto }] }`. `shop` is `null` (and `products` empty) unless the caller is the owner
+  or staff of a shop whose status is `active`.
+- Only products with status `active`, newest first, at most 200 (`FLEX_SHOP_PRODUCTS`). `price`
+  is the base price; `hasOptions` says the product has sizes or colours. `url` is the product's
+  page on the storefront.
+- `GET /api/flex/shop/image/<productId>` sends the product's photo (its first active variant's,
+  else the first in its gallery) with GumaFlex's CORS headers, so the browser app can draw it
+  on a card. 404 unless the product is on sale in the caller's own shop. The photo is read
+  through `readProductImageBuffer`, which checks it is one of that shop's uploads, and the type
+  is told from the bytes (JPG, PNG, GIF or WebP).
+- Queries: `getFlexShop` and `getFlexProductImage` in `packages/db/src/queries/flex.ts`.
+- GumaFlex turns this on with `VITE_GUMA_KART=1`.
 
 ## Rules
 
@@ -50,7 +71,10 @@ projects. CORS allows the registered addresses of that client only. No cookies.
 - `packages/db/src/flex.test.ts`: what a request may name (unit).
 - `packages/db/src/flex-store.test.ts`: saving, the newer copy winning, deletes, limits and
   keeping users apart (needs a local Postgres; in `test:integration`).
-- GumaFlex's side: `tests/sync.test.js` in the gumaflex repository, with two devices.
+- `packages/db/src/flex-shop.test.ts`: the shop link: owner and staff see their products on sale,
+  a buyer or a suspended shop sees nothing, and a photo is found only for the caller's own
+  product (needs a local Postgres; in `test:integration`).
+- GumaFlex's side: `tests/kart.test.js`, and `tests/sync.test.js` in the gumaflex repository, with two devices.
 - The HTTP routes themselves have no automated test yet.
 
 ## Open items
