@@ -54,6 +54,9 @@ const PUBLIC_API_PREFIXES = [
   // Discovery and JWKS are public documents.
   "/oauth/",
   "/.well-known/openid-configuration",
+  // GumaFlex's project store (docs/GUMAFLEX-SYNC.md). No cookie: every route checks the Guma One
+  // access token the browser app sends as a Bearer token.
+  "/api/flex/",
 ];
 
 /** Phase 18: what a partner's own session (no shop) may open. */

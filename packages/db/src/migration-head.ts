@@ -4,4 +4,4 @@
  * The live app compares it with drizzle.__drizzle_migrations to catch code deployed ahead of
  * its migration.
  */
-export const MIGRATION_HEAD = { tag: "0063_gumachat_engine", when: 1789400000000 } as const;
+export const MIGRATION_HEAD = { tag: "0064_gumaflex_projects", when: 1798790000000 } as const;

@@ -3339,6 +3339,40 @@ export const chatEngineSettings = pgTable("chat_engine_settings", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+// ─── GumaFlex: projects saved to the Guma One account (migration 0064) ─────
+
+/** A GumaFlex workspace or project, kept for the signed-in user. See docs/GUMAFLEX-SYNC.md. */
+export const flexDocs = pgTable(
+  "flex_docs",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 12 }).$type<"workspace" | "project">().notNull(),
+    id: varchar("id", { length: 64 }).notNull(),
+    data: jsonb("data").$type<unknown>().notNull(),
+    updatedMs: bigint("updated_ms", { mode: "number" }).notNull(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    savedAt: timestamp("saved_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ name: "flex_docs_pk", columns: [t.userId, t.kind, t.id] })],
+);
+
+/** A photo of a GumaFlex project, stored once per user under flex/<user_id>/<sha256>. */
+export const flexFiles = pgTable(
+  "flex_files",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    hash: varchar("hash", { length: 64 }).notNull(),
+    size: integer("size").notNull(),
+    contentType: varchar("content_type", { length: 100 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ name: "flex_files_pk", columns: [t.userId, t.hash] })],
+);
+
 // ─── Phase 36: GumaPay (own Postgres schema `gumapay`, migration 0058+) ─────
 
 export * from "./gumapay";

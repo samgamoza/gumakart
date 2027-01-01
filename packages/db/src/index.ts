@@ -1232,3 +1232,22 @@ export * from "./queries/gumapay-cod";
 // Phase 36d: reconciliation report, saved runs and GumaPay webhook events.
 export * from "./queries/gumapay-reconciliation";
 export * from "./queries/gumapay-events";
+export {
+  FLEX_KINDS,
+  FLEX_LIMITS,
+  isFlexKind,
+  isFlexId,
+  isFlexHash,
+  isFlexTime,
+  listFlexDocs,
+  getFlexDoc,
+  saveFlexDoc,
+  getFlexFile,
+  flexFileFits,
+  recordFlexFile,
+  listFlexFiles,
+  flexFileKey,
+  type FlexKind,
+  type FlexDocSummary,
+  type FlexSaveResult,
+} from "./queries/flex";
